@@ -1,0 +1,259 @@
+/* Additions of the product on top of the approved design. */
+.lang select {
+  min-height: 44px;
+  min-width: 56px;
+  font: inherit;
+  font-size: var(--t-micro);
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  cursor: pointer;
+}
+.proof-top .end,
+.auth-top .end {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.field input,
+.field select,
+.field textarea {
+  max-width: 100%;
+}
+fieldset.types {
+  display: grid;
+  border: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bulk-list {
+  list-style: none;
+  max-height: 240px;
+  overflow: auto;
+}
+dialog pre {
+  user-select: all;
+}
+dialog h3 {
+  margin: 0;
+}
+.btn[href] {
+  color: var(--action-ink);
+}
+a.btn:hover {
+  color: var(--action-ink);
+}
+
+/* timetable: tracks, selection and the markers of grouped failures */
+.trip .active {
+  stroke: var(--action);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.trip .tick {
+  stroke-width: 1.75;
+}
+.trip.paused line {
+  stroke-dasharray: 2 4;
+}
+.global-state {
+  order: 3;
+  min-height: 44px;
+  padding: 0 var(--s2);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid currentColor;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.global-state.failed {
+  color: var(--fail);
+}
+.global-state.retrying {
+  color: var(--retry);
+}
+.board-wrap {
+  max-height: 520px;
+}
+
+/* signed request: the block says when it is cut and can be opened */
+.code-wrap {
+  position: relative;
+}
+.code-wrap.clipped::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 12px;
+  bottom: 0;
+  height: 40px;
+  background: linear-gradient(transparent, var(--band));
+  pointer-events: none;
+}
+.drawer-body .code-wrap pre {
+  max-height: 148px;
+  overflow-y: scroll;
+  scrollbar-width: auto;
+  scrollbar-color: var(--ink-2) var(--grid);
+}
+.drawer.tall .code-wrap pre {
+  max-height: none;
+}
+.code-wrap.open::after {
+  display: none;
+}
+.drawer-body #request::-webkit-scrollbar {
+  width: 10px;
+}
+#answer {
+  max-height: 208px;
+}
+
+/* offer page */
+.play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s2);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: var(--t-micro);
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.play-btn:hover {
+  color: var(--action);
+}
+.enter.waiting > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.enter > * {
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.5s var(--ease);
+}
+.enter.seen > * {
+  opacity: 1;
+  transform: none;
+}
+.how details {
+  border-bottom: 1px solid var(--grid);
+}
+.how summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.how .split {
+  align-items: start;
+}
+main:has(> .story) {
+  padding: 0;
+  max-width: none;
+}
+
+/* 404 */
+.not-found {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--s7) var(--s4);
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+.not-found svg {
+  width: 100%;
+  height: auto;
+}
+.not-found svg path {
+  fill: none;
+  stroke-width: 4;
+}
+.not-found .nf-rail {
+  stroke: var(--grid);
+  stroke-width: 1.5;
+}
+.not-found .nf-fail {
+  stroke: var(--fail);
+}
+.not-found .nf-wait {
+  stroke: var(--retry);
+  stroke-dasharray: 10 8;
+}
+
+main.wide {
+  max-width: none;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  .top .end .lang select {
+    min-width: 52px;
+  }
+  fieldset.types {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  /* the send action keeps its solid fill and sits on its own row, away from the time windows */
+  .tt-head .end {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tt-head .btn {
+    width: 100%;
+    color: var(--action-ink);
+  }
+  .tt-head .btn::before {
+    background: var(--action);
+    box-shadow: none;
+  }
+  .tt-head .btn:hover {
+    color: var(--action-ink);
+  }
+  .tt-head .btn:disabled {
+    color: var(--ink-2);
+  }
+  .tt-head .btn:disabled::before {
+    background: var(--band);
+  }
+  .tt-head .windows button {
+    flex: 1;
+  }
+  .legend-row .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s3);
+    order: 2;
+    width: 100%;
+  }
+  .final-key,
+  .rails-key {
+    display: none;
+  }
+  .view-bar {
+    order: 1;
+  }
+  .global-state {
+    order: 1;
+    width: 100%;
+    text-align: left;
+  }
+  .board .trip .hit {
+    stroke-width: 44;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter.waiting > * {
+    opacity: 1;
+    transform: none;
+  }
+}

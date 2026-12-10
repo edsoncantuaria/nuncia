@@ -1,0 +1,222 @@
+/** Timetable controller: loads the data, keeps the view choices and redraws grid, list and drawer. */
+import { t } from '../i18n';
+import { reveal, drawChart } from '../chart/render';
+import { windowRange } from '../chart/layout';
+import { api } from '../lib/api';
+import { $, $$, esc, reducedMotion } from '../lib/dom';
+import { codeText, day } from '../lib/format';
+import { toast, toastError } from '../lib/overlay';
+import { appShell } from '../lib/shell';
+import { closeDrawer, fetchDetail, openDrawer, type Detail } from '../views/inspector';
+import { renderBulk, renderGlobal, renderPicker, renderRows } from '../views/list';
+import { board, loadError, pageHead, skeleton } from '../views/markup';
+import { redeliverAll, sendTest } from '../views/send';
+import { busiest, initialView, lanesFor, unfinished, type Data } from '../views/state';
+
+const REFRESH = 15_000;
+
+const session = await appShell();
+const canSend = session.role !== 'viewer';
+const view = initialView();
+const main = $('#main');
+const drawer = $('#drawer');
+const narrow = () => innerWidth < 700;
+let data: Data = { now: Date.now(), destinations: [], messages: [] };
+let offline = !navigator.onLine;
+let fingerprint = '';
+
+function draw() {
+  const range = windowRange(data.now, view.span * 1000);
+  drawChart($('#board'), {
+    destinations: lanesFor(data, view, narrow()),
+    messages: data.messages,
+    ...range,
+    now: data.now,
+    selected: view.selected,
+    activeAttempt: view.attempt,
+    onPick: (id) => void select(id),
+  });
+}
+
+function render() {
+  draw();
+  renderPicker(data, view);
+  renderGlobal(data, view);
+  renderRows(data, view, canSend);
+  renderBulk(data, view, offline);
+  const send = document.querySelector<HTMLButtonElement>('#send');
+  if (send) send.disabled = offline;
+}
+
+async function load() {
+  const next = await api<Data>('/api/timetable');
+  const print = JSON.stringify([next.destinations, next.messages]);
+  const changed = print !== fingerprint;
+  data = next;
+  fingerprint = print;
+  return changed;
+}
+
+function showDrawer(detail: Detail) {
+  openDrawer(drawer, detail, data.now, canSend, {
+    close: () => void select(null),
+    redeliver,
+    pick: (attempt) => {
+      view.attempt = attempt;
+      draw();
+    },
+  });
+}
+
+async function select(id: string | null, scroll = true) {
+  const previous = view.selected;
+  view.selected = id;
+  view.attempt = null;
+  if (!id) {
+    closeDrawer(drawer);
+    render();
+    document.querySelector<HTMLElement>(`.row-btn[data-id="${previous}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  try {
+    const detail = await fetchDetail(id);
+    view.attempt = Math.max(0, detail.attempts.length - 1);
+    render();
+    showDrawer(detail);
+  } catch (error) {
+    view.selected = null;
+    return toastError(error);
+  }
+  if (scroll) scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  reveal($('#board'), id);
+  $('h2', drawer).focus({ preventScroll: true });
+}
+
+async function redeliver(id: string) {
+  try {
+    const { code } = await api<{ code: number }>(`/api/deliveries/${id}/redeliver`, 'POST', {});
+    await load();
+    await select(id, false);
+    toast(t('in.redelivered', { code: codeText(code) }));
+  } catch (error) {
+    toastError(error);
+    await select(id, false);
+  }
+}
+
+const afterSending = async (id?: string) => {
+  view.lane = '';
+  await load();
+  render();
+  if (id) reveal($('#board'), id);
+};
+
+const startTest = () => sendTest(data.destinations, afterSending);
+
+function bindFilters() {
+  $('#q').addEventListener('input', (e) => {
+    view.query = (e.target as HTMLInputElement).value;
+    renderRows(data, view, canSend);
+  });
+  $('#sort').addEventListener('change', (e) => {
+    view.sort = (e.target as HTMLSelectElement).value as 'open' | 'new';
+    renderRows(data, view, canSend);
+  });
+  for (const button of $$('[data-f]')) {
+    button.addEventListener('click', () => {
+      view.filter = button.dataset.f as typeof view.filter;
+      renderRows(data, view, canSend);
+    });
+  }
+  $('#rows').addEventListener('click', (e) => {
+    const target = e.target as Element;
+    const row = target.closest<HTMLElement>('[data-id]');
+    if (row) void select(row.dataset.id ?? null);
+    else if (target.closest('#first')) startTest();
+    else if (target.closest('#clear')) {
+      Object.assign(view, { query: '', filter: 'all', lane: '' });
+      $<HTMLInputElement>('#q').value = '';
+      render();
+    }
+  });
+  document
+    .querySelector('#bulk')
+    ?.addEventListener('click', () => redeliverAll(unfinished(data, view), () => afterSending()));
+}
+
+function bindGrid() {
+  for (const button of $$('[data-span]')) {
+    button.addEventListener('click', () => {
+      view.span = Number(button.dataset.span);
+      for (const other of $$('[data-span]')) other.setAttribute('aria-pressed', String(other === button));
+      draw();
+    });
+  }
+  $('#lane').addEventListener('change', (e) => {
+    view.lane = (e.target as HTMLSelectElement).value;
+    render();
+  });
+  $('#global').addEventListener('click', () => {
+    view.lane = 'attention';
+    render();
+  });
+  for (const button of $$('[data-view]')) {
+    button.addEventListener('click', () => {
+      $('#view').dataset.mode = button.dataset.view;
+      for (const other of $$('[data-view]')) other.setAttribute('aria-pressed', String(other === button));
+      if (button.dataset.view === 'grid') draw();
+    });
+  }
+}
+
+function watch() {
+  const connection = () => {
+    offline = !navigator.onLine;
+    $('#offline').hidden = !offline;
+    render();
+  };
+  addEventListener('online', connection);
+  addEventListener('offline', connection);
+  let width = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === width) return;
+    width = innerWidth;
+    render();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && view.selected && !document.querySelector('dialog, .menu, .pop')) void select(null);
+  });
+  setInterval(async () => {
+    if (document.hidden || offline || document.querySelector('dialog, .menu, .pop')) return;
+    // Scheduled retries happen on the server; the open drawer is only rebuilt when something changed.
+    if (!(await load().catch(() => false))) return;
+    render();
+    if (view.selected) await select(view.selected, false);
+  }, REFRESH);
+}
+
+async function start() {
+  const subtitle = `${esc(session.workspace)} · ${day(Date.now())} · UTC`;
+  main.innerHTML = `${pageHead(subtitle, canSend)}<div id="view">${skeleton()}</div>`;
+  try {
+    await load();
+  } catch {
+    $('#view').innerHTML = loadError();
+    $('#again').addEventListener('click', () => void start());
+    return;
+  }
+  $('#view').innerHTML = board(canSend);
+  document.querySelector('#send')?.addEventListener('click', startTest);
+  bindFilters();
+  bindGrid();
+  if (narrow()) view.lane = busiest(data);
+  await document.fonts.ready;
+  render();
+  const open = new URLSearchParams(location.search).get('open');
+  if (open && data.messages.some((m) => m.id === open)) await select(open, false);
+}
+
+$('#offline').textContent = t('tt.offline');
+$('#offline').hidden = !offline;
+await start();
+watch();
