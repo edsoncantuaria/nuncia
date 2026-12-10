@@ -1,0 +1,72 @@
+import type { Context, MiddlewareHandler } from 'hono';
+import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
+import type { ZodType, ZodTypeDef } from 'zod';
+import { can, type Permission } from '../domain/roles';
+import type { AppBindings } from '../env';
+import { AppError } from '../lib/errors';
+import { SESSION_TTL, sessionUser } from '../services/auth';
+
+export type Ctx = Context<AppBindings>;
+
+const SESSION_COOKIE = 'marey_session';
+const MAX_BODY = 64 * 1024;
+
+export async function readJson(c: Ctx): Promise<unknown> {
+  const raw = await c.req.text();
+  if (raw.length > MAX_BODY) throw new AppError('too_large', 413);
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    throw new AppError('bad_json', 400);
+  }
+}
+
+export async function readBody<T>(c: Ctx, schema: ZodType<T, ZodTypeDef, unknown>): Promise<T> {
+  const parsed = schema.safeParse(await readJson(c));
+  if (parsed.success) return parsed.data;
+  const fields = Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0] ?? 'body'), i.message]));
+  throw new AppError('invalid', 400, fields);
+}
+
+export const clientIp = (c: Ctx): string => c.req.header('cf-connecting-ip') ?? 'local';
+
+export const sessionToken = (c: Ctx): string => getCookie(c, SESSION_COOKIE) ?? '';
+
+export function setSession(c: Ctx, token: string): void {
+  const secure = new URL(c.req.url).protocol === 'https:';
+  setCookie(c, SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'Lax',
+    secure,
+    path: '/',
+    maxAge: SESSION_TTL / 1000,
+  });
+}
+
+export const clearSession = (c: Ctx): void => {
+  deleteCookie(c, SESSION_COOKIE, { path: '/' });
+};
+
+export const signedIn: MiddlewareHandler<AppBindings> = async (c, next) => {
+  const token = sessionToken(c);
+  const user = token ? await sessionUser(c.var.services, token) : null;
+  if (!user) throw new AppError('signed_out', 401);
+  c.set('user', user);
+  await next();
+};
+
+/** Authorization is decided on the server from the role stored for the session user. */
+export const allow =
+  (permission: Permission): MiddlewareHandler<AppBindings> =>
+  async (c, next) => {
+    if (!can(c.var.user.role, permission)) throw new AppError('forbidden', 403);
+    await next();
+  };
+
+/** Cross-site requests that change data are refused (SameSite cookies plus an Origin check). */
+export const sameOrigin: MiddlewareHandler<AppBindings> = async (c, next) => {
+  const origin = c.req.header('origin');
+  const safe = c.req.method === 'GET' || c.req.method === 'HEAD';
+  if (!safe && origin && new URL(origin).host !== c.req.header('host')) throw new AppError('bad_origin', 403);
+  await next();
+};

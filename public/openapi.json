@@ -1,0 +1,448 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Marey",
+    "version": "1.0.0",
+    "description": "Signed webhooks with a delivery timetable. The publish API sends events; everything else is read by the signed-in app or by public proof links.",
+    "license": { "name": "MIT" }
+  },
+  "servers": [{ "url": "http://127.0.0.1:8787", "description": "Local development" }],
+  "paths": {
+    "/v1/events": {
+      "post": {
+        "summary": "Publish an event",
+        "description": "Writes one message per subscribed destination and answers before delivery starts. Idempotency keys drop duplicates per destination.",
+        "security": [{ "bearerKey": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PublishInput" }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "duplicate": { "type": "boolean" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/in/{connector}/{token}": {
+      "post": {
+        "summary": "Receive an inbound connector payload",
+        "description": "Maps a provider payload through the connector contract and publishes the resulting event. The token is the workspace inbound address; reset it on the Connectors page.",
+        "parameters": [
+          { "name": "connector", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "accepted": { "type": "integer" } } }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Register and open a session",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                  "name": { "type": "string", "maxLength": 80 },
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "minLength": 12 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Created; the session cookie is set" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Sign in",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": { "email": { "type": "string" }, "password": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Signed in" }, "401": { "$ref": "#/components/responses/Error" } }
+      }
+    },
+    "/api/auth/recover": {
+      "post": {
+        "summary": "Request a password reset link",
+        "description": "Answers the same way for known and unknown addresses. Requires SMTP to be configured.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "lang": { "type": "string", "enum": ["en", "pt", "es"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Sent, when the address has an account" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/auth/reset": {
+      "post": {
+        "summary": "Set a new password with a reset token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token", "password"],
+                "properties": { "token": { "type": "string" }, "password": { "type": "string", "minLength": 12 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Password changed; other sessions are signed out" },
+          "410": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/timetable": {
+      "get": {
+        "summary": "The last 24 hours plus everything still unfinished",
+        "responses": {
+          "200": {
+            "description": "Destinations and messages with their attempts",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Timetable" } } }
+          }
+        }
+      }
+    },
+    "/api/destinations": {
+      "get": {
+        "summary": "List destinations with their recent deliveries",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "summary": "Create a destination",
+        "description": "Answers 201 with the signing secret once; it is never shown again. URLs must be public https addresses.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DestinationInput" } } }
+        },
+        "responses": {
+          "201": { "description": "Created with the secret" },
+          "400": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/destinations/{id}": {
+      "put": {
+        "summary": "Update name, url or subscribed types",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DestinationInput" } } }
+        },
+        "responses": { "200": { "description": "Saved" }, "400": { "$ref": "#/components/responses/Error" } }
+      },
+      "delete": {
+        "summary": "Delete a destination",
+        "description": "The attempt log stays for audit; pending retries are cancelled.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Deleted" } }
+      }
+    },
+    "/api/destinations/{id}/rotate": {
+      "post": {
+        "summary": "Rotate the signing secret",
+        "description": "The previous secret keeps signing for 24 hours, so both signatures travel in one header during the window.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "New secret" } }
+      }
+    },
+    "/api/destinations/{id}/pause": {
+      "post": {
+        "summary": "Pause a destination",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Paused; events hold instead of failing" } }
+      }
+    },
+    "/api/destinations/{id}/resume": {
+      "post": {
+        "summary": "Resume a destination",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Resumed" } }
+      }
+    },
+    "/api/deliveries/test": {
+      "post": {
+        "summary": "Send a test event to one destination",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["destinationId"],
+                "properties": { "destinationId": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Sent" }, "409": { "$ref": "#/components/responses/Error" } }
+      }
+    },
+    "/api/deliveries/{id}": {
+      "get": {
+        "summary": "One delivery with every attempt, signature and response",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Detail" }, "404": { "$ref": "#/components/responses/Error" } }
+      }
+    },
+    "/api/deliveries/{id}/redeliver": {
+      "post": {
+        "summary": "Redeliver one message with its original webhook-id",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Sent; the attempt code is returned" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/deliveries/redeliver": {
+      "post": {
+        "summary": "Redeliver a confirmed list of unfinished messages",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["ids"],
+                "properties": {
+                  "ids": { "type": "array", "items": { "type": "string" }, "maxItems": 200, "minItems": 1 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Queued count" } }
+      }
+    },
+    "/api/deliveries/{id}/proofs": {
+      "post": {
+        "summary": "Create a public proof link",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "ttlDays": { "type": "integer", "enum": [1, 7, 30] } } }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Proof URL" } },
+        "delete": {
+          "summary": "Revoke every proof link of the delivery",
+          "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+          "responses": { "200": { "description": "Revoked" } }
+        }
+      }
+    },
+    "/api/proof/{token}": {
+      "get": {
+        "summary": "Read a proof without a session",
+        "parameters": [{ "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "The delivery as the client sees it" },
+          "410": { "description": "Expired or revoked" }
+        }
+      }
+    },
+    "/api/members": {
+      "get": { "summary": "List workspace members", "responses": { "200": { "description": "OK" } } },
+      "post": {
+        "summary": "Invite an operator or a viewer by email",
+        "responses": { "201": { "description": "Invited" } }
+      }
+    },
+    "/api/keys": {
+      "get": { "summary": "List publish API keys", "responses": { "200": { "description": "OK" } } },
+      "post": { "summary": "Create a publish key", "responses": { "201": { "description": "The key, shown once" } } }
+    },
+    "/api/audit": {
+      "get": { "summary": "The workspace audit trail", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/export/{format}": {
+      "get": {
+        "summary": "Export attempts as CSV or JSON",
+        "parameters": [
+          { "name": "format", "in": "path", "required": true, "schema": { "type": "string", "enum": ["csv", "json"] } }
+        ],
+        "responses": { "200": { "description": "The last 5000 attempts" } }
+      }
+    },
+    "/api/account": {
+      "delete": {
+        "summary": "Delete the whole workspace",
+        "description": "Requires the confirmation word DELETE and the password; cascades to people, destinations, log and proofs.",
+        "responses": { "200": { "description": "Deleted" }, "400": { "$ref": "#/components/responses/Error" } }
+      }
+    },
+    "/api/quote": {
+      "post": {
+        "summary": "Ask for a pilot proposal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "what"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string" },
+                  "what": { "type": "string", "minLength": 20 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Stored; the operator receives it by email" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A publish API key (mk_…), created on the Account page."
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error with translated codes",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string" },
+                "fields": { "type": "object", "additionalProperties": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PublishInput": {
+      "type": "object",
+      "required": ["type", "data"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Event type like order.created",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,3}$"
+        },
+        "data": { "type": "object" },
+        "idempotencyKey": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "DestinationInput": {
+      "type": "object",
+      "required": ["name", "url", "types"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "url": { "type": "string", "format": "uri", "maxLength": 500 },
+        "types": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 20 }
+      }
+    },
+    "Timetable": {
+      "type": "object",
+      "properties": {
+        "now": { "type": "integer" },
+        "destinations": { "type": "array", "items": { "type": "object" } },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "status": { "type": "string", "enum": ["pending", "retrying", "delivered", "failed", "cancelled"] },
+              "createdAt": { "type": "integer" },
+              "nextAt": { "type": "integer", "nullable": true },
+              "attempts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": { "type": "integer" },
+                    "code": { "type": "integer" },
+                    "ms": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
