@@ -105,7 +105,7 @@ Resposta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` com `202 
 | ![Conectores](docs/screenshots/connectors-1440.png)     | ![Comprovante](docs/screenshots/proof-1440.png)                  |
 | Contratos de conector (demonstração)                    | Comprovante público                                              |
 
-O kit é gerado por `npm run screenshots` (grava `capturas/<tela>-<largura>.png` em 390, 768, 1366 e 1440) e por `npm run preview` (grava `docs/assets/preview.gif` do mesmo fluxo). `public/og.png` é a prévia social. As imagens que este README referencia ficam versionadas em `docs/screenshots/`; o conjunto completo de `capturas/` fica local.
+O kit sai de `npm run screenshots` (grava `capturas/<tela>-<largura>.png` em 390, 768, 1366 e 1440) e por `npm run preview` (grava `docs/assets/preview.gif` do mesmo fluxo). `public/og.png` é a prévia social. As imagens que este README referencia ficam versionadas em `docs/screenshots/`; o conjunto completo de `capturas/` fica local.
 
 ## Requisitos
 
