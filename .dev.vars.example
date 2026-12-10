@@ -1,0 +1,13 @@
+# Copy to .dev.vars and fill in. Never commit the filled file.
+DATA_KEY=
+APP_URL=
+MAIL_HOST=
+MAIL_PORT=
+MAIL_SECURE=
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM=
+OPERATOR_EMAIL=
+ALLOW_INSECURE_DESTINATIONS=
+# Optional wider rate-limit ceilings, one per bucket (login, register, recover, reset,
+# quote, inbound, publish, send, proof): RATE_<BUCKET>_MAX=

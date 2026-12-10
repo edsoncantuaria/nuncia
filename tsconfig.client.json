@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2024", "DOM", "DOM.Iterable"], "types": ["node"] },
+  "include": [
+    "src/client/**/*.ts",
+    "e2e/**/*.ts",
+    "test/unit/chart.test.ts",
+    "test/unit/i18n.test.ts",
+    "playwright.config.ts",
+    "playwright.screenshots.config.ts"
+  ],
+  "exclude": []
+}

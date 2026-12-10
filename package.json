@@ -1,0 +1,52 @@
+{
+  "name": "marey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Marey: signed webhooks and connectors, with every attempt and the next retry drawn on a timetable. Cloudflare Workers + D1 + Hono.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "dev": "wrangler dev --local --port 8787 --test-scheduled",
+    "db:migrate:local": "wrangler d1 migrations apply marey --local",
+    "db:generate": "drizzle-kit generate",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply marey --local --persist-to .wrangler/e2e",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.client.json",
+    "check": "npm run typecheck && npm run lint && npm run format:check",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
+    "preview": "node scripts/preview-gif.mjs",
+    "build": "wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.44.7",
+    "hono": "^4.13.24",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.8",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
+    "miniflare": "^4.20260730.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.2.7",
+    "wrangler": "^4.173.0"
+  }
+}
