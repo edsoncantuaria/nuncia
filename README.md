@@ -22,7 +22,7 @@ English · [Português](README.pt-BR.md) · [Español](README.es.md)
 </div>
 
 > [!IMPORTANT]
-> This repository is a working product for **self-hosting**, not a hosted service. Connectors are **demonstration contracts** (simplified payloads written for this project, no partnership or certification implied). The seeded demo workspace uses `example.*` addresses and is labeled as demo data on every screen. There is no checkout or pricing in v1 — a quote form asks for a pilot.
+> This repository is a product for **self-hosting**, not a hosted service. It calls Mercado Pago, Stripe and the WhatsApp Cloud API with **your** credentials; no partnership or certification is implied. Without a credential, the feature that needs it refuses with an explicit error.
 
 ## What it is
 
@@ -34,22 +34,19 @@ The workflow it serves is the "did your system receive it?" conversation: open t
 
 - Not a SaaS: you deploy your own Worker; no accounts are created outside your D1 database.
 - Not a gateway: it delivers HTTP POST only, and stores only what it needs to sign and retry.
-- Not a certified integration: the connector catalog (Pix, Mercado Pago, Stripe, WhatsApp, Google Sheets, n8n, e-mail) maps simplified sample payloads and says so on screen.
-- No billing: v1 has a proposal form, not a checkout.
+- Not a certified integration: Mercado Pago, Stripe and WhatsApp use the providers' public APIs; Pix and e-mail accept requests signed in the Standard Webhooks format; Google Sheets and n8n are outbound destinations.
+- Billing is optional: with no provider and price configured there are no plan limits and no checkout.
 
 ## Quickstart
 
 ```bash
 npm ci
-npm run dev            # http://127.0.0.1:8787 — register on first use
-```
-
-To look at a populated timetable instead (demonstration data, labeled on screen):
-
-```bash
+cp .dev.vars.example .dev.vars   # set DATA_KEY (12+ characters) and APP_URL=http://127.0.0.1:8787
 npm run db:migrate:local
-npm run seed:demo      # email: demo@marey.test · password: demo-marey-2026
+npm run dev                      # http://127.0.0.1:8787, register on first use
 ```
+
+Optional, explicit and local only: `npm run seed:demo` fills an example workspace and prints a random password once (or uses `SEED_PASSWORD`).
 
 Send your first event:
 
@@ -74,7 +71,8 @@ Expected answer: `{"messages":[{"id":"msg_…","duplicate":false}]}` and `202 Ac
 | Share a public, expiring proof link of one delivery (1/7/30 days)                                         | drawer · `test/integration/sharing.test.ts`                 |
 | Invite operators and viewers; roles are enforced server-side                                              | `/account` · `test/integration/auth.test.ts`                |
 | Export attempts as CSV or JSON; audit trail; delete the whole workspace                                   | `/account` · `test/integration/auth.test.ts`                |
-| Map provider payloads through connector contracts (demo)                                                  | `/connectors` · `test/integration/sharing.test.ts`          |
+| Receive signed Mercado Pago, Stripe and WhatsApp webhooks and send WhatsApp messages                      | `/connectors` · `test/integration/connectors.test.ts`       |
+| Sell yearly plans by card (2 to 12 instalments, part now and the rest later), with limits per plan        | `/account` · `test/integration/billing.test.ts`             |
 
 ## What it validates
 
@@ -103,7 +101,7 @@ Expected answer: `{"messages":[{"id":"msg_…","duplicate":false}]}` and `202 Ac
 | ![Timetable at 390](docs/screenshots/timetable-390.png)   | ![Destinations](docs/screenshots/destinations-1440.png)        |
 | Mobile: time flows down                                   | Destinations and the rotation window                           |
 | ![Connectors](docs/screenshots/connectors-1440.png)       | ![Proof](docs/screenshots/proof-1440.png)                      |
-| Connector contracts (demonstration)                       | Public proof link                                              |
+| Connector contracts                                       | Public proof link                                              |
 
 The kit comes from `npm run screenshots` (writes `capturas/<screen>-<width>.png` at 390, 768, 1366 and 1440) and `npm run preview` (writes `docs/assets/preview.gif` from the same flow). `public/og.png` is the social preview. The images this README references are committed under `docs/screenshots/`; the full `capturas/` set stays local.
 
@@ -121,21 +119,88 @@ cd marey
 npm ci
 ```
 
-No secrets are needed to run locally: `wrangler.toml` carries a development-only `DATA_KEY`, and `.dev.vars.example` lists the names a real deployment fills in (never the values).
+## Configuration
+
+Every setting is an environment variable: `.dev.vars` locally, `wrangler secret put NAME` in production. `.dev.vars.example` lists the names.
+
+### Required
+
+| Variable   | What it is                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| `DATA_KEY` | Seals signing secrets. `openssl rand -base64 32`. At least 12 characters; keep it, it cannot be rebuilt |
+| `APP_URL`  | Public address, used in e-mail links, inbound addresses and checkout returns                            |
+
+Without them every API answers `503 not_configured`.
+
+### E-mail (recovery, invitations, quote requests)
+
+| Variable                         | What it is                                                                                |
+| -------------------------------- | ----------------------------------------------------------------------------------------- |
+| `MAIL_HOST`, `MAIL_PORT`         | SMTP submission server from your mail provider (587 by default; 25 is blocked on Workers) |
+| `MAIL_SECURE`                    | `starttls` (default), `tls` (port 465) or `none` (local doubles only)                     |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP credentials; with Gmail, an app password                                             |
+| `MAIL_FROM`                      | Sender address allowed by that account                                                    |
+| `OPERATOR_EMAIL`                 | Receives the quote requests from the landing page                                         |
+
+If mail is missing or the server refuses, recovery, invitations and quote requests answer `503 mail_unavailable`. A token is never returned to the browser.
+
+### Connectors
+
+Provider credentials belong to the deployment, so **one** workspace may use them: set `CONNECTORS_WORKSPACE_ID`. Register your account, open Connectors, open any inbound contract: the dialog shows the missing names and your workspace id, plus the inbound address `APP_URL/in/<connector>/<token>`. A request needs both the address and a valid provider signature.
+
+| Connector    | Variables and where to get them                                                                                                                                                                                                                                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Stripe       | `STRIPE_SECRET_KEY` (Developers → API keys). Add a webhook endpoint with the inbound address and the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`; its signing secret is `STRIPE_CONNECTOR_WEBHOOK_SECRET`                                                                                                                                  |
+| Mercado Pago | `MERCADO_PAGO_ACCESS_TOKEN` (Your integrations → application → Credentials). Webhooks → topic Payments → inbound address; the secret signature is `MERCADO_PAGO_WEBHOOK_SECRET`                                                                                                                                                                                                |
+| WhatsApp     | developers.facebook.com → Business app → WhatsApp → API setup: `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` (permanent token of a system user). App settings → Basic: `WHATSAPP_APP_SECRET`. Webhooks: callback = inbound address, verify token = a value you choose as `WHATSAPP_VERIFY_TOKEN`, field `messages`. `WHATSAPP_API_VERSION` is optional (default `v23.0`) |
+| Pix, e-mail  | `INBOUND_SIGNING_SECRET`: `echo "whsec_$(openssl rand -base64 24)"`; the sender signs as Standard Webhooks                                                                                                                                                                                                                                                                     |
+
+Send a WhatsApp message with an API key of that workspace (outside the 24-hour window Meta only delivers approved templates):
+
+```bash
+curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $MAREY_API_KEY" \
+  -H 'content-type: application/json' -d '{"to":"<country code and number>","text":"Your order is ready"}'
+```
+
+### Plans and billing
+
+Plans last 12 months. Limits are in `src/domain/plans.ts`; prices are yours:
+
+| Variable                                                    | What it is                                                                                                                                                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PLAN_STUDIO_PRICE_CENTS`, `PLAN_AGENCY_PRICE_CENTS`        | Yearly price in cents; a plan without a price is not offered                                                                                                                                                        |
+| `BILLING_CURRENCY`                                          | Default `brl`; must match the provider account                                                                                                                                                                      |
+| `BILLING_MIN_PART_CENTS`                                    | Smallest partial payment, default `500`                                                                                                                                                                             |
+| `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`               | Endpoint `APP_URL/billing/webhooks/stripe`, events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` |
+| `MERCADO_PAGO_ACCESS_TOKEN` + `MERCADO_PAGO_WEBHOOK_SECRET` | Webhook `APP_URL/billing/webhooks/mercado-pago`, topic Payments                                                                                                                                                     |
+
+A provider appears only with both its key and its webhook secret. The plan starts when the order is fully paid; a full refund takes it back. Card instalments on Stripe exist only for accounts and cards Stripe supports (for example Brazil and Mexico), and the buyer picks the count on Stripe's page; on Mercado Pago the chosen count is the maximum offered. Mercado Pago allows one webhook secret per application, so use separate applications if the connector and billing must not share notifications. The operator workspace (`CONNECTORS_WORKSPACE_ID`) has no limits.
+
+## Deploy
+
+```bash
+npm ci
+npx wrangler login
+npx wrangler d1 create marey
+# paste the printed id into wrangler.toml as database_id
+npx wrangler d1 migrations apply marey --remote
+npx wrangler deploy
+npx wrangler secret put DATA_KEY       # openssl rand -base64 32
+npx wrangler secret put APP_URL        # https://your-domain (no trailing slash)
+npx wrangler secret put MAIL_HOST      # and MAIL_PORT, MAIL_SECURE, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM, OPERATOR_EMAIL
+# then the connector and billing variables you use, one `secret put` each
+```
+
+Before taking money, run one test-mode payment with each provider and confirm the webhook arrives. Never set `ALLOW_INSECURE_DESTINATIONS` in production.
 
 ## Run from source
 
 ```bash
 npm run dev                 # wrangler dev on 127.0.0.1:8787, D1 local, cron every minute
 npm run db:migrate:local    # apply the D1 migrations to the local database
-npm run seed:demo           # demonstration workspace (labeled on screen)
 ```
 
 Pages: `/` (landing) · `/docs` (publish + verify snippets, OpenAPI link) · `/timetable` · `/destinations` · `/connectors` · `/account` · `/proof.html#<token>` (public proof).
-
-### Deployment notes
-
-A real deployment must set, as Worker secrets: `DATA_KEY` (seals signing secrets at rest), SMTP (`MAIL_*`, `MAIL_FROM`), `OPERATOR_EMAIL` and `APP_URL` with your hostname. Create the D1 database with `wrangler d1 create` and put its id in `wrangler.toml`. Until SMTP is configured, password recovery answers `503 mail_unavailable` instead of pretending to send.
 
 ## How to test
 
@@ -159,7 +224,7 @@ npm run screenshots  # records capturas/ from its own local server
 | `src/routes/`      | Hono routing + HTTP concerns (cookies, same-origin, ip)           | The framework stays at the edge only                                  |
 | `src/client/`      | No framework: typed TS modules per page, esbuild bundling         | The grid is hand-drawn SVG; a virtual-DOM layer would fight it        |
 | `src/client/i18n/` | Three catalogs + `t()`                                            | The only files above 300 lines — text catalogs, documented exception  |
-| `src/seed/`        | Demonstration workspace                                           | Real signatures and attempt rows, so screens show truth, labeled demo |
+| `src/seed/`        | Optional example workspace                                        | Real signatures and attempt rows, only by explicit command            |
 | `migrations/`      | Drizzle-generated SQL                                             | Applied by wrangler; the test helper replays the same files           |
 | `sdk/`             | TypeScript verifier + Python example                              | The receiver side is part of the promise "provable"                   |
 | `e2e/`             | Playwright specs + stub server                                    | Full flows over real HTTP, including the cron sweep via `__scheduled` |
@@ -184,7 +249,7 @@ English is the default; Português (pt-BR) and Español ship in the language pic
 ## Troubleshooting
 
 - **`wrangler dev` does not start**: check that port 8787 is free; the first run applies nothing — migrations are a separate command on purpose.
-- **Recovery answers "This server cannot send email yet"**: SMTP is not configured locally; that message is the honest state, not a bug.
+- **Recovery answers "This server cannot send email right now"**: SMTP is missing or refused the session; the server log has the reason.
 - **Destination creation refuses my URL**: only public https addresses pass; for local receivers use `.dev.vars` with `ALLOW_INSECURE_DESTINATIONS=1` — never in production.
 
 ## Roadmap
@@ -197,7 +262,8 @@ English is the default; Português (pt-BR) and Español ship in the language pic
 - [x] SDK verification (TypeScript) and Python example
 - [ ] Per-destination filters on the publish API
 - [ ] Customer portal on a custom domain
-- [ ] Real connector integrations (beyond the demonstration contracts)
+- [x] Mercado Pago, Stripe and WhatsApp connectors with signature checks
+- [x] Plans with card checkout and partial payment
 
 ## Contributing
 
@@ -209,7 +275,7 @@ Bugs and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the comm
 
 ## Privacy
 
-Marey stores what it must to sign and retry: event bodies, response codes, timestamps. No third-party calls at runtime (fonts are self-hosted); the only outbound requests are the deliveries themselves. Passwords are PBKDF2; signing secrets are sealed with AES-GCM; recovery links are single-use and travel only in the URL fragment, which never reaches server logs.
+Marey stores what it must to sign and retry: event bodies, response codes, timestamps. Fonts are self-hosted; outbound requests are your deliveries, your SMTP server and the providers you configure. Passwords are PBKDF2; signing secrets are sealed with AES-GCM; recovery links are single-use and travel only in the URL fragment, which never reaches server logs.
 
 ---
 

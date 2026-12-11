@@ -22,7 +22,7 @@ Para desarrolladores y agencias pequeñas que deben probar la entrega a sus clie
 </div>
 
 > [!IMPORTANT]
-> Este repositorio es un producto real para **autoalojamiento**, no un servicio hospedado. Los conectores son **contratos de demostración** (cargas simplificadas escritas para este proyecto, sin asociación ni certificación). El espacio de demostración usa direcciones `example.*` y está rotulado como datos de demo en todas las pantallas. La v1 no cobra — un formulario pide una propuesta de piloto.
+> Este repositorio es un producto para **autoalojamiento**, no un servicio hospedado. Llama a Mercado Pago, Stripe y WhatsApp Cloud API con **tus** credenciales; sin asociación ni certificación implícita. La configuración completa (variables, credenciales y despliegue) está en [README.md](README.md#configuration) y [README.pt-BR.md](README.pt-BR.md#configuração).
 
 ## Qué es
 
@@ -34,22 +34,17 @@ El trabajo que resuelve es la conversación "¿tu sistema lo recibió?": abrir e
 
 - No es SaaS: despliegas tu propio Worker; ninguna cuenta sale de tu D1.
 - No es un gateway: entrega solo POST HTTP y guarda lo necesario para firmar y reenviar.
-- No es una integración certificada: el catálogo de conectores (Pix, Mercado Pago, Stripe, WhatsApp, Google Sheets, n8n, e-mail) mapea cargas de muestra y lo dice en pantalla.
-- No cobra: la v1 tiene formulario de propuesta, no un checkout.
 
 ## Inicio rápido
 
 ```bash
 npm ci
-npm run dev            # http://127.0.0.1:8787 — regístrate en el primer uso
-```
-
-Para ver un horario con datos (demostración, rotulada en pantalla):
-
-```bash
+cp .dev.vars.example .dev.vars   # define DATA_KEY (12+ caracteres) y APP_URL=http://127.0.0.1:8787
 npm run db:migrate:local
-npm run seed:demo      # correo: demo@marey.test · contraseña: demo-marey-2026
+npm run dev                      # http://127.0.0.1:8787, regístrate en el primer uso
 ```
+
+Opcional y solo local: `npm run seed:demo` crea un espacio de ejemplo e imprime una contraseña aleatoria una sola vez.
 
 Envía el primer evento:
 
@@ -74,7 +69,8 @@ Respuesta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` con `202
 | Compartir un comprobante público con vencimiento (1/7/30 días)                                            | cajón · `test/integration/sharing.test.ts`                  |
 | Invitar operadores y lectores; los roles valen en el servidor                                             | `/account` · `test/integration/auth.test.ts`                |
 | Exportar intentos en CSV o JSON; auditoría; borrar el espacio entero                                      | `/account` · `test/integration/auth.test.ts`                |
-| Mapear cargas de proveedores por contratos de conector (demo)                                             | `/connectors` · `test/integration/sharing.test.ts`          |
+| Recibir webhooks firmados de Mercado Pago, Stripe y WhatsApp                                              | `/connectors` · `test/integration/connectors.test.ts`       |
+| Vender planes anuales con tarjeta (2 a 12 cuotas o en partes)                                             | `/account` · `test/integration/billing.test.ts`             |
 
 ## Qué valida
 
@@ -103,7 +99,7 @@ Respuesta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` con `202
 | ![Horario en 390](docs/screenshots/timetable-390.png)   | ![Destinos](docs/screenshots/destinations-1440.png)                |
 | Móvil: el tiempo baja                                   | Destinos y la ventana de rotación                                  |
 | ![Conectores](docs/screenshots/connectors-1440.png)     | ![Comprobante](docs/screenshots/proof-1440.png)                    |
-| Contratos de conector (demostración)                    | Comprobante público                                                |
+| Contratos de conector                                   | Comprobante público                                                |
 
 El kit sale de `npm run screenshots` (graba `capturas/<pantalla>-<ancho>.png` en 390, 768, 1366 y 1440) y `npm run preview` (graba `docs/assets/preview.gif` del mismo flujo). `public/og.png` es la vista social. Las imágenes que este README referencia quedan versionadas en `docs/screenshots/`; el conjunto completo de `capturas/` queda local.
 
@@ -121,21 +117,18 @@ cd marey
 npm ci
 ```
 
-No hacen falta secretos para correr local: el `wrangler.toml` trae un `DATA_KEY` solo de desarrollo, y `.dev.vars.example` lista los nombres que un despliegue real completa (nunca los valores).
+La configuración local va en `.dev.vars`; `.dev.vars.example` lista los nombres.
 
 ## Ejecutar desde el código
 
 ```bash
 npm run dev                 # wrangler dev en 127.0.0.1:8787, D1 local, cron cada minuto
 npm run db:migrate:local    # aplica las migraciones D1 a la base local
-npm run seed:demo           # espacio de demostración (rotulado en pantalla)
 ```
 
 Páginas: `/` (presentación) · `/docs` (publicación + verificación, enlace OpenAPI) · `/timetable` · `/destinations` · `/connectors` · `/account` · `/proof.html#<token>` (comprobante público).
 
-### Notas de despliegue
-
-Un despliegue real debe definir, como secretos del Worker: `DATA_KEY` (sella secretos de firma), SMTP (`MAIL_*`, `MAIL_FROM`), `OPERATOR_EMAIL` y `APP_URL` con tu dominio. Crea la base con `wrangler d1 create` y pon su id en `wrangler.toml`. Mientras el SMTP no esté configurado, la recuperación responde `503 mail_unavailable` en vez de fingir que envió.
+Despliegue: ver [README.md](README.md#deploy).
 
 ## Cómo probar
 
@@ -159,7 +152,7 @@ npm run screenshots  # graba capturas/ levantando su propio servidor local
 | `src/routes/`      | Rutas Hono + asuntos de HTTP (cookies, mismo origen, ip)          | El framework queda solo en el borde                                                  |
 | `src/client/`      | Sin framework: módulos TS por página, bundle con esbuild          | La cuadrícula es SVG dibujado a mano; un DOM virtual pelearía con ella               |
 | `src/client/i18n/` | Tres catálogos + `t()`                                            | Los únicos archivos arriba de 300 líneas — catálogos de texto, excepción documentada |
-| `src/seed/`        | Espacio de demostración                                           | Firmas e intentos reales, para que las pantallas muestren verdad, rotulada demo      |
+| `src/seed/`        | Espacio de ejemplo opcional                                       | Firmas e intentos reales, solo con un comando explícito                              |
 | `migrations/`      | SQL generado por Drizzle                                          | Lo aplica wrangler; el helper de pruebas repite los mismos archivos                  |
 | `sdk/`             | Verificador TypeScript + ejemplo Python                           | El lado que recibe es parte de la promesa "probable"                                 |
 | `e2e/`             | Especificaciones Playwright + servidor doble                      | Flujos completos por HTTP real, incluso el barrido del cron vía `__scheduled`        |
@@ -197,7 +190,8 @@ El inglés es el idioma por defecto; portugués y español vienen en el selector
 - [x] Verificación en SDK (TypeScript) y ejemplo Python
 - [ ] Filtros por destino en la API de publicación
 - [ ] Portal del cliente en dominio propio
-- [ ] Integraciones reales de conectores (más allá de los contratos de demostración)
+- [x] Conectores Mercado Pago, Stripe y WhatsApp con verificación de firma
+- [x] Planes con pago con tarjeta y pago parcial
 
 ## Contribuir
 
@@ -209,7 +203,7 @@ Bugs y PRs son bienvenidos — mira [CONTRIBUTING.md](CONTRIBUTING.md) para coma
 
 ## Privacidad
 
-Marey guarda lo necesario para firmar y reenviar: cuerpos de eventos, códigos de respuesta, horas. Ninguna llamada a terceros en ejecución (las fuentes son locales); la única petición saliente es la entrega misma. Contraseñas en PBKDF2; secretos de firma sellados con AES-GCM; los enlaces de recuperación son de un solo uso y viajan solo en el fragmento de la URL, que nunca llega al log del servidor.
+Marey guarda lo necesario para firmar y reenviar: cuerpos de eventos, códigos de respuesta, horas. Las fuentes son locales; las salidas son tus entregas, tu servidor SMTP y los proveedores que configures. Contraseñas en PBKDF2; secretos de firma sellados con AES-GCM; los enlaces de recuperación son de un solo uso y viajan solo en el fragmento de la URL, que nunca llega al log del servidor.
 
 ---
 

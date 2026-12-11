@@ -16,7 +16,9 @@ Marey is a single-tenant self-hosted Worker. The surfaces that matter:
 | Passwords                        | PBKDF2-SHA256, 100k iterations, per-user salt; decoy comparison so unknown accounts take the same time                                                                                           |
 | Recovery links                   | Single-use token (hashed at rest), 30-minute TTL, all sessions revoked on use, link travels only in the URL fragment                                                                             |
 | Publish API                      | Bearer key, hashed at rest, revocable; rate limited per workspace                                                                                                                                |
-| Inbound connectors               | Secret token in the path; contracts drop payloads outside the mapping                                                                                                                            |
+| Inbound connectors               | Provider signature (`Stripe-Signature`, `x-signature`, `X-Hub-Signature-256`, Standard Webhooks), compared in constant time, plus a secret token in the path                                     |
+| Provider credentials             | Environment secrets, usable only by the workspace named in `CONNECTORS_WORKSPACE_ID`                                                                                                             |
+| Billing webhooks                 | Signed; amount and currency checked against the stored payment; Mercado Pago status is re-read from its API                                                                                      |
 | Proof links                      | Random token hashed at rest, TTL 1/7/30 days, revocable, read-only, rate limited                                                                                                                 |
 | Roles                            | `owner` > `operator` > `viewer`, enforced per route server-side                                                                                                                                  |
 | Browser                          | Strict CSP (`self` only, no inline), `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `frame-ancestors 'none'`                                                                          |
@@ -25,7 +27,7 @@ Marey is a single-tenant self-hosted Worker. The surfaces that matter:
 
 - Set a strong `DATA_KEY` in production and rotate it with a migration plan — it seals every signing secret.
 - Keep `ALLOW_INSECURE_DESTINATIONS` unset outside local development.
-- Configure real SMTP; until then password recovery is refused with `503`, not faked.
+- Configure real SMTP; until then recovery, invitations and quote requests are refused with `503`, not faked.
 - The public proof links are readable by anyone holding the token — share them like a PDF of the delivery.
 
 ## What Marey does not protect against

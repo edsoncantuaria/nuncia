@@ -13,14 +13,15 @@ Why Marey is the way it is. Each entry names the reference it mirrors, what was 
 
 ## Structure
 
-| Folder          | Responsibility                                                                  | Rule                                                      |
-| --------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `src/domain/`   | Pure rules (retry, signing, validation, roles, url-guard, connectors contracts) | No I/O; every rule unit-tested                            |
-| `src/services/` | Use cases over D1                                                               | One responsibility per file; controllers only orchestrate |
-| `src/routes/`   | Hono routing, cookies, same-origin, client IP                                   | No business rules                                         |
-| `src/client/`   | One TS module per page + shared views/lib                                       | No framework; the grid is SVG built by hand               |
-| `src/seed/`     | Demonstration workspace                                                         | Real signatures, labeled demo                             |
-| `test/`, `e2e/` | Vitest over Miniflare D1; Playwright over `wrangler dev`                        | The same migrations and app object as production          |
+| Folder           | Responsibility                                                                  | Rule                                                      |
+| ---------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `src/domain/`    | Pure rules (retry, signing, validation, roles, url-guard, connectors contracts) | No I/O; every rule unit-tested                            |
+| `src/services/`  | Use cases over D1                                                               | One responsibility per file; controllers only orchestrate |
+| `src/routes/`    | Hono routing, cookies, same-origin, client IP                                   | No business rules                                         |
+| `src/client/`    | One TS module per page + shared views/lib                                       | No framework; the grid is SVG built by hand               |
+| `src/seed/`      | Optional example workspace                                                      | Real signatures, explicit command only                    |
+| `src/providers/` | One REST client per provider                                                    | Through the injected `fetch`; tests double it there       |
+| `test/`, `e2e/`  | Vitest over Miniflare D1; Playwright over `wrangler dev`                        | The same migrations and app object as production          |
 
 ## Notable choices
 
@@ -29,7 +30,18 @@ Why Marey is the way it is. Each entry names the reference it mirrors, what was 
 3. **Body stored once, signed at send time** — attempts keep the signature they actually carried, so the drawer always shows history, not a re-computation.
 4. **Client without a framework** — three catalogs and ~20 typed modules; esbuild does the bundling; no hydration, no virtual DOM against hand-made SVG.
 5. **`no-console` in `src/`** — errors surface as translated messages or structured logs (`onError`); the only console uses are `console.error` for unexpected errors and SMTP failures.
-6. **Dev-only `DATA_KEY` in `wrangler.toml`** — keeps a clean clone runnable with `npm ci` and no secrets; README and SECURITY document that production must set its own.
+6. **No key or address in `wrangler.toml`** — a `[vars]` entry would reach production and block a secret of the same name. Local values live in `.dev.vars`.
 7. **File size limits** — production files ≤ 300 lines. The three i18n catalogs (`src/client/i18n/en|pt|es.ts`, 427/417/416 lines) exceed it on purpose: they are text catalogs, the documented exception in the clean-code standard; splitting them by screen would hide duplicate keys across files.
 8. **Rate limits with optional ceilings** — the doors stay tight by default (register 10/h per IP) and each ceiling accepts a `RATE_<BUCKET>_MAX` override. The e2e suite, which registers dozens of accounts from one IP, raises them at boot; the limit mechanism itself keeps integration coverage (`test/integration/auth.test.ts`).
 9. **`capturas/` and reports are gitignored** — the screenshots are reproducible with `npm run screenshots`; only README-referenced images under `docs/` are committed.
+
+## Production
+
+- **Provider credentials are deployment secrets, bound to one workspace.** Registration is open, so without `CONNECTORS_WORKSPACE_ID` any new account could receive or send with the operator's credentials. Per-workspace credentials were not built: the product is self-hosted by one operator.
+- **No official SDKs.** The calls needed are a handful of REST requests and HMAC checks; Workers' `fetch` and WebCrypto cover them without new dependencies.
+- **Signature first, token second.** The path token only selects the workspace. Pix and e-mail have no provider of their own here, so they require Standard Webhooks signatures.
+- **The payment is the source of truth.** Mercado Pago notifications carry only an id and the payment is read from the API; Stripe sessions are re-read for connector events.
+- **Yearly one-time purchase, not a card subscription.** Instalments and partial payment apply to a purchase. The plan starts when the order is fully paid (paying a part activates nothing); a full refund removes the year and reopens the order. Partial refunds and a second checkout paid for the same balance are left to the operator to refund in the provider's panel.
+- **Limits only where billing is enabled**, and never for the operator's workspace, so a self-hosted install without billing is not capped.
+- **Settlement runs as one D1 batch** with conditional updates, so a repeated notification cannot extend a plan twice.
+- **Unknown address in recovery probes SMTP**, so a broken mail server answers `503` for every address and does not reveal which ones exist.

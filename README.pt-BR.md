@@ -22,7 +22,7 @@ Para desenvolvedores e agências pequenas que precisam provar entrega ao cliente
 </div>
 
 > [!IMPORTANT]
-> Este repositório é um produto de verdade para **auto-hospedagem**, não um serviço hospedado. Os conectores são **contratos de demonstração** (payloads simplificados escritos para este projeto, sem parceria ou certificação). O workspace de demonstração usa endereços `example.*` e está rotulado como dado de demo em todas as telas. A v1 não tem cobrança — um formulário pede proposta de piloto.
+> Este repositório é um produto para **auto-hospedagem**, não um serviço hospedado. Ele chama o Mercado Pago, o Stripe e a WhatsApp Cloud API com as **suas** credenciais; nenhuma parceria ou certificação está implícita. Sem a credencial, o recurso que depende dela recusa com erro explícito.
 
 ## O que é
 
@@ -34,22 +34,19 @@ O trabalho que ele resolve é a conversa "o seu sistema recebeu?": abrir a tenta
 
 - Não é SaaS: você hospeda o seu Worker; nenhuma conta sai para fora do seu D1.
 - Não é gateway: entrega apenas POST HTTP e guarda só o necessário para assinar e reentregar.
-- Não é integração certificada: o catálogo de conectores (Pix, Mercado Pago, Stripe, WhatsApp, Google Sheets, n8n, e-mail) mapeia payloads de amostra e diz isso na tela.
-- Não tem cobrança: a v1 tem formulário de proposta, não checkout.
+- Não é integração certificada: Mercado Pago, Stripe e WhatsApp usam as APIs públicas dos provedores; Pix e e-mail aceitam requisições assinadas no formato Standard Webhooks; Google Sheets e n8n são destinos de saída.
+- A cobrança é opcional: sem provedor e preço configurados não há limite de plano nem checkout.
 
 ## Começo rápido
 
 ```bash
 npm ci
-npm run dev            # http://127.0.0.1:8787 — cadastre-se no primeiro uso
-```
-
-Para ver um horário povoado (dados de demonstração, rotulados na tela):
-
-```bash
+cp .dev.vars.example .dev.vars   # defina DATA_KEY (12+ caracteres) e APP_URL=http://127.0.0.1:8787
 npm run db:migrate:local
-npm run seed:demo      # e-mail: demo@marey.test · senha: demo-marey-2026
+npm run dev                      # http://127.0.0.1:8787, cadastre-se no primeiro uso
 ```
+
+Opcional, explícito e só local: `npm run seed:demo` preenche um espaço de exemplo e imprime uma senha aleatória uma única vez (ou usa `SEED_PASSWORD`).
 
 Envie o primeiro evento:
 
@@ -74,7 +71,8 @@ Resposta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` com `202 
 | Compartilhar comprovante público com validade de uma entrega (1/7/30 dias)                          | gaveta · `test/integration/sharing.test.ts`                 |
 | Convidar operadores e leitores; papéis valer no servidor                                            | `/account` · `test/integration/auth.test.ts`                |
 | Exportar tentativas em CSV ou JSON; auditoria; apagar o workspace inteiro                           | `/account` · `test/integration/auth.test.ts`                |
-| Mapear payloads de provedores por contratos de conector (demo)                                      | `/connectors` · `test/integration/sharing.test.ts`          |
+| Receber webhooks assinados do Mercado Pago, Stripe e WhatsApp e enviar mensagens no WhatsApp        | `/connectors` · `test/integration/connectors.test.ts`       |
+| Vender planos anuais no cartão (2 a 12x, parte agora e o resto depois), com limites por plano       | `/account` · `test/integration/billing.test.ts`             |
 
 ## O que valida
 
@@ -103,7 +101,7 @@ Resposta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` com `202 
 | ![Horário em 390](docs/screenshots/timetable-390.png)   | ![Destinos](docs/screenshots/destinations-1440.png)              |
 | Celular: o tempo desce                                  | Destinos e a janela de rotação                                   |
 | ![Conectores](docs/screenshots/connectors-1440.png)     | ![Comprovante](docs/screenshots/proof-1440.png)                  |
-| Contratos de conector (demonstração)                    | Comprovante público                                              |
+| Contratos de conector                                   | Comprovante público                                              |
 
 O kit sai de `npm run screenshots` (grava `capturas/<tela>-<largura>.png` em 390, 768, 1366 e 1440) e por `npm run preview` (grava `docs/assets/preview.gif` do mesmo fluxo). `public/og.png` é a prévia social. As imagens que este README referencia ficam versionadas em `docs/screenshots/`; o conjunto completo de `capturas/` fica local.
 
@@ -121,21 +119,88 @@ cd marey
 npm ci
 ```
 
-Nenhum segredo é preciso para rodar local: o `wrangler.toml` traz um `DATA_KEY` só de desenvolvimento, e o `.dev.vars.example` lista os nomes que um deploy real preenche (nunca os valores).
+## Configuração
+
+Tudo é variável de ambiente: `.dev.vars` no local, `wrangler secret put NOME` em produção. O `.dev.vars.example` lista os nomes.
+
+### Obrigatórias
+
+| Variável   | O que é                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| `DATA_KEY` | Sela os segredos de assinatura. `openssl rand -base64 32`. Mínimo 12 caracteres; guarde, não se recupera |
+| `APP_URL`  | Endereço público, usado nos links de e-mail, endereços de entrada e retorno do checkout                  |
+
+Sem elas toda API responde `503 not_configured`.
+
+### E-mail (recuperação, convites, pedidos de proposta)
+
+| Variável                         | O que é                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| `MAIL_HOST`, `MAIL_PORT`         | Servidor SMTP de envio do seu provedor (587 por padrão; a 25 é bloqueada nos Workers) |
+| `MAIL_SECURE`                    | `starttls` (padrão), `tls` (porta 465) ou `none` (só dublês locais)                   |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Credenciais SMTP; no Gmail, uma senha de app                                          |
+| `MAIL_FROM`                      | Remetente permitido pela conta                                                        |
+| `OPERATOR_EMAIL`                 | Recebe os pedidos de proposta da página inicial                                       |
+
+Sem e-mail, ou se o servidor recusar, recuperação, convite e proposta respondem `503 mail_unavailable`. Nenhum token é devolvido ao navegador.
+
+### Conectores
+
+As credenciais pertencem à instalação, então **um** espaço pode usá-las: defina `CONNECTORS_WORKSPACE_ID`. Cadastre sua conta, abra Conectores e qualquer contrato de entrada: o diálogo mostra os nomes que faltam, o id do seu espaço e o endereço `APP_URL/in/<conector>/<token>`. A requisição precisa do endereço **e** de uma assinatura válida do provedor.
+
+| Conector     | Variáveis e onde obter                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stripe       | `STRIPE_SECRET_KEY` (Developers → API keys). Crie um endpoint de webhook com o endereço de entrada e os eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`; o signing secret é `STRIPE_CONNECTOR_WEBHOOK_SECRET`                                                                                                                                            |
+| Mercado Pago | `MERCADO_PAGO_ACCESS_TOKEN` (Suas integrações → aplicação → Credenciais). Webhooks → tópico Pagamentos → endereço de entrada; a assinatura secreta é `MERCADO_PAGO_WEBHOOK_SECRET`                                                                                                                                                                                                        |
+| WhatsApp     | developers.facebook.com → app Business → WhatsApp → API setup: `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` (token permanente de usuário do sistema). Configurações do app → Básico: `WHATSAPP_APP_SECRET`. Webhooks: callback = endereço de entrada, verify token = um valor seu em `WHATSAPP_VERIFY_TOKEN`, campo `messages`. `WHATSAPP_API_VERSION` é opcional (padrão `v23.0`) |
+| Pix, e-mail  | `INBOUND_SIGNING_SECRET`: `echo "whsec_$(openssl rand -base64 24)"`; o remetente assina como Standard Webhooks                                                                                                                                                                                                                                                                            |
+
+Envio de WhatsApp com uma chave de API desse espaço (fora da janela de 24 horas a Meta só entrega templates aprovados):
+
+```bash
+curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $MAREY_API_KEY" \
+  -H 'content-type: application/json' -d '{"to":"<país, DDD e número>","text":"Seu pedido está pronto"}'
+```
+
+### Planos e cobrança
+
+Os planos valem 12 meses. Os limites ficam em `src/domain/plans.ts`; os preços são seus:
+
+| Variável                                                    | O que é                                                                                                                                                                                                              |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PLAN_STUDIO_PRICE_CENTS`, `PLAN_AGENCY_PRICE_CENTS`        | Preço anual em centavos; plano sem preço não é ofertado                                                                                                                                                              |
+| `BILLING_CURRENCY`                                          | Padrão `brl`; precisa bater com a conta do provedor                                                                                                                                                                  |
+| `BILLING_MIN_PART_CENTS`                                    | Menor pagamento parcial, padrão `500`                                                                                                                                                                                |
+| `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`               | Endpoint `APP_URL/billing/webhooks/stripe`, eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` |
+| `MERCADO_PAGO_ACCESS_TOKEN` + `MERCADO_PAGO_WEBHOOK_SECRET` | Webhook `APP_URL/billing/webhooks/mercado-pago`, tópico Pagamentos                                                                                                                                                   |
+
+Um provedor só aparece com a chave e o segredo de webhook. O plano começa quando o pedido é quitado; estorno total o retira. Parcelamento no Stripe existe só para contas e cartões que o Stripe suporta (por exemplo Brasil e México), e o comprador escolhe a quantidade na página do Stripe; no Mercado Pago a quantidade escolhida é o máximo oferecido. O Mercado Pago tem um segredo de webhook por aplicação: use aplicações separadas se conector e cobrança não devem dividir notificações. O espaço do operador (`CONNECTORS_WORKSPACE_ID`) não tem limites.
+
+## Deploy
+
+```bash
+npm ci
+npx wrangler login
+npx wrangler d1 create marey
+# cole o id impresso no wrangler.toml como database_id
+npx wrangler d1 migrations apply marey --remote
+npx wrangler deploy
+npx wrangler secret put DATA_KEY       # openssl rand -base64 32
+npx wrangler secret put APP_URL        # https://seu-dominio (sem barra no fim)
+npx wrangler secret put MAIL_HOST      # e MAIL_PORT, MAIL_SECURE, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM, OPERATOR_EMAIL
+# depois as variáveis de conectores e cobrança que usar, um `secret put` para cada
+```
+
+Antes de cobrar, faça um pagamento em modo de teste em cada provedor e confirme que o webhook chega. Nunca defina `ALLOW_INSECURE_DESTINATIONS` em produção.
 
 ## Rodar do código-fonte
 
 ```bash
 npm run dev                 # wrangler dev em 127.0.0.1:8787, D1 local, cron a cada minuto
 npm run db:migrate:local    # aplica as migrações D1 no banco local
-npm run seed:demo           # workspace de demonstração (rotulado na tela)
 ```
 
 Páginas: `/` (apresentação) · `/docs` (publicação + verificação, link do OpenAPI) · `/timetable` · `/destinations` · `/connectors` · `/account` · `/proof.html#<token>` (comprovante público).
-
-### Notas de deploy
-
-Um deploy real precisa definir, como segredos do Worker: `DATA_KEY` (sela segredos de assinatura), SMTP (`MAIL_*`, `MAIL_FROM`), `OPERATOR_EMAIL` e `APP_URL` com o seu domínio. Crie o banco com `wrangler d1 create` e coloque o id no `wrangler.toml`. Enquanto o SMTP não estiver configurado, a recuperação responde `503 mail_unavailable` em vez de fingir que enviou.
 
 ## Como testar
 
@@ -159,7 +224,7 @@ O `test:e2e` sobe os próprios dublês: um endpoint que recebe entregas e um SMT
 | `src/routes/`      | Rotas Hono + questões de HTTP (cookies, mesma origem, ip)             | O framework fica só na borda                                                    |
 | `src/client/`      | Sem framework: módulos TS por página, bundle com esbuild              | A grade é SVG desenhado à mão; DOM virtual brigaria com ela                     |
 | `src/client/i18n/` | Três catálogos + `t()`                                                | Únicos arquivos acima de 300 linhas — catálogos de texto, exceção documentada   |
-| `src/seed/`        | Workspace de demonstração                                             | Assinaturas e tentativas reais, para as telas mostrarem verdade, rotuladas demo |
+| `src/seed/`        | Espaço de exemplo opcional                                            | Assinaturas e tentativas reais, só por comando explícito                        |
 | `migrations/`      | SQL gerado pelo Drizzle                                               | Aplicado pelo wrangler; o helper de teste repete os mesmos arquivos             |
 | `sdk/`             | Verificador TypeScript + exemplo Python                               | O lado que recebe faz parte da promessa "provável"                              |
 | `e2e/`             | Specs Playwright + servidor de dublê                                  | Fluxos completos por HTTP real, inclusive a varredura do cron via `__scheduled` |
@@ -184,7 +249,7 @@ Inglês é o padrão; Português e Espanhol vêm no seletor (guardado por navega
 ## Soluções de problemas
 
 - **`wrangler dev` não sobe**: veja se a porta 8787 está livre; a primeira execução não aplica migração — migração é comando separado de propósito.
-- **A recuperação responde "Este servidor ainda não consegue enviar e-mail"**: o SMTP não está configurado; a mensagem é o estado honesto, não defeito.
+- **A recuperação responde "Este servidor não consegue enviar e-mail agora"**: o SMTP está ausente ou recusou a sessão; o log do servidor mostra o motivo.
 - **A criação de destino recusa a minha URL**: só endereços https públicos passam; para receptores locais use `.dev.vars` com `ALLOW_INSECURE_DESTINATIONS=1` — nunca em produção.
 
 ## Rotas (roadmap)
@@ -197,7 +262,8 @@ Inglês é o padrão; Português e Espanhol vêm no seletor (guardado por navega
 - [x] Verificação no SDK (TypeScript) e exemplo Python
 - [ ] Filtros por destino na API de publicação
 - [ ] Portal do cliente em domínio próprio
-- [ ] Integrações reais de conector (além dos contratos de demonstração)
+- [x] Conectores Mercado Pago, Stripe e WhatsApp com verificação de assinatura
+- [x] Planos com checkout no cartão e pagamento parcial
 
 ## Contribuir
 
@@ -209,7 +275,7 @@ Bugs e PRs são bem-vindos — veja [CONTRIBUTING.md](CONTRIBUTING.md) para coma
 
 ## Privacidade
 
-O Marey guarda o necessário para assinar e reentregar: corpos de evento, códigos de resposta, horários. Nenhuma chamada a terceiros em execução (fontes são locais); a única requisição de saída é a própria entrega. Senhas em PBKDF2; segredos de assinatura selados com AES-GCM; links de recuperação são de uso único e viajam só no fragmento da URL, que nunca chega a log de servidor.
+O Marey guarda o necessário para assinar e reentregar: corpos de evento, códigos de resposta, horários. As fontes são locais; as saídas são as suas entregas, o seu servidor SMTP e os provedores que você configurar. Senhas em PBKDF2; segredos de assinatura selados com AES-GCM; links de recuperação são de uso único e viajam só no fragmento da URL, que nunca chega a log de servidor.
 
 ---
 

@@ -2,6 +2,23 @@
 
 All notable changes to Marey are documented here. The format follows [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-12-11
+
+### Added
+
+- Real Mercado Pago, Stripe and WhatsApp Cloud API clients; `POST /v1/whatsapp/messages`.
+- Signature verification on every inbound connector (`Stripe-Signature`, `x-signature`, `X-Hub-Signature-256`, Standard Webhooks for Pix and e-mail) and the WhatsApp subscription handshake.
+- Plans with limits, yearly card checkout on Stripe or Mercado Pago (2 to 12 instalments, partial payment) and signed billing webhooks.
+- Migration `0001`: plan columns and billing tables.
+
+### Changed
+
+- **Breaking:** inbound addresses refuse unsigned requests and need `CONNECTORS_WORKSPACE_ID`.
+- `DATA_KEY` and `APP_URL` left `wrangler.toml`; the API answers `503 not_configured` without them. `database_id` is filled in by whoever deploys.
+- Mail failures are visible: recovery, invitations and quote requests answer `503`; an invitation link is never returned to the browser.
+- Connector test runs mark their events with `test: true`.
+- The optional seed prints a random password instead of a fixed one.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added
