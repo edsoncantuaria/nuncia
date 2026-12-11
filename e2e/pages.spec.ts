@@ -49,7 +49,7 @@ test('a connector sample becomes a real signed delivery', async ({ page, request
   expect(delivery?.body).toContain('"amount":24900');
 });
 
-test('the connector contracts are labeled as demonstration', async ({ page }) => {
+test('the connector page claims no partnership', async ({ page }) => {
   await register(page);
   await page.goto('/connectors.html');
   await expect(page.locator('#main')).toContainText(/No partnership or certification is implied/);

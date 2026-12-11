@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { client, createWorld, signUp, type World } from '../helpers/app';
+import { INBOUND_SECRET, standardHeaders } from '../helpers/sign';
 
 let world: World;
 let ana: Awaited<ReturnType<typeof signUp>>;
@@ -89,14 +90,21 @@ describe('roles and ownership', () => {
 
 describe('connectors', () => {
   const inboundUrl = async () => {
-    const found = await ana.call<{ inbound: string }>('GET', '/api/connectors');
+    const found = await ana.call<{ inbound: string; workspaceId: string }>('GET', '/api/connectors');
+    world.services.env.CONNECTORS_WORKSPACE_ID = found.body.workspaceId;
+    world.services.env.INBOUND_SIGNING_SECRET = INBOUND_SECRET;
     return found.body.inbound.replace('http://marey.test', '').replace('{connector}', 'pix');
+  };
+
+  const post = async (url: string, payload: unknown) => {
+    const body = JSON.stringify(payload);
+    return world.request('POST', url, body, await standardHeaders(INBOUND_SECRET, body, world.time));
   };
 
   it('relays a sample and an inbound payload to subscribed destinations', async () => {
     await ana.destination(['pix.received']);
     expect((await ana.call('POST', '/api/connectors/pix/run', {})).body).toEqual({ deliveredTo: 1 });
-    const response = await world.request('POST', await inboundUrl(), { pix: [{ txid: 't1', valor: '10.50' }] });
+    const response = await post(await inboundUrl(), { pix: [{ txid: 't1', valor: '10.50' }] });
     await Promise.all(world.background);
     expect(response.status).toBe(202);
     expect(world.received.at(-1)?.body).toContain('"amount":1050');
@@ -104,9 +112,9 @@ describe('connectors', () => {
 
   it('rejects a payload outside the contract and a replaced address', async () => {
     const url = await inboundUrl();
-    expect((await world.request('POST', url, { nothing: true })).status).toBe(400);
+    expect((await post(url, { nothing: true })).status).toBe(400);
     await ana.call('POST', '/api/connectors/token', {});
-    expect((await world.request('POST', url, { pix: [] })).status).toBe(404);
+    expect((await post(url, { pix: [] })).status).toBe(404);
   });
 });
 

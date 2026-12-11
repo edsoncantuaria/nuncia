@@ -35,6 +35,7 @@ export async function createWorld(env: Partial<Env> = {}) {
     answers: [] as number[],
     received: [] as Received[],
     mails: [] as Mail[],
+    mailUp: true,
     background: [] as Promise<unknown>[],
   };
   const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -59,9 +60,11 @@ export async function createWorld(env: Partial<Env> = {}) {
     now: () => world.time,
     fetch: fakeFetch,
     sendMail: async (mail) => {
+      if (!world.mailUp) return false;
       world.mails.push(mail);
       return true;
     },
+    mailReady: async () => world.mailUp,
   };
   const app = createApp(() => services);
   const execution = {
