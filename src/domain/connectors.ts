@@ -1,6 +1,6 @@
 /**
- * Connector contracts: how an incoming payload becomes an event. The samples are simplified
- * documents written for this project, not official integrations.
+ * Connector contracts: which part of a provider payload becomes which event. The samples follow
+ * the shape each provider sends, with test identifiers.
  */
 type Json = Record<string, unknown>;
 
@@ -12,6 +12,8 @@ export interface Connector {
   from: string;
   to: string;
   sample: Json;
+  /** Header that carries the signature of an inbound request. */
+  signature?: string;
   /** Returns the event data, or null when the payload does not match the contract. */
   read: (payload: unknown) => Json | null;
 }
@@ -38,10 +40,17 @@ export const CONNECTORS: Connector[] = [
     name: 'WhatsApp',
     direction: 'in',
     event: 'message.delivered',
-    from: 'statuses.0.status',
+    from: 'entry.0.changes.0.value.statuses.0.status',
     to: 'data.status',
-    sample: { statuses: [{ id: 'wamid.DEMO', status: 'delivered' }] },
-    read: (p) => complete({ id: text(at(p, 'statuses.0.id')), status: text(at(p, 'statuses.0.status')) }),
+    signature: 'X-Hub-Signature-256',
+    sample: {
+      object: 'whatsapp_business_account',
+      entry: [{ changes: [{ field: 'messages', value: { statuses: [{ id: 'wamid.TEST', status: 'delivered' }] } }] }],
+    },
+    read: (p) => {
+      const status = at(p, 'entry.0.changes.0.value.statuses.0');
+      return complete({ id: text(at(status, 'id')), status: text(at(status, 'status')) });
+    },
   },
   {
     id: 'pix',
@@ -50,7 +59,8 @@ export const CONNECTORS: Connector[] = [
     event: 'pix.received',
     from: 'pix.0.valor',
     to: 'data.amount',
-    sample: { pix: [{ txid: 'pix_demo_5531', valor: '87.50' }] },
+    signature: 'webhook-signature',
+    sample: { pix: [{ txid: 'pix_test_5531', valor: '87.50' }] },
     read: (p) => complete({ txid: text(at(p, 'pix.0.txid')), amount: cents(at(p, 'pix.0.valor')), currency: 'BRL' }),
   },
   {
@@ -60,7 +70,8 @@ export const CONNECTORS: Connector[] = [
     event: 'payment.approved',
     from: 'data.id',
     to: 'data.payment_id',
-    sample: { action: 'payment.updated', data: { id: 'demo_8812' } },
+    signature: 'x-signature',
+    sample: { action: 'payment.updated', type: 'payment', data: { id: '1000000001' } },
     read: (p) => complete({ payment_id: text(at(p, 'data.id')), action: text(at(p, 'action')) }),
   },
   {
@@ -70,7 +81,12 @@ export const CONNECTORS: Connector[] = [
     event: 'payment.approved',
     from: 'data.object.amount_total',
     to: 'data.amount',
-    sample: { type: 'checkout.session.completed', data: { object: { amount_total: 24900 } } },
+    signature: 'Stripe-Signature',
+    sample: {
+      id: 'evt_test_1',
+      type: 'checkout.session.completed',
+      data: { object: { id: 'cs_test_1', amount_total: 24900, currency: 'brl', payment_status: 'paid' } },
+    },
     read: (p) => complete({ source_type: text(at(p, 'type')), amount: count(at(p, 'data.object.amount_total')) }),
   },
   {
@@ -80,7 +96,7 @@ export const CONNECTORS: Connector[] = [
     event: 'row.appended',
     from: 'data.row',
     to: 'your Apps Script',
-    sample: { sheet: 'cashflow-demo', row: ['2026-12-10', 'ord_demo_1043', 159.8] },
+    sample: { sheet: 'cashflow', row: ['2026-12-10', 'ord_test_1043', 159.8] },
     read: (p) => complete({ sheet: text(at(p, 'sheet')), row: Array.isArray(at(p, 'row')) ? at(p, 'row') : null }),
   },
   {
@@ -90,7 +106,7 @@ export const CONNECTORS: Connector[] = [
     event: 'order.created',
     from: 'data.order_id',
     to: 'Webhook node body',
-    sample: { order_id: 'ord_demo_1043' },
+    sample: { order_id: 'ord_test_1043' },
     read: (p) => complete({ order_id: text(at(p, 'order_id')) }),
   },
   {
@@ -100,6 +116,7 @@ export const CONNECTORS: Connector[] = [
     event: 'email.bounced',
     from: 'bounce.type',
     to: 'data.kind',
+    signature: 'webhook-signature',
     sample: { bounce: { type: 'mailbox_full', address: 'someone@example.com' } },
     read: (p) => complete({ address: text(at(p, 'bounce.address')), kind: text(at(p, 'bounce.type')) }),
   },

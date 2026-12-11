@@ -46,3 +46,19 @@ export const publishInput = z.object({
   data: z.record(z.unknown()),
   idempotencyKey: z.string().trim().min(1).max(120, 'too_long').optional(),
 });
+
+export const checkoutInput = z.object({
+  plan: z.enum(['studio', 'agency']),
+  provider: z.enum(['stripe', 'mercado-pago']),
+  amountCents: z.number().int().positive('amount_invalid').optional(),
+  installments: z.number().int().min(1).max(12).default(1),
+});
+
+const phone = z.string().regex(/^\d{8,15}$/, 'phone_invalid');
+export const whatsappInput = z.union([
+  z.object({ to: phone, text: z.string().min(1, 'required').max(4096, 'too_long') }),
+  z.object({
+    to: phone,
+    template: z.object({ name: z.string().min(1).max(512), language: z.string().min(2).max(10) }),
+  }),
+]);

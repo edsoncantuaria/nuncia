@@ -11,9 +11,14 @@ export type Ctx = Context<AppBindings>;
 const SESSION_COOKIE = 'marey_session';
 const MAX_BODY = 64 * 1024;
 
-export async function readJson(c: Ctx): Promise<unknown> {
+export async function readRaw(c: Ctx, max = MAX_BODY): Promise<string> {
   const raw = await c.req.text();
-  if (raw.length > MAX_BODY) throw new AppError('too_large', 413);
+  if (raw.length > max) throw new AppError('too_large', 413);
+  return raw;
+}
+
+export async function readJson(c: Ctx): Promise<unknown> {
+  const raw = await readRaw(c);
   try {
     return JSON.parse(raw) as unknown;
   } catch {
@@ -27,6 +32,13 @@ export async function readBody<T>(c: Ctx, schema: ZodType<T, ZodTypeDef, unknown
   const fields = Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0] ?? 'body'), i.message]));
   throw new AppError('invalid', 400, fields);
 }
+
+/** The untouched body is what provider signatures are computed over. */
+export const inboundRequest = async (c: Ctx) => ({
+  raw: await readRaw(c, 4 * MAX_BODY),
+  header: (name: string) => c.req.header(name) ?? '',
+  query: (name: string) => c.req.query(name) ?? '',
+});
 
 export const clientIp = (c: Ctx): string => c.req.header('cf-connecting-ip') ?? 'local';
 

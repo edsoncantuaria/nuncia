@@ -14,7 +14,7 @@ export const connectorRoutes = new Hono<AppBindings>()
     // The inbound address is a credential, so only the owner reads it.
     const token = can(role, 'manage') ? await inboundToken(c.var.services, workspaceId) : null;
     const inbound = token ? `${c.var.services.env.APP_URL}/in/{connector}/${token}` : null;
-    return c.json({ inbound, connectors: await listConnectors(c.var.services, workspaceId) });
+    return c.json({ inbound, workspaceId, connectors: await listConnectors(c.var.services, workspaceId) });
   })
   .post('/token', allow('manage'), async (c) => {
     await resetInboundToken(c.var.services, c.var.user.workspaceId);
