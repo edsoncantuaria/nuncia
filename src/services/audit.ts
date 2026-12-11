@@ -19,7 +19,8 @@ export type Action =
   | 'key_created'
   | 'key_revoked'
   | 'inbound_reset'
-  | 'exported';
+  | 'exported'
+  | 'checkout_started';
 
 export async function record(services: Services, user: SessionUser, action: Action, subject = ''): Promise<void> {
   await services.db

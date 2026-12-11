@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { messages } from '../db/schema';
 import type { Services } from '../env';
 import { newId } from '../lib/crypto';
+import { assertWithinPlan } from './billing/limits';
 import { listDestinations, type Destination } from './destinations';
 
 export interface Event {
@@ -43,8 +44,11 @@ async function enqueue(services: Services, destination: Destination, event: Even
 export async function publish(services: Services, workspaceId: string, event: Event) {
   const all = await listDestinations(services, workspaceId);
   const subscribed = all.filter((d) => d.types.includes(event.type));
+  if (subscribed.length) await assertWithinPlan(services, workspaceId, 'events', subscribed.length);
   return Promise.all(subscribed.map((d) => enqueue(services, d, event)));
 }
 
-export const publishTest = (services: Services, destination: Destination) =>
-  enqueue(services, destination, { type: destination.types[0] ?? 'order.created', data: { test: true } });
+export async function publishTest(services: Services, destination: Destination) {
+  await assertWithinPlan(services, destination.workspaceId, 'events');
+  return enqueue(services, destination, { type: destination.types[0] ?? 'order.created', data: { test: true } });
+}

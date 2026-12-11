@@ -3,6 +3,7 @@ import { apiKeys } from '../db/schema';
 import type { Services } from '../env';
 import { newId, randomToken, sha256Hex } from '../lib/crypto';
 import { AppError, notFound } from '../lib/errors';
+import { assertWithinPlan } from './billing/limits';
 
 export const listKeys = ({ db }: Services, workspaceId: string) =>
   db
@@ -13,6 +14,7 @@ export const listKeys = ({ db }: Services, workspaceId: string) =>
 
 /** The key is returned once; only its hash is stored. */
 export async function createKey(services: Services, workspaceId: string, name: string): Promise<string> {
+  await assertWithinPlan(services, workspaceId, 'apiKeys');
   const key = `mk_${randomToken(24)}`;
   await services.db.insert(apiKeys).values({
     id: newId('key'),

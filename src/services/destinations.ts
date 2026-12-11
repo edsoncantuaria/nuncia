@@ -8,6 +8,7 @@ import type { Services } from '../env';
 import { newId, seal, unseal } from '../lib/crypto';
 import { AppError, notFound } from '../lib/errors';
 import { DAY } from '../lib/time';
+import { assertWithinPlan } from './billing/limits';
 
 export type Destination = typeof destinations.$inferSelect;
 type Input = z.infer<typeof destinationInput>;
@@ -56,6 +57,7 @@ export async function createDestination(services: Services, workspaceId: string,
   checkUrl(services, input.url);
   const existing = await listDestinations(services, workspaceId);
   if (existing.length >= 100) throw new AppError('destination_limit', 409);
+  await assertWithinPlan(services, workspaceId, 'destinations');
   const { secret, columns } = await sealedSecret(services);
   const id = newId('dst');
   await services.db.insert(destinations).values({ id, workspaceId, ...input, ...columns, createdAt: services.now() });

@@ -6,6 +6,10 @@ export const workspaces = sqliteTable('workspaces', {
   demo: integer('demo', { mode: 'boolean' }).notNull().default(false),
   inboundTokenHash: text('inbound_token_hash').notNull(),
   inboundTokenSealed: text('inbound_token_sealed').notNull(),
+  plan: text('plan', { enum: ['free', 'studio', 'agency'] })
+    .notNull()
+    .default('free'),
+  planUntil: integer('plan_until'),
   createdAt: integer('created_at').notNull(),
 });
 
@@ -163,3 +167,44 @@ export const quotes = sqliteTable('quotes', {
   what: text('what').notNull(),
   createdAt: integer('created_at').notNull(),
 });
+
+export const billingOrders = sqliteTable(
+  'billing_orders',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: ownedBy(),
+    plan: text('plan', { enum: ['studio', 'agency'] }).notNull(),
+    totalCents: integer('total_cents').notNull(),
+    paidCents: integer('paid_cents').notNull().default(0),
+    currency: text('currency').notNull(),
+    status: text('status', { enum: ['open', 'paid'] })
+      .notNull()
+      .default('open'),
+    createdAt: integer('created_at').notNull(),
+    paidAt: integer('paid_at'),
+  },
+  (t) => [index('billing_orders_workspace').on(t.workspaceId, t.createdAt)],
+);
+
+export const billingPayments = sqliteTable(
+  'billing_payments',
+  {
+    id: text('id').primaryKey(),
+    orderId: text('order_id')
+      .notNull()
+      .references(() => billingOrders.id, { onDelete: 'cascade' }),
+    provider: text('provider', { enum: ['stripe', 'mercado-pago'] }).notNull(),
+    /** Checkout session or preference id. */
+    providerRef: text('provider_ref').notNull(),
+    /** The charge that settled it: PaymentIntent or Mercado Pago payment id. */
+    intentRef: text('intent_ref'),
+    amountCents: integer('amount_cents').notNull(),
+    installments: integer('installments').notNull(),
+    status: text('status', { enum: ['pending', 'paid', 'failed', 'refunded'] })
+      .notNull()
+      .default('pending'),
+    createdAt: integer('created_at').notNull(),
+    paidAt: integer('paid_at'),
+  },
+  (t) => [index('billing_payments_order').on(t.orderId)],
+);
