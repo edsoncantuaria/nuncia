@@ -3,7 +3,7 @@ import { api } from '../lib/api';
 import { $, esc } from '../lib/dom';
 import { check, field, rules } from '../lib/form';
 import type { Session } from '../lib/model';
-import { copy, dialog, menu, showFieldErrors, toast, toastError } from '../lib/overlay';
+import { dialog, menu, showFieldErrors, toast, toastError } from '../lib/overlay';
 import { confirmRemoval } from './confirm';
 
 interface Member {
@@ -31,20 +31,12 @@ function inviteDialog(done: () => Promise<void>) {
       showFieldErrors($('form', node), errors);
       if (Object.keys(errors).length) return false;
       const role = $<HTMLSelectElement>('#role', node).value;
-      const result = await api<{ mailed: boolean; link?: string }>('/api/members', 'POST', { ...value, role, lang });
+      await api('/api/members', 'POST', { ...value, role, lang });
       await done();
-      if (result.mailed) return toast(t('acc.invited'));
-      handOver(result.link ?? '');
+      toast(t('acc.invited'));
+      return true;
     },
   });
-}
-
-function handOver(link: string) {
-  const node = dialog({
-    title: t('acc.invite'),
-    body: `<p>${t('acc.inviteLink')}</p><pre tabindex="0">${esc(link)}</pre><button type="button" class="link-btn" data-copy>${t('copy')}</button>`,
-  });
-  $('[data-copy]', node).addEventListener('click', () => void copy(link));
 }
 
 export async function peopleSection(session: Session, changed: () => Promise<void>) {

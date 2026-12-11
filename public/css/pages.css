@@ -58,6 +58,9 @@
   border-bottom: 1px solid var(--grid);
   overflow-wrap: anywhere;
 }
+#plans li {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
 .audit {
   margin-top: var(--s3);
 }
@@ -121,5 +124,11 @@
   }
   .people li > span.small {
     grid-row: 2;
+  }
+  #plans li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #plans li > button {
+    justify-self: start;
   }
 }

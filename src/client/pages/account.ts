@@ -7,6 +7,7 @@ import { auditSection } from '../views/audit';
 import { deleteWorkspace } from '../views/delete-workspace';
 import { keysSection } from '../views/keys';
 import { peopleSection } from '../views/people';
+import { loadBilling, planSection, planSlot } from '../views/plan';
 
 const session = await appShell();
 const canManage = session.role === 'owner';
@@ -24,10 +25,12 @@ const data = `<p class="muted">${t('acc.dataHint')}</p><div class="inline"><a cl
 const audit = `${search('qa', t('acc.searchAudit'))}<ul class="audit" id="audit"></ul>`;
 const close = `<button class="link-btn" id="more" aria-haspopup="menu" aria-expanded="false">${t('acc.options')}</button>`;
 
+const billing = canManage ? await loadBilling() : null;
 const role = t(`acc.role.${session.role}`).split(':')[0] ?? '';
 $('#main').innerHTML = `<div class="page-head">
     <div><h1>${t('acc.title')}</h1><p class="sub">${t('acc.you', { workspace: esc(session.workspace), name: esc(session.name), role: role.toLowerCase() })}</p></div>
     <div class="end"><button class="link-btn" id="signout">${t('acc.signout')}</button></div></div>
+  ${billing?.enabled ? section('plan', t('plan.title'), planSlot) : ''}
   ${section('people', t('acc.people'), people)}
   ${canManage ? section('keys', t('acc.keys'), keys) : ''}
   ${canExport ? section('data', t('acc.data'), data) : ''}
@@ -39,6 +42,7 @@ $('#signout').addEventListener('click', async () => {
   location.assign('/');
 });
 
+if (billing?.enabled) await planSection(billing);
 const log = await auditSection();
 await peopleSection(session, log);
 if (canManage) {

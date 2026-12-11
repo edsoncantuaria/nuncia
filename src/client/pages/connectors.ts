@@ -14,6 +14,8 @@ interface Connector {
   from: string;
   to: string;
   sample: unknown;
+  signature?: string;
+  missing: string[];
   runs: { at: number; source: 'sample' | 'inbound'; deliveredTo: number; error: string | null }[];
 }
 
@@ -21,6 +23,7 @@ const session = await appShell();
 const canSend = session.role !== 'viewer';
 let connectors: Connector[] = [];
 let inbound: string | null = null;
+let workspaceId = '';
 let query = '';
 
 const does = (c: Connector) => t(`conn.does.${c.id}` as Key);
@@ -46,7 +49,8 @@ function render() {
 }
 
 async function load() {
-  const data = await api<{ inbound: string | null; connectors: Connector[] }>('/api/connectors');
+  const data = await api<{ inbound: string | null; workspaceId: string; connectors: Connector[] }>('/api/connectors');
+  workspaceId = data.workspaceId;
   connectors = data.connectors;
   inbound = data.inbound;
   render();
@@ -59,6 +63,11 @@ function contract(c: Connector) {
       : c.direction === 'out'
         ? `<p class="small">${t('conn.outNote', { event: c.event, name: esc(c.name) })}</p>`
         : '';
+  const signed = c.signature ? `<p class="small">${t('conn.signed', { header: c.signature })}</p>` : '';
+  const setup =
+    inbound && c.direction === 'in' && c.missing.length
+      ? `<p class="small">${t('conn.unconfigured', { names: c.missing.join(', '), id: esc(workspaceId) })}</p>`
+      : '';
   const runs = c.runs
     .map(
       (r) =>
@@ -68,7 +77,7 @@ function contract(c: Connector) {
   const node = dialog({
     title: `${c.name} · ${t('conn.contract')}`,
     body: `<p class="small">${t('conn.maps', { from: `<span class="mono">${c.from}</span>`, to: `<span class="mono">${c.to}</span>` })}</p>
-      <h3 class="small">${t('conn.sample')}</h3><pre tabindex="0">${esc(JSON.stringify(c.sample, null, 2))}</pre>${address}
+      <h3 class="small">${t('conn.sample')}</h3><pre tabindex="0">${esc(JSON.stringify(c.sample, null, 2))}</pre>${address}${signed}${setup}
       ${runs ? `<h3 class="small">${t('conn.log')}</h3><ul class="bulk-list">${runs}</ul>` : ''}`,
   });
   node
