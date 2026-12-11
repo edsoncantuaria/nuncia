@@ -18,13 +18,11 @@ import type { Db } from '../db/client';
 import { signatureHeader } from '../domain/signing';
 import type { Clock } from '../lib/time';
 import { MINUTE } from '../lib/time';
-import { hashPassword, newId, seal, sha256Hex } from '../lib/crypto';
+import { hashPassword, newId, randomToken, seal, sha256Hex } from '../lib/crypto';
 import { toBase64 } from '../lib/encoding';
 
 export const DEMO_EMAIL = 'demo@marey.test';
-export const DEMO_PASSWORD = 'demo-marey-2026';
 export const DEMO_WORKSPACE = 'ws_demo';
-export const DEMO_INBOUND_TOKEN = 'inb_demo_token_for_local_screens_only';
 
 type SeedEnv = { DATA_KEY: string };
 
@@ -228,7 +226,13 @@ async function seedTrip(db: Db, env: SeedEnv, now: number, secrets: Map<string, 
 }
 
 /** Rebuilds the demo workspace from scratch, so every run produces the same screens. */
-export async function seedDemo(db: Db, env: SeedEnv, now: Clock): Promise<{ email: string; password: string }> {
+export async function seedDemo(
+  db: Db,
+  env: SeedEnv,
+  now: Clock,
+  password: string = randomToken(12),
+): Promise<{ email: string; password: string }> {
+  const inboundToken = randomToken(24);
   const created = now() - 3 * 24 * 60 * MINUTE;
   await db.delete(workspaces).where(eq(workspaces.id, DEMO_WORKSPACE));
   await db.delete(users).where(eq(users.email, DEMO_EMAIL));
@@ -236,8 +240,8 @@ export async function seedDemo(db: Db, env: SeedEnv, now: Clock): Promise<{ emai
     id: DEMO_WORKSPACE,
     name: 'Marey Demo',
     demo: true,
-    inboundTokenHash: await sha256Hex(DEMO_INBOUND_TOKEN),
-    inboundTokenSealed: await seal(DEMO_INBOUND_TOKEN, env.DATA_KEY),
+    inboundTokenHash: await sha256Hex(inboundToken),
+    inboundTokenSealed: await seal(inboundToken, env.DATA_KEY),
     createdAt: created,
   });
   await db.insert(users).values({
@@ -245,7 +249,7 @@ export async function seedDemo(db: Db, env: SeedEnv, now: Clock): Promise<{ emai
     workspaceId: DEMO_WORKSPACE,
     email: DEMO_EMAIL,
     name: 'Demo',
-    passwordHash: await hashPassword(DEMO_PASSWORD),
+    passwordHash: await hashPassword(password),
     role: 'owner',
     createdAt: created,
   });
@@ -274,7 +278,7 @@ export async function seedDemo(db: Db, env: SeedEnv, now: Clock): Promise<{ emai
       workspaceId: DEMO_WORKSPACE,
     })),
   );
-  return { email: DEMO_EMAIL, password: DEMO_PASSWORD };
+  return { email: DEMO_EMAIL, password };
 }
 
 /** Drops the demo sessions so a fresh sign-in is always possible after seeding. */

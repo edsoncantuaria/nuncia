@@ -1,6 +1,8 @@
 # Copy to .dev.vars and fill in. Never commit the filled file.
+# Required
 DATA_KEY=
 APP_URL=
+# Email (password recovery, invitations, quote requests)
 MAIL_HOST=
 MAIL_PORT=
 MAIL_SECURE=
@@ -8,6 +10,26 @@ MAIL_USERNAME=
 MAIL_PASSWORD=
 MAIL_FROM=
 OPERATOR_EMAIL=
+# Connectors
+CONNECTORS_WORKSPACE_ID=
+INBOUND_SIGNING_SECRET=
+STRIPE_CONNECTOR_WEBHOOK_SECRET=
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_APP_SECRET=
+WHATSAPP_VERIFY_TOKEN=
+WHATSAPP_API_VERSION=
+# Providers (connectors and billing)
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+MERCADO_PAGO_ACCESS_TOKEN=
+MERCADO_PAGO_WEBHOOK_SECRET=
+# Billing
+BILLING_CURRENCY=
+BILLING_MIN_PART_CENTS=
+PLAN_STUDIO_PRICE_CENTS=
+PLAN_AGENCY_PRICE_CENTS=
+# Local development only
 ALLOW_INSECURE_DESTINATIONS=
 # Optional wider rate-limit ceilings, one per bucket (login, register, recover, reset,
 # quote, inbound, publish, send, proof): RATE_<BUCKET>_MAX=

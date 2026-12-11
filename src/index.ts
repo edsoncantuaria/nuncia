@@ -4,7 +4,7 @@ import { getDb } from './db/client';
 import type { Env, Services } from './env';
 import { systemClock } from './lib/time';
 import { deliverDue } from './services/delivery';
-import { mailer } from './services/mail/mailer';
+import { mailProbe, mailer } from './services/mail/mailer';
 
 function services(env: Env): Services {
   return {
@@ -13,6 +13,7 @@ function services(env: Env): Services {
     now: systemClock,
     fetch: (input, init) => fetch(input, init),
     sendMail: mailer(env, connect),
+    mailReady: mailProbe(env, connect),
   };
 }
 

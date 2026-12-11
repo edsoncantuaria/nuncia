@@ -77,7 +77,15 @@ export function message(config: SmtpConfig, mail: Mail, date: Date): string {
   ].join('\r\n');
 }
 
-export async function sendSmtp(connect: Connect, config: SmtpConfig, mail: Mail): Promise<void> {
+async function transmit(io: Channel, config: SmtpConfig, mail: Mail): Promise<void> {
+  await io.command(`MAIL FROM:<${header(config.from)}>`, 250);
+  await io.command(`RCPT TO:<${header(mail.to)}>`, 250);
+  await io.command('DATA', 354);
+  await io.command(`${message(config, mail, new Date())}\r\n.`, 250);
+}
+
+/** Without a mail it only opens and authenticates the session, to prove the server is usable. */
+export async function sendSmtp(connect: Connect, config: SmtpConfig, mail?: Mail): Promise<void> {
   const address = { hostname: config.host, port: config.port };
   const transport = { tls: 'on', starttls: 'starttls', none: 'off' } as const;
   let socket = connect(address, { secureTransport: transport[config.secure], allowHalfOpen: false });
@@ -95,10 +103,7 @@ export async function sendSmtp(connect: Connect, config: SmtpConfig, mail: Mail)
     if (config.username && config.password) {
       await io.command(`AUTH PLAIN ${toBase64(utf8(`\0${config.username}\0${config.password}`))}`, 235);
     }
-    await io.command(`MAIL FROM:<${header(config.from)}>`, 250);
-    await io.command(`RCPT TO:<${header(mail.to)}>`, 250);
-    await io.command('DATA', 354);
-    await io.command(`${message(config, mail, new Date())}\r\n.`, 250);
+    if (mail) await transmit(io, config, mail);
     await io.command('QUIT', 221);
   } finally {
     await socket.close().catch(() => undefined);

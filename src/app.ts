@@ -3,6 +3,7 @@ import type { AppBindings, Services, Env } from './env';
 import { AppError } from './lib/errors';
 import { accountRoutes } from './routes/account';
 import { authRoutes } from './routes/auth';
+import { billingRoutes } from './routes/billing';
 import { connectorRoutes } from './routes/connectors';
 import { deliveryRoutes } from './routes/deliveries';
 import { destinationRoutes } from './routes/destinations';
@@ -18,15 +19,25 @@ const SECURITY_HEADERS: Record<string, string> = {
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 };
 
+const SERVER_PATHS = /^\/(api|v1|in|billing)\//;
+
+/** A deployment without its key or address must fail loudly, never seal secrets with a weak key. */
+const configured = (env: Env) => (env.DATA_KEY?.length ?? 0) >= 12 && Boolean(env.APP_URL);
+
 export function createApp(servicesFor: (env: Env) => Services) {
   const app = new Hono<AppBindings>();
 
   app.use(async (c, next) => {
     c.set('services', servicesFor(c.env));
-    await next();
+    if (SERVER_PATHS.test(c.req.path) && !configured(c.env)) {
+      console.error('DATA_KEY (12+ characters) and APP_URL must be set');
+      c.res = c.json({ error: 'not_configured' }, 503);
+    } else {
+      await next();
+    }
     const response = new Response(c.res.body, c.res);
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
-    if (/^\/(api|v1|in)\//.test(c.req.path)) response.headers.set('cache-control', 'no-store');
+    if (SERVER_PATHS.test(c.req.path)) response.headers.set('cache-control', 'no-store');
     c.res = undefined;
     c.res = response;
   });
@@ -40,6 +51,7 @@ export function createApp(servicesFor: (env: Env) => Services) {
   app.use('/api/*', sameOrigin);
   app.route('/', publicRoutes);
   app.route('/api/auth', authRoutes);
+  app.route('/api/billing', billingRoutes);
   app.route('/api/destinations', destinationRoutes);
   app.route('/api/connectors', connectorRoutes);
   app.route('/api', deliveryRoutes);

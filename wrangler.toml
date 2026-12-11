@@ -13,17 +13,16 @@ binding = "ASSETS"
 run_worker_first = true
 not_found_handling = "404-page"
 
-# The id below is only for `wrangler dev --local`. A real deployment creates its own database.
+# Production: run `wrangler d1 create marey` and paste the printed id as `database_id` below.
+# `wrangler dev --local` and local migrations need no id.
 [[d1_databases]]
 binding = "DB"
 database_name = "marey"
-database_id = "00000000-0000-0000-0000-000000000000"
+# database_id =
 migrations_dir = "migrations"
 
 [triggers]
 crons = ["* * * * *"]
 
-[vars]
-APP_URL = "http://127.0.0.1:8787"
-# Local development only. A real deployment sets its own DATA_KEY (see README, "Deployment notes").
-DATA_KEY = "local-development-key"
+# No [vars]: APP_URL, DATA_KEY and every credential are set with `wrangler secret put`
+# (production) or in `.dev.vars` (local). See .dev.vars.example and the README.

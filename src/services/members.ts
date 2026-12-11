@@ -7,6 +7,7 @@ import type { Services } from '../env';
 import { newId } from '../lib/crypto';
 import { AppError, notFound } from '../lib/errors';
 import { createLink, INVITE_TTL } from './access-links';
+import { assertWithinPlan } from './billing/limits';
 import { inviteMail } from './mail/templates';
 
 export const listMembers = ({ db }: Services, workspaceId: string) =>
@@ -16,17 +17,22 @@ export const listMembers = ({ db }: Services, workspaceId: string) =>
     .where(eq(users.workspaceId, workspaceId))
     .orderBy(asc(users.createdAt));
 
-/** When the mail cannot be sent the owner receives the link and hands it over. */
+/** The link goes only to the invited address; if it cannot be mailed, nobody is added. */
 export async function invite(services: Services, workspaceId: string, input: z.infer<typeof inviteInput>) {
   const { db, now } = services;
   const taken = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email)).get();
   if (taken) throw new AppError('email_taken', 409, { email: 'email_taken' });
+  await assertWithinPlan(services, workspaceId, 'members');
   const id = newId('usr');
   const { name, email, role } = input;
   await db.insert(users).values({ id, workspaceId, name, email, role, createdAt: now() });
   const link = await createLink(services, id, INVITE_TTL);
   const mailed = await services.sendMail(inviteMail(email, input.lang, link));
-  return mailed ? { mailed } : { mailed, link };
+  if (!mailed) {
+    await db.delete(users).where(eq(users.id, id));
+    throw new AppError('mail_unavailable', 503);
+  }
+  return { mailed };
 }
 
 const otherMember = (workspaceId: string, id: string) =>

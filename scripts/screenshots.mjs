@@ -3,11 +3,14 @@
  * `capturas/<screen>-<width>.png` at 390, 768, 1366 and 1440. Starts and stops its own server.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const PORT = 18888;
 const BASE = `http://127.0.0.1:${PORT}`;
+// Local capture account only; a fresh random password on every run.
+const SEED_PASSWORD = randomUUID();
 const PERSIST = '.wrangler/screenshots';
 const WIDTHS = [390, 768, 1366, 1440];
 
@@ -38,7 +41,7 @@ spawnSync('sleep 0.4', { shell: true });
 
 rmSync(PERSIST, { recursive: true, force: true });
 run('npx wrangler d1 migrations apply marey --local --persist-to .wrangler/screenshots');
-run('npx tsx scripts/seed-demo.ts', { MAREY_PERSIST_TO: `${PERSIST}/v3`, DATA_KEY: 'screenshots-key' });
+run('npx tsx scripts/seed-demo.ts', { MAREY_PERSIST_TO: `${PERSIST}/v3`, DATA_KEY: 'screenshots-key', SEED_PASSWORD });
 
 // Own process group, so the exit can take down the whole wrangler tree (workerd respawns otherwise).
 const server = spawn(
@@ -51,6 +54,7 @@ const server = spawn(
     String(PORT),
     `--persist-to ${PERSIST}`,
     '--var DATA_KEY:screenshots-key',
+    `--var APP_URL:${BASE}`,
     // The kit signs in once per capture, more than the login door allows by default.
     '--var RATE_LOGIN_MAX:100',
   ],
@@ -85,7 +89,7 @@ try {
       });
       if (signedIn) {
         const login = await context.request.post(`${BASE}/api/auth/login`, {
-          data: { email: 'demo@marey.test', password: 'demo-marey-2026' },
+          data: { email: 'demo@marey.test', password: SEED_PASSWORD },
         });
         if (!login.ok()) throw new Error('demo sign-in failed; the seed must run first');
       }

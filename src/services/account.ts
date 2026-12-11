@@ -15,7 +15,8 @@ export async function deleteWorkspace(services: Services, user: SessionUser, pas
 }
 
 export async function requestQuote(services: Services, quote: { name: string; email: string; what: string }) {
-  await services.db.insert(quotes).values({ id: newId('qt'), ...quote, createdAt: services.now() });
   const operator = services.env.OPERATOR_EMAIL;
-  if (operator) await services.sendMail(quoteMail(operator, quote));
+  if (!operator) throw new AppError('mail_unavailable', 503);
+  await services.db.insert(quotes).values({ id: newId('qt'), ...quote, createdAt: services.now() });
+  if (!(await services.sendMail(quoteMail(operator, quote)))) throw new AppError('mail_unavailable', 503);
 }

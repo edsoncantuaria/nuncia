@@ -4,11 +4,14 @@
  * Frames come from the real app with the demonstration data; reduced motion keeps them steady.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const PORT = 18889;
 const BASE = `http://127.0.0.1:${PORT}`;
+// Local capture account only; a fresh random password on every run.
+const SEED_PASSWORD = randomUUID();
 const PERSIST = '.wrangler/preview';
 const OUT = 'docs/assets/preview.gif';
 const FRAMES = 'docs/assets/.frames';
@@ -26,7 +29,7 @@ spawnSync('sleep 0.4', { shell: true });
 rmSync(PERSIST, { recursive: true, force: true });
 rmSync(FRAMES, { recursive: true, force: true });
 run('npx wrangler d1 migrations apply marey --local --persist-to .wrangler/preview');
-run('npx tsx scripts/seed-demo.ts', { MAREY_PERSIST_TO: `${PERSIST}/v3`, DATA_KEY: 'preview-key' });
+run('npx tsx scripts/seed-demo.ts', { MAREY_PERSIST_TO: `${PERSIST}/v3`, DATA_KEY: 'preview-data-key', SEED_PASSWORD });
 
 const server = spawn(
   'npx',
@@ -37,7 +40,8 @@ const server = spawn(
     '--port',
     String(PORT),
     `--persist-to ${PERSIST}`,
-    '--var DATA_KEY:preview-key',
+    '--var DATA_KEY:preview-data-key',
+    `--var APP_URL:${BASE}`,
     '--var RATE_LOGIN_MAX:100',
   ],
   { shell: true, stdio: 'ignore', detached: true },
@@ -62,7 +66,7 @@ try {
     deviceScaleFactor: 1,
   });
   const login = await context.request.post(`${BASE}/api/auth/login`, {
-    data: { email: 'demo@marey.test', password: 'demo-marey-2026' },
+    data: { email: 'demo@marey.test', password: SEED_PASSWORD },
   });
   if (!login.ok()) throw new Error('demo sign-in failed; the seed must run first');
   const page = await context.newPage();

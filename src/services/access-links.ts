@@ -20,12 +20,17 @@ export async function createLink(services: Services, userId: string, ttl: number
   return `${services.env.APP_URL}/recover#${token}`;
 }
 
-/** Answers the same way for known and unknown addresses. */
+/**
+ * Answers the same way for known and unknown addresses, including when the mail server is down:
+ * an unknown address probes the server, so the answer never reveals whether the account exists.
+ */
 export async function requestReset(services: Services, email: string, lang: Lang): Promise<void> {
   if (!smtpConfig(services.env)) throw new AppError('mail_unavailable', 503);
   const user = await services.db.select({ id: users.id }).from(users).where(eq(users.email, email)).get();
-  if (!user) return;
-  await services.sendMail(resetMail(email, lang, await createLink(services, user.id, RESET_TTL)));
+  const sent = user
+    ? await services.sendMail(resetMail(email, lang, await createLink(services, user.id, RESET_TTL)))
+    : await services.mailReady();
+  if (!sent) throw new AppError('mail_unavailable', 503);
 }
 
 export async function resetPassword(services: Services, token: string, password: string): Promise<void> {
