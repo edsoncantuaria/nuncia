@@ -88,6 +88,10 @@
 .narrow {
   margin: 0 auto;
 }
+.narrow.docs {
+  background: var(--surface);
+  padding: var(--s7) var(--s6) var(--s6);
+}
 .docs pre {
   margin-bottom: var(--s3);
 }

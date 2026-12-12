@@ -15,24 +15,40 @@
   justify-content: center;
   gap: var(--s5);
   padding: var(--s5) var(--s6);
+  background: var(--bg-deep);
 }
 .hero-copy {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: var(--s6);
   align-items: end;
+  color: var(--surface);
 }
 .hero-copy h1 {
   font-size: var(--t-display);
   font-weight: 900;
   letter-spacing: -0.04em;
   line-height: 1;
+  color: var(--surface);
 }
 .lead {
   font-size: var(--t-lead);
-  color: var(--ink-2);
+  color: var(--surface);
+  opacity: 0.95;
   margin-bottom: var(--s3);
   line-height: 1.4;
+}
+.hero-copy .btn {
+  color: var(--action-ink);
+}
+.hero-copy .btn::before {
+  background: var(--action);
+}
+.hero-copy .btn::after {
+  background: var(--action-deep);
+}
+.hero-copy .btn:hover {
+  color: var(--action-ink);
 }
 .journey figcaption {
   display: flex;
@@ -69,12 +85,12 @@
   fill: none;
 }
 .hero-board .ghost path {
-  stroke: var(--retry);
+  stroke: var(--retrying);
   stroke-width: 2.5;
   stroke-dasharray: 5 6;
 }
 .hero-board .planned {
-  fill: var(--retry);
+  fill: var(--retrying);
   font-weight: 800;
   font-size: 14px;
 }
@@ -84,11 +100,11 @@
 .hero-board .ink .leg,
 .hero-board .ink .back,
 .hero-board .ink .end {
-  stroke: var(--fail);
+  stroke: var(--failed);
   stroke-width: 5;
 }
 .hero-board .ink .wait {
-  stroke: var(--retry);
+  stroke: var(--retrying);
   stroke-width: 5;
   stroke-dasharray: 12 7;
 }
@@ -101,7 +117,7 @@
   stroke: var(--action);
 }
 .hero-board .result {
-  fill: var(--fail);
+  fill: var(--failed);
   font-weight: 800;
   font-size: 14px;
 }
@@ -171,6 +187,7 @@
 }
 
 main > section:not(.story) {
+  background: var(--surface);
   padding: var(--s7) var(--s6);
 }
 .proof,
@@ -214,7 +231,7 @@ main > section:not(.story) {
   padding: var(--s2) 0;
 }
 .receipt .bad {
-  color: var(--fail);
+  color: var(--failed);
   font-weight: 700;
 }
 .receipt .gap {
@@ -222,7 +239,7 @@ main > section:not(.story) {
   color: var(--ink-2);
   font-size: var(--t-micro);
   align-items: center;
-  border-left: 3px dashed var(--retry);
+  border-left: 3px dashed var(--retrying);
   padding: 0 0 0 var(--s3);
   margin-left: 40px;
 }

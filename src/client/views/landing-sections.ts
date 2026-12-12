@@ -26,7 +26,7 @@ function proof(): string {
 }
 
 function verify(): string {
-  const sample = `import { verify } from './marey-sdk';
+  const sample = `import { verify } from './relvo-sdk';
 
 const event = await verify(rawBody, request.headers, secret);
 // throws if the body changed or the timestamp is old`;

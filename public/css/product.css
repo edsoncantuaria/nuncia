@@ -68,10 +68,10 @@ a.btn:hover {
   cursor: pointer;
 }
 .global-state.failed {
-  color: var(--fail);
+  color: var(--failed);
 }
 .global-state.retrying {
-  color: var(--retry);
+  color: var(--retrying);
 }
 .board-wrap {
   max-height: 520px;
@@ -182,10 +182,10 @@ main:has(> .story) {
   stroke-width: 1.5;
 }
 .not-found .nf-fail {
-  stroke: var(--fail);
+  stroke: var(--failed);
 }
 .not-found .nf-wait {
-  stroke: var(--retry);
+  stroke: var(--retrying);
   stroke-dasharray: 10 8;
 }
 

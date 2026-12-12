@@ -1,4 +1,4 @@
-/* Marey — tokens e componentes compartilhados */
+/* Relvo — tokens e componentes compartilhados */
 @font-face {
   font-family: 'Recursive';
   src: url('../fonts/recursive-latin-mono-normal.woff2') format('woff2');
@@ -17,18 +17,20 @@
 }
 
 :root {
-  --bg: #f1f0f4;
-  --surface: #ffffff;
-  --ink: #19141c;
-  --ink-2: #5c5563;
-  --grid: #dad7e0;
-  --action: #8e1f9e;
-  --action-ink: #ffffff;
-  --action-deep: #6d1479;
-  --retry: #85510a;
-  --fail: #b3261e;
-  --band: #e8e6ed;
-  --scrim: rgba(25, 20, 28, 0.55);
+  --bg: #8b5fbf;
+  --bg-deep: #6b3fa0;
+  --surface: #fbf7ff;
+  --ink: #34104d;
+  --ink-2: #5c4d6b;
+  --grid: #d4c5e6;
+  --action: #e8a812;
+  --action-ink: #34104d;
+  --action-deep: #c99010;
+  --delivered: #156035;
+  --retrying: #b05000;
+  --failed: #a01f24;
+  --band: #e8e0f0;
+  --scrim: rgba(52, 16, 77, 0.55);
   --s1: 4px;
   --s2: 8px;
   --s3: 16px;
@@ -47,17 +49,18 @@
   --lean: 12px;
 }
 :root[data-theme='dark'] {
-  --bg: #121016;
-  --surface: #1b1822;
-  --ink: #eeeaf3;
-  --ink-2: #b4adbf;
-  --grid: #3a3544;
-  --action: #d98ae6;
-  --action-ink: #1b0a1f;
-  --action-deep: #e8aff1;
-  --retry: #e3ae55;
-  --fail: #ff8a80;
-  --band: #24202d;
+  --bg: #2d1b3d;
+  --surface: #3a2a4a;
+  --ink: #fbf7ff;
+  --ink-2: #d4c5e6;
+  --grid: #5c4d6b;
+  --action: #e8a812;
+  --action-ink: #2d1b3d;
+  --action-deep: #f5c000;
+  --delivered: #4ade80;
+  --retrying: #fbbf24;
+  --failed: #f87171;
+  --band: #4a3a5a;
   --scrim: rgba(0, 0, 0, 0.7);
 }
 * {
@@ -77,6 +80,9 @@ body {
   font-size: var(--t-body);
   line-height: 1.5;
   min-height: 100vh;
+}
+.app-page main {
+  background: var(--surface);
 }
 ::selection {
   background: var(--action);
@@ -557,16 +563,16 @@ dialog form {
   border-top: 3px solid currentColor;
 }
 .st.delivered {
-  color: var(--ink);
+  color: var(--delivered);
 }
 .st.retrying {
-  color: var(--retry);
+  color: var(--retrying);
 }
 .st.retrying::before {
   border-top-style: dashed;
 }
 .st.failed {
-  color: var(--fail);
+  color: var(--failed);
 }
 .st.failed::before {
   content: '×';

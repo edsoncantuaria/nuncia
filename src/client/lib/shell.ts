@@ -7,7 +7,7 @@ import { installPopovers } from './overlay';
 
 const stored = (): string | null => {
   try {
-    return localStorage.getItem('marey-theme');
+    return localStorage.getItem('relvo-theme');
   } catch {
     return null;
   }
@@ -23,7 +23,7 @@ function toggleTheme() {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
   try {
-    localStorage.setItem('marey-theme', next);
+    localStorage.setItem('relvo-theme', next);
   } catch {
     /* storage blocked: the theme lasts only for this page */
   }
@@ -47,7 +47,7 @@ const NAV: Record<'app' | 'site', [string, Key][]> = {
 
 const themeIcon = `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 2v16H2z" fill="currentColor"/></svg>`;
 
-export const brand = (href: string) => `<a class="brand" href="${href}"><img src="/favicon.svg" alt="">Marey</a>`;
+export const brand = (href: string) => `<a class="brand" href="${href}"><img src="/favicon.svg" alt="">Relvo</a>`;
 
 export function languagePicker(): string {
   const label: Record<Lang, string> = { en: 'EN', pt: 'PT', es: 'ES' };
@@ -105,6 +105,7 @@ export async function appShell(): Promise<Session> {
   installPopovers();
   const session = await api<Session>('/api/auth/session');
   mountHeader('app', session.demo);
+  document.body.classList.add('app-page');
   return session;
 }
 

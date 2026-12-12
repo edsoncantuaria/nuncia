@@ -279,7 +279,7 @@ export const en = {
   'proof.demo': 'example data',
   'proof.invalid': 'This proof link is not valid',
   'proof.invalidBody': 'It may have expired or been revoked by who sent it. Ask them for a new one.',
-  'proof.about': 'About Marey',
+  'proof.about': 'About Relvo',
   'proof.delivered': 'Delivered at {time} UTC',
   'proof.retrying': 'Not delivered yet · next try {time} UTC',
   'proof.failed': 'Not delivered',
@@ -373,7 +373,8 @@ export const en = {
   'land.form.send': 'Send my request',
   'land.form.done': 'Request received',
   'land.form.doneBody': 'I will answer at the address you gave.',
-  'land.foot': 'Named after the graphic train timetable popularised by É.-J. Marey.',
+  'land.foot':
+    'Time × destination diagram: Relvo delivery proof. Every event recorded, every failure visible, every retry traceable.',
   'land.privacy': 'Privacy',
   'land.author': 'Built by Edson Cantuaria · MIT licence',
 
@@ -391,7 +392,7 @@ export const en = {
     'Each wait counts from the previous failure. After the seventh attempt the message is marked failed and waits for you. 410 Gone stops at once.',
   'docs.privacy': 'Privacy',
   'docs.privacyBody':
-    'Marey stores your account, your destinations, event bodies and the answers your endpoints returned, so they can be retried and audited. Deleting the workspace erases them. It sets one session cookie and no tracking.',
+    'Relvo stores your account, your destinations, event bodies and the answers your endpoints returned, so they can be retried and audited. Deleting the workspace erases them. It sets one session cookie and no tracking.',
 
   'nf.title': '404: this page never arrived.',
   'nf.body': 'The address does not lead anywhere, and no retry will change that.',

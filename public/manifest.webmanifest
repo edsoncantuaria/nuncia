@@ -1,9 +1,9 @@
 {
-  "name": "Marey",
-  "short_name": "Marey",
+  "name": "Relvo",
+  "short_name": "Relvo",
   "start_url": "/timetable",
   "display": "standalone",
-  "background_color": "#F1F0F4",
-  "theme_color": "#8E1F9E",
+  "background_color": "#8B5FBF",
+  "theme_color": "#8B5FBF",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

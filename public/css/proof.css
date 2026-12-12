@@ -9,6 +9,7 @@
   background: var(--surface);
 }
 .proof-page {
+  background: var(--surface);
   max-width: 1160px;
   margin: 0 auto;
   padding: var(--s3) var(--s4) var(--s4);

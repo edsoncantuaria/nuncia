@@ -7,6 +7,7 @@
   padding: 0 var(--s5);
 }
 .auth-main {
+  background: var(--surface);
   padding: var(--s7) var(--s6) var(--s6);
   max-width: 1320px;
   margin: 0 auto;

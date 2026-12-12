@@ -273,7 +273,7 @@ export const pt: Catalog = {
   'proof.demo': 'dados de exemplo',
   'proof.invalid': 'Este link de comprovante não vale',
   'proof.invalidBody': 'Ele pode ter expirado ou sido revogado por quem enviou. Peça um novo.',
-  'proof.about': 'Sobre o Marey',
+  'proof.about': 'Sobre o Relvo',
   'proof.delivered': 'Entregue às {time} UTC',
   'proof.retrying': 'Ainda não entregue · próxima às {time} UTC',
   'proof.failed': 'Não entregue',
@@ -366,7 +366,8 @@ export const pt: Catalog = {
   'land.form.send': 'Enviar meu pedido',
   'land.form.done': 'Pedido recebido',
   'land.form.doneBody': 'Vou responder no endereço informado.',
-  'land.foot': 'Nome inspirado no horário gráfico de trens popularizado por É.-J. Marey.',
+  'land.foot':
+    'Diagrama tempo × destino: prova de entrega do Relvo. Cada evento gravado, cada falha visível, cada reentrega rastreável.',
   'land.privacy': 'Privacidade',
   'land.author': 'Feito por Edson Cantuaria · licença MIT',
   'docs.title': 'Receber e verificar',
@@ -383,7 +384,7 @@ export const pt: Catalog = {
     'Cada espera conta a partir da falha anterior. Depois da sétima tentativa a mensagem fica como falha e espera você. 410 Gone para na hora.',
   'docs.privacy': 'Privacidade',
   'docs.privacyBody':
-    'O Marey guarda sua conta, seus destinos, os corpos dos eventos e as respostas dos seus endpoints para reenviar e auditar. Apagar o espaço de trabalho apaga tudo. Há um cookie de sessão e nenhum rastreador.',
+    'O Relvo guarda sua conta, seus destinos, os corpos dos eventos e as respostas dos seus endpoints para reenviar e auditar. Apagar o espaço de trabalho apaga tudo. Há um cookie de sessão e nenhum rastreador.',
   'nf.title': '404: esta página nunca chegou.',
   'nf.body': 'O endereço não leva a lugar nenhum, e nenhum reenvio vai mudar isso.',
   'nf.back': 'Voltar ao início',

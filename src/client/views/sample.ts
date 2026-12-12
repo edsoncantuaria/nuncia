@@ -3,7 +3,7 @@ import { signOne, SECRET_PREFIX } from '../../domain/signing';
 import { toBase64, toHex, utf8 } from '../../lib/encoding';
 import type { Proof } from './proof-types';
 
-export const SAMPLE_SECRET = SECRET_PREFIX + toBase64(utf8('marey-demonstration-secret'));
+export const SAMPLE_SECRET = SECRET_PREFIX + toBase64(utf8('relvo-demonstration-secret'));
 
 export async function sampleProof(): Promise<Proof> {
   const at = (h: number, m: number, s: number) => Date.UTC(2026, 11, 10, h, m, s);

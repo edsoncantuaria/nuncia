@@ -273,7 +273,7 @@ export const es: Catalog = {
   'proof.demo': 'datos de ejemplo',
   'proof.invalid': 'Este enlace de comprobante no es válido',
   'proof.invalidBody': 'Puede haber caducado o sido revocado por quien lo envió. Pide uno nuevo.',
-  'proof.about': 'Sobre Marey',
+  'proof.about': 'Sobre Relvo',
   'proof.delivered': 'Entregado a las {time} UTC',
   'proof.retrying': 'Aún sin entregar · próximo intento {time} UTC',
   'proof.failed': 'No entregado',
@@ -366,7 +366,8 @@ export const es: Catalog = {
   'land.form.send': 'Enviar mi solicitud',
   'land.form.done': 'Solicitud recibida',
   'land.form.doneBody': 'Responderé en la dirección que diste.',
-  'land.foot': 'El nombre viene del horario gráfico de trenes popularizado por É.-J. Marey.',
+  'land.foot':
+    'Diagrama tiempo × destino: prueba de entrega del Relvo. Cada evento grabado, cada fallo visible, cada reentrega rastreable.',
   'land.privacy': 'Privacidad',
   'land.author': 'Hecho por Edson Cantuaria · licencia MIT',
   'docs.title': 'Recibir y verificar',
@@ -383,7 +384,7 @@ export const es: Catalog = {
     'Cada espera cuenta desde el fallo anterior. Tras el séptimo intento el mensaje queda como fallido y te espera. 410 Gone detiene de inmediato.',
   'docs.privacy': 'Privacidad',
   'docs.privacyBody':
-    'Marey guarda tu cuenta, tus destinos, los cuerpos de los eventos y las respuestas de tus endpoints para reintentar y auditar. Eliminar el espacio de trabajo borra todo. Usa una cookie de sesión y ningún rastreador.',
+    'Relvo guarda tu cuenta, tus destinos, los cuerpos de los eventos y las respuestas de tus endpoints para reintentar y auditar. Eliminar el espacio de trabajo borra todo. Usa una cookie de sesión y ningún rastreador.',
   'nf.title': '404: esta página nunca llegó.',
   'nf.body': 'La dirección no lleva a ninguna parte, y ningún reintento lo cambiará.',
   'nf.back': 'Volver al inicio',
