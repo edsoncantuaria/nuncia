@@ -8,9 +8,11 @@ test('the landing draws the timetable hero and switches languages', async ({ pag
   await page.click('#play');
   await expect(page.locator('#play')).toHaveAttribute('aria-pressed', 'true');
 
-  await page.selectOption('[data-lang]', 'pt');
+  await page.locator('.lang .ui-select-btn').click();
+  await page.getByRole('option', { name: 'PT' }).click();
   await expect(page.locator('#headline')).toHaveText(/Mostre o que chegou/);
-  await page.selectOption('[data-lang]', 'es');
+  await page.locator('.lang .ui-select-btn').click();
+  await page.getByRole('option', { name: 'ES' }).click();
   await expect(page.locator('#headline')).toHaveText(/Muestra qué llegó/);
 });
 

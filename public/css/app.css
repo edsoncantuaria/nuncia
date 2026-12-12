@@ -145,16 +145,16 @@
   align-items: center;
   gap: var(--s3) var(--s4);
   padding: var(--s4) var(--s5) var(--s3);
-  background: var(--bg-deep);
-  color: var(--surface);
-  border-bottom: 4px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  border-bottom: 1px solid var(--grid);
 }
 .page-head h1 {
   font-size: var(--t-h2);
-  color: var(--surface);
+  color: var(--ink);
 }
 .page-head .sub {
-  color: var(--surface);
+  color: var(--ink-2);
   opacity: 0.9;
   font-size: var(--t-micro);
 }
@@ -166,7 +166,7 @@
   gap: var(--s3);
 }
 .page-head .link-btn {
-  color: var(--surface);
+  color: var(--ink);
 }
 .page-head .link-btn::before {
   background: var(--action);
@@ -186,8 +186,8 @@
   border-bottom: 2px solid var(--grid);
   font: inherit;
   font-variation-settings: 'MONO' 1;
-  color: var(--surface);
-  opacity: 0.85;
+  color: var(--ink-2);
+  opacity: 1;
   cursor: pointer;
 }
 .windows button[aria-pressed='true'] {
@@ -209,8 +209,8 @@
   border: 0;
   border-bottom: 2px solid var(--grid);
   font: inherit;
-  color: var(--surface);
-  opacity: 0.85;
+  color: var(--ink-2);
+  opacity: 1;
   cursor: pointer;
 }
 .view-toggle button[aria-pressed='true'] {
@@ -812,4 +812,52 @@ pre {
   #view[data-mode='list'] .list-head {
     padding-top: var(--s2);
   }
+}
+
+.windows button {
+  border-radius: 7px 7px 0 0;
+  min-height: 40px;
+}
+.lane-filter .ui-select {
+  width: 240px;
+  max-width: 100%;
+}
+.sort .ui-select {
+  width: auto;
+}
+.sort .ui-select-btn {
+  min-height: 36px;
+}
+.legend-row {
+  background: var(--surface);
+  color: var(--ink);
+  border-bottom: 1px solid var(--grid);
+  padding-top: var(--s2);
+}
+.legend-row .st,
+.legend-row .muted,
+.legend-row .key button,
+.legend-row .key .link-btn {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.legend-row .st.delivered {
+  color: var(--delivered);
+}
+.legend-row .st.retrying {
+  color: var(--retrying);
+}
+.legend-row .st.failed {
+  color: var(--failed);
+}
+.legend-row .key button[aria-pressed='true'],
+.legend-row .key .link-btn:hover {
+  color: var(--ink);
+}
+.windows button:hover,
+.view-toggle button:hover {
+  color: var(--ink);
+}
+.page-head .link-btn:hover {
+  color: var(--ink);
 }

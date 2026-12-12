@@ -40,7 +40,8 @@ test('the balance of a plan can be paid in card instalments', async ({ page }) =
   await page.click('[data-plan="studio"]');
   const dialog = page.locator('dialog');
   await expect(dialog.locator('#f-amount')).toHaveValue('700.00');
-  await dialog.locator('#installments').selectOption('6');
+  await dialog.locator('.field:has(#installments) .ui-select-btn').click();
+  await dialog.getByRole('option', { name: /6/ }).click();
   await dialog.locator('.actions .btn').click();
   await page.waitForURL(`${STUB}/_health`);
   expect(sent).toEqual({ plan: 'studio', provider: 'stripe', installments: 6, amountCents: 70000 });

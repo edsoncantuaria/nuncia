@@ -2,6 +2,7 @@
 import { t, tError, type Key } from '../i18n';
 import { ApiError } from './api';
 import { $, esc } from './dom';
+import { installSelects } from './select';
 
 let floating: { node: HTMLElement; button: HTMLElement } | null = null;
 
@@ -57,6 +58,7 @@ export function menu(button: HTMLElement, items: MenuItem[]) {
 
 /** `data-pop="scale"` opens the explanation stored under `pop.scale`. */
 export function installPopovers(extra: Record<string, () => string> = {}) {
+  installSelects();
   document.addEventListener('click', (event) => {
     const target = event.target as Element;
     const trigger = target.closest<HTMLElement>('[data-pop]');
