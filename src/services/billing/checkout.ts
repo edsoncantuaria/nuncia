@@ -63,7 +63,7 @@ export async function startCheckout(services: Services, user: SessionUser, input
   const paymentId = newId('pay');
   const checkout = await providerCheckout(services, input.provider, {
     paymentId,
-    title: `Marey ${input.plan} · 12 months`,
+    title: `Relvo ${input.plan} · 12 months`,
     amountCents: amount,
     currency: order.currency,
     installments: input.installments,

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for looking at Marey. This repository takes small, focused contributions: one behavior per pull request, with a test that proves it.
+Thanks for looking at Relvo. This repository takes small, focused contributions: one behavior per pull request, with a test that proves it.
 
 ## What is welcome
 
@@ -18,8 +18,8 @@ Thanks for looking at Marey. This repository takes small, focused contributions:
 ## Setup
 
 ```bash
-git clone https://github.com/edsoncantuaria/marey.git
-cd marey
+git clone https://github.com/edsoncantuaria/relvo.git
+cd relvo
 npm ci
 npx playwright install chromium   # only needed for e2e
 npm run dev                       # http://127.0.0.1:8787

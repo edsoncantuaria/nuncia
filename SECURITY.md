@@ -6,7 +6,7 @@ Report vulnerabilities privately to **edsoncantuaria@outlook.com** (or a GitHub 
 
 ## Threat model, in short
 
-Marey is a single-tenant self-hosted Worker. The surfaces that matter:
+Relvo is a single-tenant self-hosted Worker. The surfaces that matter:
 
 | Surface                          | Guard                                                                                                                                                                                            |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -30,6 +30,6 @@ Marey is a single-tenant self-hosted Worker. The surfaces that matter:
 - Configure real SMTP; until then recovery, invitations and quote requests are refused with `503`, not faked.
 - The public proof links are readable by anyone holding the token — share them like a PDF of the delivery.
 
-## What Marey does not protect against
+## What Relvo does not protect against
 
-A compromised receiving endpoint, a compromised Cloudflare account, or an operator leaking their own signing secret. Marey proves what was sent and what was answered; it cannot prove what a receiver does with the payload.
+A compromised receiving endpoint, a compromised Cloudflare account, or an operator leaking their own signing secret. Relvo proves what was sent and what was answered; it cannot prove what a receiver does with the payload.

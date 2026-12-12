@@ -21,7 +21,7 @@ beforeEach(async () => {
   ana = await signUp(world);
   const found = await ana.call<{ inbound: string; workspaceId: string }>('GET', '/api/connectors');
   world.services.env.CONNECTORS_WORKSPACE_ID = found.body.workspaceId;
-  base = found.body.inbound.replace('http://marey.test', '');
+  base = found.body.inbound.replace('http://relvo.test', '');
 });
 afterEach(async () => {
   await world.close();

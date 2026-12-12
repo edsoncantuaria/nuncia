@@ -44,7 +44,7 @@ function fakeServer(rejectRecipient = false) {
   return { connect: open as Connect, heard, secure };
 }
 
-const env = { MAIL_HOST: 'smtp.test', MAIL_FROM: 'marey@marey.test', MAIL_USERNAME: 'u', MAIL_PASSWORD: 'p' } as Env;
+const env = { MAIL_HOST: 'smtp.test', MAIL_FROM: 'relvo@relvo.test', MAIL_USERNAME: 'u', MAIL_PASSWORD: 'p' } as Env;
 const mail = { to: 'ana@studio.test', subject: 'Olá', text: 'link' };
 
 describe('smtp submission', () => {
@@ -54,7 +54,7 @@ describe('smtp submission', () => {
     const transcript = server.heard.join('');
     expect(server.secure).toEqual(['tls']);
     expect(transcript).toMatch(
-      /STARTTLS[\s\S]*AUTH PLAIN[\s\S]*MAIL FROM:<marey@marey.test>[\s\S]*RCPT TO:<ana@studio.test>/,
+      /STARTTLS[\s\S]*AUTH PLAIN[\s\S]*MAIL FROM:<relvo@relvo.test>[\s\S]*RCPT TO:<ana@studio.test>/,
     );
   });
 

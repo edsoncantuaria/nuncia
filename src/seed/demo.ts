@@ -21,7 +21,7 @@ import { MINUTE } from '../lib/time';
 import { hashPassword, newId, randomToken, seal, sha256Hex } from '../lib/crypto';
 import { toBase64 } from '../lib/encoding';
 
-export const DEMO_EMAIL = 'demo@marey.test';
+export const DEMO_EMAIL = 'demo@relvo.test';
 export const DEMO_WORKSPACE = 'ws_demo';
 
 type SeedEnv = { DATA_KEY: string };
@@ -238,7 +238,7 @@ export async function seedDemo(
   await db.delete(users).where(eq(users.email, DEMO_EMAIL));
   await db.insert(workspaces).values({
     id: DEMO_WORKSPACE,
-    name: 'Marey Demo',
+    name: 'Relvo Demo',
     demo: true,
     inboundTokenHash: await sha256Hex(inboundToken),
     inboundTokenSealed: await seal(inboundToken, env.DATA_KEY),

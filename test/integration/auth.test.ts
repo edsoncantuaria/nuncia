@@ -60,7 +60,7 @@ describe('account creation and sign in', () => {
       'POST',
       '/api/auth/login',
       {},
-      { origin: 'https://evil.test', host: 'marey.test' },
+      { origin: 'https://evil.test', host: 'relvo.test' },
     );
     expect(response.status).toBe(403);
   });
@@ -122,7 +122,7 @@ describe('app pages', () => {
   });
 
   it('treats a forged cookie as signed out', async () => {
-    const forged = client(world, 'marey_session=forged');
+    const forged = client(world, 'relvo_session=forged');
     expect((await forged.call('GET', '/api/timetable')).status).toBe(401);
   });
 });

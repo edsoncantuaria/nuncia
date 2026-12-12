@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/favicon.svg" alt="Marey logo" width="160">
+<img src="public/favicon.svg" alt="Relvo logo" width="160">
 
-# Marey
+# Relvo
 
 **Signed webhooks on a timetable.**
 
@@ -16,7 +16,7 @@ For developers and small agencies who have to prove deliveries to clients.
 
 English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
-![CI](https://github.com/edsoncantuaria/marey/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/edsoncantuaria/relvo/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -26,7 +26,7 @@ English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
 ## What it is
 
-Marey receives events from your system through a small publish API, signs each delivery following [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`), and draws **every attempt on a timetable**: distance on the grid is real time, the next retry appears dashed at the moment it is scheduled, and a destination in trouble becomes a recognizable shape — with the same deliveries always listed as text below.
+Relvo receives events from your system through a small publish API, signs each delivery following [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`), and draws **every attempt on a timetable**: distance on the grid is real time, the next retry appears dashed at the moment it is scheduled, and a destination in trouble becomes a recognizable shape — with the same deliveries always listed as text below.
 
 The workflow it serves is the "did your system receive it?" conversation: open the attempt, show the signed request and the response it got, redeliver with the same `webhook-id`, and hand the client a **public proof link** that expires.
 
@@ -36,6 +36,9 @@ The workflow it serves is the "did your system receive it?" conversation: open t
 - Not a gateway: it delivers HTTP POST only, and stores only what it needs to sign and retry.
 - Not a certified integration: Mercado Pago, Stripe and WhatsApp use the providers' public APIs; Pix and e-mail accept requests signed in the Standard Webhooks format; Google Sheets and n8n are outbound destinations.
 - Billing is optional: with no provider and price configured there are no plan limits and no checkout.
+
+> [!NOTE]
+> The D1 database name remains `marey` in `wrangler.toml` to avoid a destructive migration. This is documented in the rebrand changelog entry.
 
 ## Quickstart
 
@@ -52,7 +55,7 @@ Send your first event:
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/events \
-  -H "authorization: Bearer $MAREY_API_KEY" -H 'content-type: application/json' \
+  -H "authorization: Bearer $RELVO_API_KEY" -H 'content-type: application/json' \
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'
 ```
 
@@ -114,8 +117,8 @@ The kit comes from `npm run screenshots` (writes `capturas/<screen>-<width>.png`
 ## Install
 
 ```bash
-git clone https://github.com/edsoncantuaria/marey.git
-cd marey
+git clone https://github.com/edsoncantuaria/relvo.git
+cd relvo
 npm ci
 ```
 
@@ -158,7 +161,7 @@ Provider credentials belong to the deployment, so **one** workspace may use them
 Send a WhatsApp message with an API key of that workspace (outside the 24-hour window Meta only delivers approved templates):
 
 ```bash
-curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $MAREY_API_KEY" \
+curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $RELVO_API_KEY" \
   -H 'content-type: application/json' -d '{"to":"<country code and number>","text":"Your order is ready"}'
 ```
 
@@ -275,10 +278,10 @@ Bugs and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the comm
 
 ## Privacy
 
-Marey stores what it must to sign and retry: event bodies, response codes, timestamps. Fonts are self-hosted; outbound requests are your deliveries, your SMTP server and the providers you configure. Passwords are PBKDF2; signing secrets are sealed with AES-GCM; recovery links are single-use and travel only in the URL fragment, which never reaches server logs.
+Relvo stores what it must to sign and retry: event bodies, response codes, timestamps. Fonts are self-hosted; outbound requests are your deliveries, your SMTP server and the providers you configure. Passwords are PBKDF2; signing secrets are sealed with AES-GCM; recovery links are single-use and travel only in the URL fragment, which never reaches server logs.
 
 ---
 
 <div align="center">
-<sub>Marey — the timetable that proves your webhooks. Built by <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
+<sub>Relvo — the timetable that proves your webhooks. Built by <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
 </div>

@@ -1,4 +1,4 @@
-"""Verify a Marey (Standard Webhooks) request with the standard library only."""
+"""Verify a Relvo (Standard Webhooks) request with the standard library only."""
 
 import base64
 import hashlib

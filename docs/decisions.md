@@ -1,6 +1,6 @@
 # Decisions
 
-Why Marey is the way it is. Each entry names the reference it mirrors, what was taken, and where it diverged.
+Why Relvo is the way it is. Each entry names the reference it mirrors, what was taken, and where it diverged.
 
 ## References
 

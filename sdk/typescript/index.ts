@@ -1,4 +1,4 @@
-/** Verifies a Marey (Standard Webhooks) request. No dependencies: Web Crypto only. */
+/** Verifies a Relvo (Standard Webhooks) request. No dependencies: Web Crypto only. */
 export interface VerifyOptions {
   /** Accepted clock difference in seconds. */
   tolerance?: number;

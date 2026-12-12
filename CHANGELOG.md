@@ -1,6 +1,14 @@
 # Changelog
 
-All notable changes to Marey are documented here. The format follows [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
+All notable changes to Relvo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
+
+## [1.2.0] - 2026-12-12
+
+### Changed
+
+- **Rebrand:** product renamed from Marey to Relvo across all visible surfaces (UI, landing, docs, READMEs, package.json, wrangler.toml, manifest, i18n catalogs, email templates, SDK). The D1 database name remains `marey` in `wrangler.toml` to avoid a destructive migration; internal identifiers that would break migrations or applied schema were kept.
+- **Visual identity:** new violet-dominant palette (#8B5FBF background, #FBF7FF surface, #34104D ink, #E8A812 action yellow, #1E7A46 delivered green, #D96C00 retrying orange, #C1272D failed red). Parallelogram logo oriented in the direction of travel. Semantic status trio with icon + label, AA contrast.
+- **Landing & app background:** true violet field (#8B5FBF) on landing and timetable, not pastel + white.
 
 ## [1.1.0] - 2026-12-11
 

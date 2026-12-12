@@ -43,7 +43,7 @@ export async function send(services: Services, request: Request): Promise<Sent> 
   const signature = await signatureHeader(request.secrets, request.id, timestamp, request.body);
   const headers = {
     'content-type': 'application/json',
-    'user-agent': 'Marey-Webhooks/1.0',
+    'user-agent': 'Relvo-Webhooks/1.0',
     'webhook-id': request.id,
     'webhook-timestamp': String(timestamp),
     'webhook-signature': signature,

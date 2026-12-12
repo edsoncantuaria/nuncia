@@ -1,6 +1,6 @@
 /**
  * Local doubles for the outside world in e2e and screenshots:
- * an HTTP endpoint that receives Marey deliveries and an SMTP server that captures mail.
+ * an HTTP endpoint that receives Relvo deliveries and an SMTP server that captures mail.
  * Control endpoints (/_config, /_received, /_emails, /_reset) let the tests script scenarios.
  */
 import { createServer as createHttpServer } from 'node:http';

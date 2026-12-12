@@ -46,7 +46,7 @@ export const accountRoutes = new Hono<AppBindings>()
     const rows = await exportRows(c.var.services, c.var.user.workspaceId);
     const format = c.req.param('format');
     await record(c.var.services, c.var.user, 'exported', format.toUpperCase());
-    c.header('content-disposition', `attachment; filename="marey-attempts.${format}"`);
+    c.header('content-disposition', `attachment; filename="relvo-attempts.${format}"`);
     if (format === 'json') return c.json(rows);
     return c.body(toCsv(rows, EXPORT_COLUMNS), 200, { 'content-type': 'text/csv; charset=utf-8' });
   })

@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/favicon.svg" alt="Logotipo do Marey" width="160">
+<img src="public/favicon.svg" alt="Logotipo do Relvo" width="160">
 
-# Marey
+# Relvo
 
 **Webhooks assinados num horário gráfico.**
 
@@ -16,7 +16,7 @@ Para desenvolvedores e agências pequenas que precisam provar entrega ao cliente
 
 [English](README.md) · Português · [Español](README.es.md)
 
-![CI](https://github.com/edsoncantuaria/marey/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/edsoncantuaria/relvo/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -26,7 +26,7 @@ Para desenvolvedores e agências pequenas que precisam provar entrega ao cliente
 
 ## O que é
 
-O Marey recebe eventos do seu sistema por uma API de publicação pequena, assina cada entrega seguindo o padrão [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`) e desenha **cada tentativa num horário gráfico**: a distância na grade é tempo real, a próxima reentrega aparece tracejada no horário previsto e um destino com problema vira um desenho reconhecível — com a mesma entrega sempre listada como texto abaixo da grade.
+O Relvo recebe eventos do seu sistema por uma API de publicação pequena, assina cada entrega seguindo o padrão [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`) e desenha **cada tentativa num horário gráfico**: a distância na grade é tempo real, a próxima reentrega aparece tracejada no horário previsto e um destino com problema vira um desenho reconhecível — com a mesma entrega sempre listada como texto abaixo da grade.
 
 O trabalho que ele resolve é a conversa "o seu sistema recebeu?": abrir a tentativa, mostrar a requisição assinada e a resposta recebida, reentregar com o mesmo `webhook-id` e entregar ao cliente um **link de comprovante público** com validade.
 
@@ -36,6 +36,9 @@ O trabalho que ele resolve é a conversa "o seu sistema recebeu?": abrir a tenta
 - Não é gateway: entrega apenas POST HTTP e guarda só o necessário para assinar e reentregar.
 - Não é integração certificada: Mercado Pago, Stripe e WhatsApp usam as APIs públicas dos provedores; Pix e e-mail aceitam requisições assinadas no formato Standard Webhooks; Google Sheets e n8n são destinos de saída.
 - A cobrança é opcional: sem provedor e preço configurados não há limite de plano nem checkout.
+
+> [!NOTE]
+> O nome do banco D1 permanece `marey` no `wrangler.toml` para evitar uma migração destrutiva. Isso está documentado na entrada de changelog do rebrand.
 
 ## Começo rápido
 
@@ -52,7 +55,7 @@ Envie o primeiro evento:
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/events \
-  -H "authorization: Bearer $MAREY_API_KEY" -H 'content-type: application/json' \
+  -H "authorization: Bearer $RELVO_API_KEY" -H 'content-type: application/json' \
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'
 ```
 
@@ -114,8 +117,8 @@ O kit sai de `npm run screenshots` (grava `capturas/<tela>-<largura>.png` em 390
 ## Instalar
 
 ```bash
-git clone https://github.com/edsoncantuaria/marey.git
-cd marey
+git clone https://github.com/edsoncantuaria/relvo.git
+cd relvo
 npm ci
 ```
 
@@ -158,7 +161,7 @@ As credenciais pertencem à instalação, então **um** espaço pode usá-las: d
 Envio de WhatsApp com uma chave de API desse espaço (fora da janela de 24 horas a Meta só entrega templates aprovados):
 
 ```bash
-curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $MAREY_API_KEY" \
+curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $RELVO_API_KEY" \
   -H 'content-type: application/json' -d '{"to":"<país, DDD e número>","text":"Seu pedido está pronto"}'
 ```
 
@@ -275,10 +278,10 @@ Bugs e PRs são bem-vindos — veja [CONTRIBUTING.md](CONTRIBUTING.md) para coma
 
 ## Privacidade
 
-O Marey guarda o necessário para assinar e reentregar: corpos de evento, códigos de resposta, horários. As fontes são locais; as saídas são as suas entregas, o seu servidor SMTP e os provedores que você configurar. Senhas em PBKDF2; segredos de assinatura selados com AES-GCM; links de recuperação são de uso único e viajam só no fragmento da URL, que nunca chega a log de servidor.
+O Relvo guarda o necessário para assinar e reentregar: corpos de evento, códigos de resposta, horários. As fontes são locais; as saídas são as suas entregas, o seu servidor SMTP e os provedores que você configurar. Senhas em PBKDF2; segredos de assinatura selados com AES-GCM; links de recuperação são de uso único e viajam só no fragmento da URL, que nunca chega a log de servidor.
 
 ---
 
 <div align="center">
-<sub>Marey — o horário gráfico que prova os seus webhooks. Feito por <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
+<sub>Relvo — o horário gráfico que prova os seus webhooks. Feito por <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
 </div>

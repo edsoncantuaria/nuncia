@@ -66,7 +66,7 @@ try {
     deviceScaleFactor: 1,
   });
   const login = await context.request.post(`${BASE}/api/auth/login`, {
-    data: { email: 'demo@marey.test', password: SEED_PASSWORD },
+    data: { email: 'demo@relvo.test', password: SEED_PASSWORD },
   });
   if (!login.ok()) throw new Error('demo sign-in failed; the seed must run first');
   const page = await context.newPage();

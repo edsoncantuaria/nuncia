@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/favicon.svg" alt="Logotipo de Marey" width="160">
+<img src="public/favicon.svg" alt="Logotipo de Relvo" width="160">
 
-# Marey
+# Relvo
 
 **Webhooks firmados en un horario.**
 
@@ -16,7 +16,7 @@ Para desarrolladores y agencias pequeñas que deben probar la entrega a sus clie
 
 [English](README.md) · [Português](README.pt-BR.md) · Español
 
-![CI](https://github.com/edsoncantuaria/marey/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/edsoncantuaria/relvo/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -26,9 +26,12 @@ Para desarrolladores y agencias pequeñas que deben probar la entrega a sus clie
 
 ## Qué es
 
-Marey recibe eventos de tu sistema por una API de publicación pequeña, firma cada entrega según el estándar [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`) y dibuja **cada intento en un horario**: la distancia en la cuadrícula es tiempo real, el próximo reenvío aparece punteado a la hora prevista y un destino con problemas se vuelve una figura reconocible — con las mismas entregas siempre listadas como texto debajo.
+Relvo recibe eventos de tu sistema por una API de publicación pequeña, firma cada entrega según el estándar [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`) y dibuja **cada intento en un horario**: la distancia en la cuadrícula es tiempo real, el próximo reenvío aparece punteado a la hora prevista y un destino con problemas se vuelve una figura reconocible — con las mismas entregas siempre listadas como texto debajo.
 
 El trabajo que resuelve es la conversación "¿tu sistema lo recibió?": abrir el intento, mostrar la petición firmada y la respuesta recibida, reenviar con el mismo `webhook-id` y entregar al cliente un **enlace de comprobante público** con vencimiento.
+
+> [!NOTE]
+> El nombre de la base de datos D1 permanece `marey` en `wrangler.toml` para evitar una migración destructiva. Esto está documentado en la entrada de changelog del rebrand.
 
 ### Qué no es
 
@@ -50,7 +53,7 @@ Envía el primer evento:
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/events \
-  -H "authorization: Bearer $MAREY_API_KEY" -H 'content-type: application/json' \
+  -H "authorization: Bearer $RELVO_API_KEY" -H 'content-type: application/json' \
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'
 ```
 
@@ -112,8 +115,8 @@ El kit sale de `npm run screenshots` (graba `capturas/<pantalla>-<ancho>.png` en
 ## Instalar
 
 ```bash
-git clone https://github.com/edsoncantuaria/marey.git
-cd marey
+git clone https://github.com/edsoncantuaria/relvo.git
+cd relvo
 npm ci
 ```
 
@@ -203,10 +206,10 @@ Bugs y PRs son bienvenidos — mira [CONTRIBUTING.md](CONTRIBUTING.md) para coma
 
 ## Privacidad
 
-Marey guarda lo necesario para firmar y reenviar: cuerpos de eventos, códigos de respuesta, horas. Las fuentes son locales; las salidas son tus entregas, tu servidor SMTP y los proveedores que configures. Contraseñas en PBKDF2; secretos de firma sellados con AES-GCM; los enlaces de recuperación son de un solo uso y viajan solo en el fragmento de la URL, que nunca llega al log del servidor.
+Relvo guarda lo necesario para firmar y reenviar: cuerpos de eventos, códigos de respuesta, horas. Las fuentes son locales; las salidas son tus entregas, tu servidor SMTP y los proveedores que configures. Contraseñas en PBKDF2; secretos de firma sellados con AES-GCM; los enlaces de recuperación son de un solo uso y viajan solo en el fragmento de la URL, que nunca llega al log del servidor.
 
 ---
 
 <div align="center">
-<sub>Marey — el horario que prueba tus webhooks. Hecho por <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
+<sub>Relvo — el horario que prueba tus webhooks. Hecho por <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
 </div>
