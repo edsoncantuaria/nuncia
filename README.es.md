@@ -30,9 +30,6 @@ Relvo recibe eventos de tu sistema por una API de publicación pequeña, firma c
 
 El trabajo que resuelve es la conversación "¿tu sistema lo recibió?": abrir el intento, mostrar la petición firmada y la respuesta recibida, reenviar con el mismo `webhook-id` y entregar al cliente un **enlace de comprobante público** con vencimiento.
 
-> [!NOTE]
-> El nombre de la base de datos D1 permanece `marey` en `wrangler.toml` para evitar una migración destructiva. Esto está documentado en la entrada de changelog del rebrand.
-
 ### Qué no es
 
 - No es SaaS: despliegas tu propio Worker; ninguna cuenta sale de tu D1.

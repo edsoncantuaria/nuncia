@@ -37,9 +37,6 @@ The workflow it serves is the "did your system receive it?" conversation: open t
 - Not a certified integration: Mercado Pago, Stripe and WhatsApp use the providers' public APIs; Pix and e-mail accept requests signed in the Standard Webhooks format; Google Sheets and n8n are outbound destinations.
 - Billing is optional: with no provider and price configured there are no plan limits and no checkout.
 
-> [!NOTE]
-> The D1 database name remains `marey` in `wrangler.toml` to avoid a destructive migration. This is documented in the rebrand changelog entry.
-
 ## Quickstart
 
 ```bash

@@ -37,9 +37,6 @@ O trabalho que ele resolve é a conversa "o seu sistema recebeu?": abrir a tenta
 - Não é integração certificada: Mercado Pago, Stripe e WhatsApp usam as APIs públicas dos provedores; Pix e e-mail aceitam requisições assinadas no formato Standard Webhooks; Google Sheets e n8n são destinos de saída.
 - A cobrança é opcional: sem provedor e preço configurados não há limite de plano nem checkout.
 
-> [!NOTE]
-> O nome do banco D1 permanece `marey` no `wrangler.toml` para evitar uma migração destrutiva. Isso está documentado na entrada de changelog do rebrand.
-
 ## Começo rápido
 
 ```bash
