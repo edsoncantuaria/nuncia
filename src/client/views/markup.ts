@@ -1,25 +1,23 @@
 /** Static markup of the timetable page. */
-import { t } from '../i18n';
+import { t, type Key } from '../i18n';
 
-const spans: [number, string][] = [
-  [900, '15 m'],
-  [3600, '1 h'],
-  [21600, '6 h'],
-  [86400, '24 h'],
+const spans: [number, Key][] = [
+  [900, 'tt.span.15m'],
+  [3600, 'tt.span.1h'],
+  [21600, 'tt.span.6h'],
+  [86400, 'tt.span.24h'],
 ];
 
 export function pageHead(subtitle: string, canSend: boolean): string {
-  const windows = spans
-    .map(([s, label]) => `<button data-span="${s}" aria-pressed="${s === 21600}">${label}</button>`)
+  const options = spans
+    .map(([s, key]) => `<option value="${s}"${s === 21600 ? ' selected' : ''}>${t(key)}</option>`)
     .join('');
   const send = canSend ? `<button class="btn" id="send"><span>${t('tt.send')}</span></button>` : '';
   return `<div class="page-head tt-head">
     <div><h1>${t('tt.title')}</h1><p class="sub">${subtitle}</p></div>
-    <div class="end"><div class="windows" role="group" aria-label="${t('tt.window')}">${windows}</div>${send}</div>
+    <div class="end"><div class="windows"><label class="sr" for="span">${t('tt.window')}</label><select id="span">${options}</select></div>${send}</div>
   </div>`;
 }
-
-const finalIcon = `<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path class="final" d="M3 1l4 12M4 10l6 6M10 10l-6 6"/></svg>`;
 
 function mobileTabs(): string {
   return `<div class="mobile-bar">
@@ -32,9 +30,6 @@ function mobileTabs(): string {
 
 function legend(): string {
   return `<div class="legend-row small">
-    <span class="key"><span class="st delivered">${t('legend.delivered')}</span><span class="st retrying">${t('legend.retrying')}</span>
-      <span class="st failed">${t('legend.failed')}</span><span class="muted mono">${t('legend.count')}</span>
-      <span class="muted final-key">${finalIcon} ${t('legend.final')}</span><span class="muted mono rails-key">out → in · ${t('legend.rails')}</span></span>
     <div class="view-bar">
       <button class="info" data-pop="scale" aria-label="${t('pop.scale')}" aria-expanded="false"></button>
     </div>
@@ -54,6 +49,7 @@ function listHead(canSend: boolean): string {
         <input id="q" type="search" placeholder="${t('tt.search')}" autocomplete="off">
       </div>
       <button type="button" class="link-btn filter-btn" id="filter-btn" aria-haspopup="menu" aria-expanded="false">${t('tt.addFilter')}</button>
+      <button type="button" class="link-btn" id="sort-toggle" aria-pressed="false">${t('tt.sort.open')}</button>
     </div>
     ${bulk}</div>`;
 }

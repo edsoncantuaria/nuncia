@@ -57,7 +57,7 @@ function evidence(p: Proof): string {
 }
 
 export function proofMarkup(p: Proof, signedIn: boolean): string {
-  const legend = `<p class="proof-legend small"><span class="st delivered">${t('legend.delivered')}</span><span class="st retrying">${t('legend.retrying')}</span><span class="st failed">${t('legend.failed')}</span><span class="muted">${t('legend.rails')}</span></p>`;
+  const legend = `<p class="proof-legend small"><button class="info" data-pop="scale" aria-label="${t('pop.scale')}" aria-expanded="false"></button></p>`;
   const back = signedIn
     ? `<a class="link-btn" href="/timetable?open=${encodeURIComponent(p.id)}">${t('proof.back')}</a>`
     : '';

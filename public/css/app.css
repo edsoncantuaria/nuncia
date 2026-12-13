@@ -176,29 +176,9 @@
   display: flex;
   align-items: center;
 }
-.windows button {
-  min-width: 56px;
-  min-height: 44px;
-  background: none;
-  border: 0;
-  border-bottom: 2px solid var(--grid);
-  font: inherit;
-
-  color: var(--ink-2);
-  opacity: 1;
-  cursor: pointer;
-}
-.windows button[aria-pressed='true'] {
-  background: var(--action);
-  color: var(--action-ink);
-  border-bottom: 4px solid var(--action-deep);
-  border-radius: 4px 4px 0 0;
-  font-weight: 600;
-  opacity: 1;
-}
-.windows button:hover {
-  color: var(--surface);
-  opacity: 1;
+.windows .ui-select {
+  width: 200px;
+  max-width: 100%;
 }
 .view-toggle button {
   min-width: 56px;
@@ -232,31 +212,7 @@
   background: var(--bg-deep);
   color: var(--surface);
 }
-.legend-row .st {
-  font-weight: 600;
-  color: var(--surface);
-}
-.legend-row .st.delivered {
-  color: #8effa0;
-}
-.legend-row .st.retrying {
-  color: #ffe066;
-}
-.legend-row .st.failed {
-  color: #ffcccc;
-}
-.legend-row .muted {
-  color: var(--surface);
-  opacity: 0.8;
-}
-.legend-row .key button,
-.legend-row .key .link-btn {
-  color: var(--surface);
-}
-.legend-row .key button[aria-pressed='true'],
-.legend-row .key .link-btn:hover {
-  color: var(--action);
-}
+
 .board-wrap {
   max-height: 472px;
   overflow: hidden auto;
@@ -266,20 +222,7 @@
 .board .axis rect {
   fill: var(--bg);
 }
-.key {
-  display: contents;
-}
-.key strong {
-  color: var(--ink);
-}
-.key svg {
-  vertical-align: -4px;
-}
-.key .final {
-  fill: none;
-  stroke: var(--fail);
-  stroke-width: 2;
-}
+
 .view-bar {
   display: flex;
   align-items: center;
@@ -778,10 +721,8 @@ pre {
     flex-wrap: nowrap;
     gap: var(--s2);
   }
-  .windows button {
-    min-width: 48px;
-    padding: 0;
-    font-size: var(--t-micro);
+  .windows .ui-select {
+    width: 100%;
   }
   .legend-row {
     padding-bottom: var(--s2);
@@ -812,10 +753,6 @@ pre {
   }
 }
 
-.windows button {
-  border-radius: 7px 7px 0 0;
-  min-height: 40px;
-}
 .lane-filter .ui-select {
   width: 240px;
   max-width: 100%;
@@ -832,27 +769,6 @@ pre {
   border-bottom: 1px solid var(--grid);
   padding-top: var(--s2);
 }
-.legend-row .st,
-.legend-row .muted,
-.legend-row .key button,
-.legend-row .key .link-btn {
-  color: var(--ink-2);
-  opacity: 1;
-}
-.legend-row .st.delivered {
-  color: var(--delivered);
-}
-.legend-row .st.retrying {
-  color: var(--retrying);
-}
-.legend-row .st.failed {
-  color: var(--failed);
-}
-.legend-row .key button[aria-pressed='true'],
-.legend-row .key .link-btn:hover {
-  color: var(--ink);
-}
-.windows button:hover,
 .view-toggle button:hover {
   color: var(--ink);
 }

@@ -34,6 +34,9 @@
   padding: var(--s1) var(--s3) var(--s2);
   max-width: none;
 }
+.proof-legend .info {
+  margin-left: auto;
+}
 .proof-table td,
 .proof-table th {
   white-space: nowrap;

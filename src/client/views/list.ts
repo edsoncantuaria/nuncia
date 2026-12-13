@@ -113,33 +113,21 @@ export function openFilterMenu(button: HTMLElement, data: Data, view: View, onCh
     }
   }
 
-  items.push(
-    { label: t('tt.sort'), heading: true, run: () => {} },
-    {
-      label: t('tt.sort.open'),
-      active: view.sort === 'open',
-      run: () => {
-        view.sort = 'open';
-        onChange();
-      },
-    },
-    {
-      label: t('tt.sort.new'),
-      active: view.sort === 'new',
-      run: () => {
-        view.sort = 'new';
-        onChange();
-      },
-    },
-  );
-
   menu(button, items);
+}
+
+export function renderSortToggle(view: View) {
+  const button = document.querySelector<HTMLButtonElement>('#sort-toggle');
+  if (!button) return;
+  button.textContent = t(view.sort === 'open' ? 'tt.sort.open' : 'tt.sort.new');
+  button.setAttribute('aria-pressed', String(view.sort === 'new'));
 }
 
 export function renderRows(data: Data, view: View, canSend: boolean) {
   const found = listed(data, view);
   $('#rows').innerHTML = found.map((m) => row(data, view, m)).join('') || emptyRow(data, view, canSend);
   renderChips(data, view);
+  renderSortToggle(view);
 }
 
 export function renderBulk(data: Data, view: View, offline: boolean) {

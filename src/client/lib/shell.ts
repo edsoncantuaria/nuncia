@@ -5,28 +5,9 @@ import { $ } from './dom';
 import type { Session } from './model';
 import { installPopovers } from './overlay';
 
-const stored = (): string | null => {
-  try {
-    return localStorage.getItem('relvo-theme');
-  } catch {
-    return null;
-  }
-};
-
 export function applyTheme() {
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.dataset.theme = stored() ?? (dark ? 'dark' : 'light');
+  document.documentElement.dataset.theme = 'light';
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
-}
-
-function toggleTheme() {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try {
-    localStorage.setItem('relvo-theme', next);
-  } catch {
-    /* storage blocked: the theme lasts only for this page */
-  }
 }
 
 const NAV: Record<'app' | 'site', [string, Key][]> = {
@@ -59,8 +40,6 @@ const NAV_ICONS: Record<string, string> = {
 const navIcon = (href: string) =>
   `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[href] ?? ''}</svg>`;
 
-const themeIcon = `<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 2v16H2z" fill="currentColor"/></svg>`;
-
 export const brand = (href: string) => `<a class="brand" href="${href}"><img src="/favicon.svg" alt="">Relvo</a>`;
 
 /* Flag-icons 4x3 flags (MIT, see public/img/flags/LICENSE.txt), embedded in the repo. */
@@ -91,11 +70,10 @@ function markup(kind: 'app' | 'site', demo: boolean): string {
   return `${brand(kind === 'app' ? '/timetable' : '/')}
     <button class="menu-toggle icon-btn" aria-expanded="false" aria-controls="nav">${t('menu')}</button>
     <nav id="nav" aria-label="${t('nav.main')}">${NAV[kind].map(link).join('')}${kind === 'site' ? signIn : ''}</nav>
-    <div class="end">${end}${languagePicker()}<button class="icon-btn" data-theme-toggle aria-label="${t('theme')}">${themeIcon}</button></div>`;
+    <div class="end">${end}${languagePicker()}</div>`;
 }
 
 export function bindControls(root: ParentNode) {
-  root.querySelector('[data-theme-toggle]')?.addEventListener('click', toggleTheme);
   root.querySelectorAll<HTMLElement>('.lang').forEach((picker) => {
     const button = picker.querySelector<HTMLButtonElement>('[data-lang-btn]');
     const menu = picker.querySelector<HTMLElement>('.lang-menu');

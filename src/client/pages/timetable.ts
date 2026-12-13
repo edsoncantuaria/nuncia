@@ -11,7 +11,8 @@ import { closeDrawer, fetchDetail, openDrawer, type Detail } from '../views/insp
 import { openFilterMenu, renderBulk, renderGlobal, renderRows } from '../views/list';
 import { board, loadError, pageHead, skeleton } from '../views/markup';
 import { redeliverAll, sendTest } from '../views/send';
-import { initialView, lanesFor, listed, unfinished, type Data } from '../views/state';
+import { shareProof } from '../views/share';
+import { initialView, lanesFor, listed, unfinished, weight, type Data } from '../views/state';
 
 const REFRESH = 15_000;
 
@@ -96,7 +97,7 @@ async function redeliver(id: string) {
     const { code } = await api<{ code: number }>(`/api/deliveries/${id}/redeliver`, 'POST', {});
     await load();
     await select(id, false);
-    toast(t('in.redelivered', { code: codeText(code) }));
+    toast(t('in.redelivered', { code: codeText(code) }), { label: t('tt.receipt'), run: () => shareProof(id) });
   } catch (error) {
     toastError(error);
     await select(id, false);
@@ -116,7 +117,10 @@ const afterSending = async (id?: string, code?: number) => {
   }
 };
 
-const startTest = () => sendTest(data.destinations, afterSending);
+const startTest = () => {
+  const stuck = new Set(data.destinations.filter((d) => weight(data, d) > 0).map((d) => d.id));
+  sendTest(data.destinations, afterSending, stuck, view.lane === 'attention' ? '' : view.lane);
+};
 
 function bindFilters() {
   $('#q').addEventListener('input', (e) => {
@@ -125,6 +129,10 @@ function bindFilters() {
   });
   $('#filter-btn').addEventListener('click', (e) => {
     openFilterMenu(e.currentTarget as HTMLElement, data, view, render);
+  });
+  $('#sort-toggle').addEventListener('click', () => {
+    view.sort = view.sort === 'open' ? 'new' : 'open';
+    render();
   });
   $('#chips').addEventListener('click', (e) => {
     const btn = (e.target as Element).closest<HTMLElement>('[data-rm]');
@@ -152,13 +160,10 @@ function bindFilters() {
 }
 
 function bindGrid() {
-  for (const button of $$('[data-span]')) {
-    button.addEventListener('click', () => {
-      view.span = Number(button.dataset.span);
-      for (const other of $$('[data-span]')) other.setAttribute('aria-pressed', String(other === button));
-      draw();
-    });
-  }
+  $('#span').addEventListener('change', (e) => {
+    view.span = Number((e.target as HTMLSelectElement).value);
+    draw();
+  });
   $('#global').addEventListener('click', () => {
     view.lane = 'attention';
     render();

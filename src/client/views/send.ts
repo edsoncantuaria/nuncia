@@ -6,10 +6,22 @@ import { clock } from '../lib/format';
 import type { Destination, Message } from '../lib/model';
 import { dialog, toast } from '../lib/overlay';
 
-export function sendTest(destinations: Destination[], done: (id: string, code: number) => Promise<void>) {
+export function sendTest(
+  destinations: Destination[],
+  done: (id: string, code: number) => Promise<void>,
+  stuck: Set<string> = new Set(),
+  preselect = '',
+) {
   const open = destinations.filter((d) => !d.paused);
   if (!open.length) return toast(destinations.length ? tError('destination_paused') : t('tt.noDest'));
-  const options = open.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+  const ordered = [...open].sort((a, b) => Number(stuck.has(b.id)) - Number(stuck.has(a.id)));
+  const options = ordered
+    .map((d) => {
+      const group = stuck.has(d.id) ? t('tt.stuckGroup') : t('tt.okGroup');
+      const selected = d.id === preselect ? ' selected' : '';
+      return `<option value="${d.id}"${selected}>${esc(group)} — ${esc(d.name)}</option>`;
+    })
+    .join('');
   dialog({
     title: t('tt.sendTitle'),
     body: `<div class="field"><label for="d">${t('tt.col.destination')}</label><select id="d">${options}</select></div><p class="small muted">${t('tt.sendNote')}</p>`,
