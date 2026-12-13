@@ -792,19 +792,6 @@ dialog {
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--action);
 }
-.lang .ui-select {
-  width: auto;
-}
-.lang .ui-select-btn {
-  min-height: 36px;
-  padding: 4px 10px;
-  border-color: transparent;
-  font-weight: 600;
-}
-.lang .ui-select-list {
-  left: auto;
-  right: 0;
-}
 .btn.danger {
   background: var(--failed);
   color: #fff;
