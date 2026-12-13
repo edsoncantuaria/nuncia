@@ -45,7 +45,21 @@ const NAV: Record<'app' | 'site', [string, Key][]> = {
   ],
 };
 
-const themeIcon = `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 2v16H2z" fill="currentColor"/></svg>`;
+const NAV_ICONS: Record<string, string> = {
+  '/timetable': '<circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/>',
+  '/destinations':
+    '<path d="M8 14s-4.5-4-4.5-7.5a4.5 4.5 0 0 1 9 0C12.5 10 8 14 8 14Z"/><circle cx="8" cy="6.5" r="1.6"/>',
+  '/connectors': '<path d="M6 2v4M10 2v4M4 6h8v2a4 4 0 0 1-8 0V6Z"/><path d="M8 12v2"/>',
+  '/docs': '<path d="M4 2h7a1 1 0 0 1 1 1v11H5a1 1 0 0 1-1-1V2Z"/><path d="M4 12a1 1 0 0 1 1-1h7"/>',
+  '/account': '<circle cx="8" cy="5.5" r="2.8"/><path d="M2.8 14c.7-2.2 2.7-3.3 5.2-3.3s4.5 1.1 5.2 3.3"/>',
+  '/#proof': '<path d="M3 8.5 6.2 11.5 13 4.5"/>',
+  '/#connectors': '<path d="M6 2v4M10 2v4M4 6h8v2a4 4 0 0 1-8 0V6Z"/><path d="M8 12v2"/>',
+  '/#pricing': '<path d="M2.5 2.5h6l5 5-6 6-5-5v-6Z"/><circle cx="5.5" cy="5.5" r="1.2"/>',
+};
+const navIcon = (href: string) =>
+  `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[href] ?? ''}</svg>`;
+
+const themeIcon = `<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 2v16H2z" fill="currentColor"/></svg>`;
 
 export const brand = (href: string) => `<a class="brand" href="${href}"><img src="/favicon.svg" alt="">Relvo</a>`;
 
@@ -60,7 +74,7 @@ export function languagePicker(): string {
 function markup(kind: 'app' | 'site', demo: boolean): string {
   const here = location.pathname.replace(/\.html$/, '');
   const link = ([href, key]: [string, Key]) =>
-    `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${t(key)}</a>`;
+    `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${navIcon(href)}<span>${t(key)}</span></a>`;
   const signIn = `<a class="menu-only" href="/signin">${t('nav.signin')}</a>`;
   const end =
     kind === 'app'
@@ -84,7 +98,7 @@ export function bindControls(root: ParentNode) {
 
 export function mountHeader(kind: 'app' | 'site', demo = false) {
   const header = $('[data-header]');
-  header.className = 'top';
+  header.className = `top top-${kind}`;
   header.innerHTML = markup(kind, demo);
   const menuButton = $('.menu-toggle', header);
   menuButton.addEventListener('click', () =>

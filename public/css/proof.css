@@ -68,7 +68,7 @@
 }
 .verify-block dt {
   color: var(--ink-2);
-  font-weight: 700;
+  font-weight: 600;
 }
 .verify-block dd {
   display: flex;
@@ -100,10 +100,10 @@
 }
 .proof-page .bad {
   color: var(--fail);
-  font-weight: 700;
+  font-weight: 600;
 }
 .proof-page .good {
-  font-weight: 800;
+  font-weight: 600;
 }
 .proof-foot {
   display: flex;

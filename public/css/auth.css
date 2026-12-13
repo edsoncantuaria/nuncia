@@ -14,7 +14,7 @@
 }
 .auth-main h1 {
   font-size: var(--t-display);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1;
   margin-bottom: var(--s6);
@@ -73,7 +73,6 @@
   font-size: var(--t-body);
 }
 .no {
-  font-variation-settings: 'MONO' 1;
   color: var(--ink-2);
 }
 .arrival {

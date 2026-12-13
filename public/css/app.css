@@ -23,33 +23,31 @@
 .board text {
   fill: var(--ink-2);
   font-size: 12px;
-  font-variation-settings: 'MONO' 1;
 }
 .board .lane-name {
   fill: var(--ink);
   font-size: 14px;
-  font-weight: 700;
-  font-variation-settings: 'MONO' 0;
+  font-weight: 600;
 }
 .board .rail-name.failed {
   fill: var(--fail);
-  font-weight: 800;
+  font-weight: 600;
 }
 .board .rail-name.retrying {
   fill: var(--retry);
-  font-weight: 800;
+  font-weight: 600;
 }
 .board .now-name {
   fill: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .board .count {
   fill: var(--ink);
-  font-weight: 800;
+  font-weight: 600;
 }
 .board .next-name {
   fill: var(--retry);
-  font-weight: 800;
+  font-weight: 600;
 }
 .trip {
   cursor: pointer;
@@ -185,7 +183,7 @@
   border: 0;
   border-bottom: 2px solid var(--grid);
   font: inherit;
-  font-variation-settings: 'MONO' 1;
+
   color: var(--ink-2);
   opacity: 1;
   cursor: pointer;
@@ -195,7 +193,7 @@
   color: var(--action-ink);
   border-bottom: 4px solid var(--action-deep);
   border-radius: 4px 4px 0 0;
-  font-weight: 800;
+  font-weight: 600;
   opacity: 1;
 }
 .windows button:hover {
@@ -218,7 +216,7 @@
   color: var(--action-ink);
   border-bottom: 4px solid var(--action-deep);
   border-radius: 4px 4px 0 0;
-  font-weight: 800;
+  font-weight: 600;
   opacity: 1;
 }
 .view-toggle button:hover {
@@ -337,7 +335,7 @@
 }
 .filters button[aria-pressed='true'] {
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 600;
   text-decoration-color: var(--ink);
 }
 .list-head .end {
@@ -345,23 +343,23 @@
 }
 .filters .n {
   display: inline-block;
-  font-variation-settings: 'MONO' 1;
+
   font-size: var(--t-micro);
   margin-left: 4px;
 }
 .filters [data-f='retrying'] .n {
   color: var(--retry);
-  font-weight: 800;
+  font-weight: 600;
 }
 .filters [data-f='failed'] .n {
   color: var(--fail);
-  font-weight: 800;
+  font-weight: 600;
 }
 .sort {
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  font-weight: 700;
+  font-weight: 600;
 }
 .sort select {
   min-height: 44px;
@@ -381,7 +379,7 @@ th {
   text-align: left;
   font-size: var(--t-micro);
   color: var(--ink-2);
-  font-weight: 700;
+  font-weight: 600;
   padding: var(--s2) var(--s3);
   border-bottom: 2px solid var(--ink);
 }
@@ -565,11 +563,11 @@ body.with-drawer {
 }
 .tries .bad {
   color: var(--fail);
-  font-weight: 700;
+  font-weight: 600;
 }
 .tries .due {
   color: var(--retry);
-  font-weight: 700;
+  font-weight: 600;
 }
 pre {
   background: var(--band);

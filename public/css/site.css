@@ -26,7 +26,7 @@
 }
 .hero-copy h1 {
   font-size: var(--t-display);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1;
   color: var(--surface);
@@ -72,13 +72,12 @@
   stroke: var(--grid);
 }
 .hero-board text {
-  font-variation-settings: 'MONO' 1;
   font-size: 13px;
   fill: var(--ink-2);
 }
 .hero-board .station {
   fill: var(--ink);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 14px;
 }
 .hero-board path {
@@ -91,7 +90,7 @@
 }
 .hero-board .planned {
   fill: var(--retrying);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 14px;
 }
 .hero-board .ghost text {
@@ -118,7 +117,7 @@
 }
 .hero-board .result {
   fill: var(--failed);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 14px;
 }
 .hero-board .result.ok {
@@ -135,7 +134,7 @@
 }
 .scrub label {
   white-space: nowrap;
-  font-weight: 700;
+  font-weight: 600;
 }
 .scrub input {
   flex: 1;
@@ -183,7 +182,7 @@
 }
 .scrub output {
   min-width: 48px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 main > section:not(.story) {
@@ -232,7 +231,7 @@ main > section:not(.story) {
 }
 .receipt .bad {
   color: var(--failed);
-  font-weight: 700;
+  font-weight: 600;
 }
 .receipt .gap {
   height: 32px;
