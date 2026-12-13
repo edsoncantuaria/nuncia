@@ -172,13 +172,13 @@ El inglés es el idioma por defecto; portugués y español vienen en el selector
 
 **¿Dos personas en un mismo espacio?** Sí, con roles: dueño (administra), operador (envía), lector (lee). Invitaciones y cambios de rol quedan en la auditoría.
 
-**¿El comprobante expone mi secreto?** No — muestra la firma de esa entrega, no la clave; el comando de verificación del comprobante recibe el secreto del entorno del receptor.
+**¿El comprobante expone el secreto?** No — muestra la firma de esa entrega, no la clave; el comando de verificación del comprobante recibe el secreto del entorno del receptor.
 
 ## Solución de problemas
 
 - **`wrangler dev` no arranca**: revisa que el puerto 8787 esté libre; la primera ejecución no aplica migraciones — la migración es un comando aparte a propósito.
 - **La recuperación responde "Este servidor aún no puede enviar correo"**: el SMTP no está configurado; el mensaje es el estado honesto, no un defecto.
-- **La creación de destino rechaza mi URL**: solo pasan direcciones https públicas; para receptores locales usa `.dev.vars` con `ALLOW_INSECURE_DESTINATIONS=1` — nunca en producción.
+- **La creación de destino rechaza la URL indicada**: solo pasan direcciones https públicas; para receptores locales usa `.dev.vars` con `ALLOW_INSECURE_DESTINATIONS=1` — nunca en producción.
 
 ## Ruta (roadmap)
 
