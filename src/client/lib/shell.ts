@@ -63,12 +63,18 @@ const themeIcon = `<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="
 
 export const brand = (href: string) => `<a class="brand" href="${href}"><img src="/favicon.svg" alt="">Relvo</a>`;
 
+/* Flag-icons 4x3 flags (MIT, see public/img/flags/LICENSE.txt), embedded in the repo. */
+const LANG_FLAG: Record<Lang, string> = { en: 'us', pt: 'br', es: 'es' };
+const LANG_CODE: Record<Lang, string> = { en: 'EN', pt: 'BR', es: 'ES' };
+const LANG_NAME: Record<Lang, string> = { en: 'English', pt: 'Português', es: 'Español' };
+const flagImg = (l: Lang) => `<img class="lang-flag" src="/img/flags/${LANG_FLAG[l]}.svg" alt="" aria-hidden="true">`;
+
 export function languagePicker(): string {
-  const label: Record<Lang, string> = { en: 'EN', pt: 'PT', es: 'ES' };
-  const options = LANGS.map((l) => `<option value="${l}"${l === lang ? ' selected' : ''}>${label[l]}</option>`).join(
-    '',
-  );
-  return `<label class="lang"><span class="sr">${t('language')}</span><select data-lang>${options}</select></label>`;
+  const options = LANGS.map(
+    (l) =>
+      `<button type="button" role="option" data-lang-option="${l}" aria-selected="${l === lang}">${flagImg(l)}<span>${LANG_NAME[l]}</span>${l === lang ? '<span class="lang-check" aria-hidden="true">✓</span>' : ''}</button>`,
+  ).join('');
+  return `<span class="lang"><button type="button" class="lang-btn" data-lang-btn aria-haspopup="listbox" aria-expanded="false" aria-label="${t('language')}: ${LANG_NAME[lang]}">${flagImg(lang)}<span>${LANG_CODE[lang]}</span><span class="lang-caret" aria-hidden="true"></span></button><span class="lang-menu" role="listbox" aria-label="${t('language')}" hidden>${options}</span></span>`;
 }
 
 function markup(kind: 'app' | 'site', demo: boolean): string {
@@ -90,9 +96,34 @@ function markup(kind: 'app' | 'site', demo: boolean): string {
 
 export function bindControls(root: ParentNode) {
   root.querySelector('[data-theme-toggle]')?.addEventListener('click', toggleTheme);
-  root.querySelector<HTMLSelectElement>('[data-lang]')?.addEventListener('change', (event) => {
-    const value = (event.target as HTMLSelectElement).value as Lang;
-    setLang(value);
+  root.querySelectorAll<HTMLElement>('.lang').forEach((picker) => {
+    const button = picker.querySelector<HTMLButtonElement>('[data-lang-btn]');
+    const menu = picker.querySelector<HTMLElement>('.lang-menu');
+    if (!button || !menu) return;
+    const close = () => {
+      menu.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    };
+    button.addEventListener('click', () => {
+      const open = menu.hidden;
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    });
+    picker.querySelectorAll<HTMLButtonElement>('[data-lang-option]').forEach((option) =>
+      option.addEventListener('click', () => {
+        close();
+        setLang(option.dataset.langOption as Lang);
+      }),
+    );
+    document.addEventListener('click', (event) => {
+      if (!picker.contains(event.target as Node)) close();
+    });
+    picker.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        close();
+        button.focus();
+      }
+    });
   });
 }
 
