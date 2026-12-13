@@ -58,6 +58,56 @@ test('the connector page claims no partnership', async ({ page }) => {
   await expect(page.locator('#main')).toContainText(/No partnership or certification is implied/);
 });
 
+test('timetable: window combobox, sort toggle, legend popover, send preselect and receipt toast', async ({ page }) => {
+  await register(page);
+  await addDestination(page, 'Checkout', DESTINATION_URL, 'order.created');
+
+  await page.goto('/timetable.html');
+  await page.locator('.lang-btn').click();
+  await page.getByRole('option', { name: 'Português' }).click();
+  await page.locator('#send').waitFor({ state: 'visible' });
+
+  // The window is a combobox showing the current window.
+  const span = page.locator('.windows .ui-select-btn');
+  await expect(span).toContainText('Últimas 6 h');
+  await span.click();
+  await page.getByRole('option', { name: 'Últimas 24 h' }).click();
+  await expect(span).toContainText('Últimas 24 h');
+
+  // Sort is a toggle next to the filter button.
+  await page.locator('#sort-toggle').click();
+  await expect(page.locator('#chips')).toContainText('Mais recentes primeiro');
+  await page.locator('#sort-toggle').click();
+  await expect(page.locator('#chips')).not.toContainText('Mais recentes primeiro');
+
+  // The legend lives in a popover now. On a narrow screen the grid (and its
+  // legend) only show in grid mode, so switch there first.
+  if ((page.viewportSize()?.width ?? 1440) < 700) {
+    await page.getByRole('button', { name: 'Grade' }).click();
+  }
+  await page.locator('.legend-row .info').click();
+  await expect(page.locator('.pop')).toContainText('Traço preto');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pop')).toHaveCount(0);
+
+  // The send dialog preselects the destination filtered on the board,
+  // with its group in the option label.
+  await page.locator('#filter-btn').click();
+  await page.getByRole('menuitem', { name: 'Checkout' }).click();
+  await page.click('#send');
+  await expect(page.locator('dialog #d option:checked')).toContainText('Tudo resolvido — Checkout');
+
+  // Send, redeliver, and the toast offers the receipt.
+  await page.locator('dialog .actions .btn').click();
+  await expect(page.locator('.row-btn', { hasText: 'order.created' })).toBeVisible({ timeout: 15_000 });
+  await page.click('.row-btn');
+  await page.locator('#drawer #redeliver').click();
+  const toast = page.locator('.toast');
+  await expect(toast).toContainText('Reenviada');
+  await toast.getByRole('button', { name: 'Ver comprovante' }).click();
+  await expect(page.locator('dialog', { has: page.locator('#ttl') })).toBeVisible();
+});
+
 test('an unknown address has its own page', async ({ page }) => {
   const response = await page.goto('/no-such-page');
   expect(response?.status()).toBe(404);
