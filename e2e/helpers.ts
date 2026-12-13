@@ -79,9 +79,8 @@ export async function addDestination(page: Page, name: string, url: string, type
 /** Sends the test event from the timetable and waits for the row of that type. */
 export async function sendTest(page: Page, type: string): Promise<void> {
   await page.goto('/timetable.html');
-  const send = page.locator('#send');
-  if (await send.count()) await send.click();
-  else await page.click('#first');
+  await page.locator('#send').waitFor({ state: 'visible' });
+  await page.click('#send');
   const dialog = page.locator('dialog');
   await dialog.locator('.actions .btn').click();
   await expect(page.locator('.row-btn', { hasText: type })).toBeVisible({ timeout: 15_000 });

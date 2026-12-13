@@ -2,11 +2,11 @@
 import { t, tError } from '../i18n';
 import { api } from '../lib/api';
 import { $, esc } from '../lib/dom';
-import { clock, codeText } from '../lib/format';
+import { clock } from '../lib/format';
 import type { Destination, Message } from '../lib/model';
 import { dialog, toast } from '../lib/overlay';
 
-export function sendTest(destinations: Destination[], done: (id: string) => Promise<void>) {
+export function sendTest(destinations: Destination[], done: (id: string, code: number) => Promise<void>) {
   const open = destinations.filter((d) => !d.paused);
   if (!open.length) return toast(destinations.length ? tError('destination_paused') : t('tt.noDest'));
   const options = open.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
@@ -17,8 +17,7 @@ export function sendTest(destinations: Destination[], done: (id: string) => Prom
     submit: async (node) => {
       const destinationId = $<HTMLSelectElement>('#d', node).value;
       const sent = await api<{ id: string; code: number }>('/api/deliveries/test', 'POST', { destinationId });
-      await done(sent.id);
-      toast(t('tt.sent', { code: codeText(sent.code) }));
+      await done(sent.id, sent.code);
     },
   });
 }

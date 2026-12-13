@@ -56,7 +56,7 @@ function render() {
   const found = rows.filter((r) =>
     `${r.name} ${r.url} ${r.types.join(' ')}`.toLowerCase().includes(query.toLowerCase()),
   );
-  const add = canManage ? `<button class="link-btn" data-act="new">${t('dest.add')}</button>` : '';
+  const add = canManage ? `<button class="btn" data-act="new">${t('dest.add')}</button>` : '';
   const empty = rows.length
     ? `<li><div><p>${t('dest.nomatch')}</p><button class="link-btn" data-act="clear">${t('clear')}</button></div></li>`
     : `<li><div><p><strong>${t('dest.none')}</strong> ${t('dest.noneHint')}</p>${add}</div></li>`;
@@ -84,7 +84,10 @@ async function sendTest(row: Row) {
   try {
     const sent = await api<{ code: number }>('/api/deliveries/test', 'POST', { destinationId: row.id });
     await load();
-    toast(t('tt.sent', { code: codeText(sent.code) }));
+    toast(t('tt.sent', { code: codeText(sent.code) }), {
+      label: t('conn.openTimetable'),
+      run: () => location.assign('/timetable.html'),
+    });
   } catch (error) {
     toastError(error);
   }

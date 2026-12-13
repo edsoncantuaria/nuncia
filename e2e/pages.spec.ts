@@ -42,6 +42,7 @@ test('a connector sample becomes a real signed delivery', async ({ page, request
 
   await runSchedule(request);
   await page.goto('/timetable.html');
+  await page.locator('[data-rm="filter"]').click();
   await expect(page.locator('.row-btn', { hasText: 'payment.approved' })).toBeVisible();
 
   const inbox = await received(request);

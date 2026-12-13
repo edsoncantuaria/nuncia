@@ -33,6 +33,8 @@ function openFloating(button: HTMLElement, node: HTMLElement) {
 export interface MenuItem {
   label: string;
   danger?: boolean;
+  active?: boolean;
+  heading?: boolean;
   run: () => void;
 }
 
@@ -41,11 +43,20 @@ export function menu(button: HTMLElement, items: MenuItem[]) {
   node.className = 'menu';
   node.setAttribute('role', 'menu');
   for (const item of items) {
+    if (item.heading) {
+      const head = document.createElement('div');
+      head.className = 'menu-head';
+      head.setAttribute('role', 'presentation');
+      head.textContent = item.label;
+      node.append(head);
+      continue;
+    }
     const entry = document.createElement('button');
     entry.type = 'button';
     entry.setAttribute('role', 'menuitem');
     entry.textContent = item.label;
-    if (item.danger) entry.className = 'danger';
+    if (item.danger) entry.classList.add('danger');
+    if (item.active) entry.classList.add('active');
     entry.addEventListener('click', () => {
       closeFloating(true);
       item.run();
@@ -78,14 +89,32 @@ export function installPopovers(extra: Record<string, () => string> = {}) {
   });
 }
 
-export function toast(message: string) {
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+
+export function toast(message: string, action?: ToastAction) {
   document.querySelector('.toast')?.remove();
   const node = document.createElement('div');
   node.className = 'toast';
   node.setAttribute('role', 'status');
-  node.textContent = message;
+  const text = document.createElement('span');
+  text.textContent = message;
+  node.append(text);
+  if (action) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-act';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => {
+      node.remove();
+      action.run();
+    });
+    node.append(btn);
+  }
   document.body.append(node);
-  setTimeout(() => node.remove(), 4000);
+  setTimeout(() => node.remove(), action ? 6500 : 4000);
 }
 
 export const toastError = (error: unknown) => toast(tError(error instanceof ApiError ? error.code : 'unexpected'));

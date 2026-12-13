@@ -8,10 +8,10 @@ import { codeText, day } from '../lib/format';
 import { toast, toastError } from '../lib/overlay';
 import { appShell } from '../lib/shell';
 import { closeDrawer, fetchDetail, openDrawer, type Detail } from '../views/inspector';
-import { renderBulk, renderGlobal, renderPicker, renderRows } from '../views/list';
+import { openFilterMenu, renderBulk, renderGlobal, renderRows } from '../views/list';
 import { board, loadError, pageHead, skeleton } from '../views/markup';
 import { redeliverAll, sendTest } from '../views/send';
-import { busiest, initialView, lanesFor, unfinished, type Data } from '../views/state';
+import { initialView, lanesFor, listed, unfinished, type Data } from '../views/state';
 
 const REFRESH = 15_000;
 
@@ -40,7 +40,6 @@ function draw() {
 
 function render() {
   draw();
-  renderPicker(data, view);
   renderGlobal(data, view);
   renderRows(data, view, canSend);
   renderBulk(data, view, offline);
@@ -104,11 +103,17 @@ async function redeliver(id: string) {
   }
 }
 
-const afterSending = async (id?: string) => {
+const afterSending = async (id?: string, code?: number) => {
   view.lane = '';
   await load();
+  if (id && !listed(data, view).some((m) => m.id === id)) {
+    view.filter = 'all';
+  }
   render();
   if (id) reveal($('#board'), id);
+  if (id && code !== undefined) {
+    toast(t('tt.sent', { code: codeText(code) }), { label: t('tt.inspect'), run: () => void select(id) });
+  }
 };
 
 const startTest = () => sendTest(data.destinations, afterSending);
@@ -118,16 +123,18 @@ function bindFilters() {
     view.query = (e.target as HTMLInputElement).value;
     renderRows(data, view, canSend);
   });
-  $('#sort').addEventListener('change', (e) => {
-    view.sort = (e.target as HTMLSelectElement).value as 'open' | 'new';
-    renderRows(data, view, canSend);
+  $('#filter-btn').addEventListener('click', (e) => {
+    openFilterMenu(e.currentTarget as HTMLElement, data, view, render);
   });
-  for (const button of $$('[data-f]')) {
-    button.addEventListener('click', () => {
-      view.filter = button.dataset.f as typeof view.filter;
-      renderRows(data, view, canSend);
-    });
-  }
+  $('#chips').addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-rm]');
+    if (!btn) return;
+    const kind = btn.dataset.rm;
+    if (kind === 'filter') view.filter = 'all';
+    else if (kind === 'lane') view.lane = '';
+    else if (kind === 'sort') view.sort = 'open';
+    render();
+  });
   $('#rows').addEventListener('click', (e) => {
     const target = e.target as Element;
     const row = target.closest<HTMLElement>('[data-id]');
@@ -152,10 +159,6 @@ function bindGrid() {
       draw();
     });
   }
-  $('#lane').addEventListener('change', (e) => {
-    view.lane = (e.target as HTMLSelectElement).value;
-    render();
-  });
   $('#global').addEventListener('click', () => {
     view.lane = 'attention';
     render();
@@ -206,10 +209,13 @@ async function start() {
     return;
   }
   $('#view').innerHTML = board(canSend);
+  $('#view').dataset.mode = narrow() ? 'list' : 'grid';
+  for (const button of $$('[data-view]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === $('#view').dataset.mode));
+  }
   document.querySelector('#send')?.addEventListener('click', startTest);
   bindFilters();
   bindGrid();
-  if (narrow()) view.lane = busiest(data);
   await document.fonts.ready;
   render();
   const open = new URLSearchParams(location.search).get('open');
