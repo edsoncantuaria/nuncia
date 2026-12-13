@@ -1,0 +1,23 @@
+{
+  "nome": "Relvo",
+  "slug": "relvo",
+  "descricao": "Envio de webhooks assinados com conectores: cada tentativa e a próxima repetição desenhadas num quadro de horários tempo × destino.",
+  "paleta": [
+    "#4C1D95 violeta-acao",
+    "#3B1478 violeta-profundo",
+    "#F7F8FA app-fundo",
+    "#FFFFFF superficie",
+    "#1A1D21 tinta",
+    "#5F6B7A tinta-secundaria",
+    "#E3E6EA grade",
+    "#14713C entregue",
+    "#9A5B00 reentrega",
+    "#B42318 falha"
+  ],
+  "fontes": ["Inter"],
+  "forma": "diagrama tempo × destino em largura total como protagonista, paralelogramo inclinado (skew -18°) só nos botões de ação e faixas, raio 0",
+  "navegacao": "barra superior sem sidebar, diagrama tempo por destino em largura total com lista de entregas abaixo e detalhe em drawer, barra inferior no celular",
+  "anti_padrao": ["fundo cinza/branco genérico", "grade de cards iguais", "trio clonado"],
+  "campo": "neutro enterprise #F7F8FA/branco com violeta #4C1D95 contido em ação, foco e filete",
+  "layout": "Forma: diagrama tempo × destino em largura total como protagonista, paralelogramo inclinado (skew -18°) só nos botões de ação e faixas, raio 0; Navegação: barra superior sem sidebar, diagrama tempo por destino em largura total com lista de entregas abaixo e detalhe em drawer, barra inferior no celular; Anti-padrão: fundo cinza/branco genérico, grade de cards iguais, trio clonado; Campo: neutro enterprise #F7F8FA/branco com violeta #4C1D95 contido em ação, foco e filete; envio de webhooks assinados (HMAC-SHA256) com conectores, tentativas com backoff e comprovante público por link, em TS vanilla + Hono + D1; animação-assinatura: a linha da entrega percorre a grade, bate na falha e volta com a próxima tentativa tracejada, reduced-motion troca direto"
+}
