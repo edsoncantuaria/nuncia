@@ -244,13 +244,13 @@ English is the default; Português (pt-BR) and Español ship in the language pic
 
 **Can two people share one workspace?** Yes, with roles: owner (manage), operator (send), viewer (read). Invitations and role changes are audited.
 
-**Does the proof link expose my secret?** No — it shows the signature of that delivery, not the key; the verification command in the proof takes the secret from the receiver's environment.
+**Does the proof link expose the secret?** No — it shows the signature of that delivery, not the key; the verification command in the proof takes the secret from the receiver's environment.
 
 ## Troubleshooting
 
 - **`wrangler dev` does not start**: check that port 8787 is free; the first run applies nothing — migrations are a separate command on purpose.
 - **Recovery answers "This server cannot send email right now"**: SMTP is missing or refused the session; the server log has the reason.
-- **Destination creation refuses my URL**: only public https addresses pass; for local receivers use `.dev.vars` with `ALLOW_INSECURE_DESTINATIONS=1` — never in production.
+- **Destination creation refuses the URL provided**: only public https addresses pass; for local receivers use `.dev.vars` with `ALLOW_INSECURE_DESTINATIONS=1` — never in production.
 
 ## Roadmap
 

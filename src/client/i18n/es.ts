@@ -242,7 +242,7 @@ export const es: Catalog = {
   'acc.revokeTitle': '¿Revocar esta clave?',
   'acc.revokeBody': 'Los servidores que usan {name} dejan de publicar al instante.',
   'acc.noKeys': 'Todavía no hay claves.',
-  'acc.data': 'Mis datos',
+  'acc.data': 'Datos',
   'acc.dataHint': 'Todos los intentos, listos para llevar.',
   'acc.csv': 'Exportar CSV',
   'acc.json': 'Exportar JSON',
@@ -352,10 +352,10 @@ export const es: Catalog = {
     'El evento se anota antes de enviar nada. Los fallos esperan 30 s, 5 min, 30 min, 2 h, 5 h y 10 h; después se detienen y te esperan.',
   'land.price.title': 'Empieza gratis.',
   'land.price.body':
-    'Donde la facturación está activa, los planes mayores se compran dentro de la cuenta. ¿Necesitas una integración hecha para ti? Cuenta qué debe hablar con qué y respondo por correo.',
+    'Donde la facturación está activa, los planes mayores se compran dentro de la cuenta. ¿Necesitas una integración hecha para ti? Describe qué debe hablar con qué y la respuesta llega por correo.',
   'land.price.pay': 'Paga con tarjeta en 2 a 12 cuotas, o una parte ahora y el resto después.',
   'land.price.not':
-    'Lo que no hago: ser tu proveedor de pagos, ofrecer un constructor de automatizaciones de arrastrar y soltar, ni prometer un plazo que tu endpoint no cumpla.',
+    'Lo que Relvo no hace: ser tu proveedor de pagos, ofrecer un constructor de automatizaciones de arrastrar y soltar, ni prometer un plazo que tu endpoint no cumpla.',
   'land.faq.title': 'Preguntas',
   'land.faq.q1': '¿El receptor necesita tu biblioteca?',
   'land.faq.a1':
@@ -371,7 +371,7 @@ export const es: Catalog = {
   'land.form.what': '¿Qué hay que conectar?',
   'land.form.send': 'Enviar solicitud',
   'land.form.done': 'Solicitud recibida',
-  'land.form.doneBody': 'Responderé en la dirección que diste.',
+  'land.form.doneBody': 'La respuesta llega a la dirección indicada.',
   'land.foot':
     'Diagrama tiempo × destino: prueba de entrega del Relvo. Cada evento grabado, cada fallo visible, cada reentrega rastreable.',
   'land.privacy': 'Privacidad',

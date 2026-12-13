@@ -42,7 +42,7 @@ The same commands run in CI. `npm run screenshots` regenerates `capturas/` when 
 - **Code**: TypeScript strict; production files stay under 300 lines (i18n catalogs excepted); no `any`, no `@ts-ignore`, no `console.log` in `src/`, no TODO markers.
 - **Server rules** live in `src/domain/` as pure functions; use cases in `src/services/`; routes only orchestrate.
 - **Validation** is enforced by the server (authority) and mirrored in the client (convenience); every rule has a positive, negative and boundary test.
-- **Copy** is human, first person where it speaks as the user, no exaggerated promises; destructive actions always ask inside a product modal, never `alert()`/`confirm()`.
+- **Copy** is human and impersonal (first person only in legal consent), no exaggerated promises; destructive actions always ask inside a product modal, never `alert()`/`confirm()`.
 - **Commits**: short imperative subject (`fix: lease due messages once`), no AI tool names or generated-by trailers, author identity is your own.
 - **Docs**: three languages change together; the README keeps only claims this repository can reproduce.
 

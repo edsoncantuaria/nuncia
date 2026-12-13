@@ -250,7 +250,7 @@ Inglês é o padrão; Português e Espanhol vêm no seletor (guardado por navega
 
 - **`wrangler dev` não sobe**: veja se a porta 8787 está livre; a primeira execução não aplica migração — migração é comando separado de propósito.
 - **A recuperação responde "Este servidor não consegue enviar e-mail agora"**: o SMTP está ausente ou recusou a sessão; o log do servidor mostra o motivo.
-- **A criação de destino recusa a minha URL**: só endereços https públicos passam; para receptores locais use `.dev.vars` com `ALLOW_INSECURE_DESTINATIONS=1` — nunca em produção.
+- **A criação de destino recusa a URL informada**: só endereços https públicos passam; para receptores locais use `.dev.vars` com `ALLOW_INSECURE_DESTINATIONS=1` — nunca em produção.
 
 ## Rotas (roadmap)
 

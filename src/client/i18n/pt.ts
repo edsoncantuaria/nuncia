@@ -242,7 +242,7 @@ export const pt: Catalog = {
   'acc.revokeTitle': 'Revogar esta chave?',
   'acc.revokeBody': 'Servidores que usam {name} param de publicar na hora.',
   'acc.noKeys': 'Nenhuma chave ainda.',
-  'acc.data': 'Meus dados',
+  'acc.data': 'Dados',
   'acc.dataHint': 'Todas as tentativas, prontas para levar.',
   'acc.csv': 'Exportar CSV',
   'acc.json': 'Exportar JSON',
@@ -352,10 +352,10 @@ export const pt: Catalog = {
     'O evento é gravado antes de qualquer envio. As falhas esperam 30 s, 5 min, 30 min, 2 h, 5 h e 10 h; depois param e esperam você.',
   'land.price.title': 'Comece grátis.',
   'land.price.body':
-    'Onde a cobrança está ativa, os planos maiores são comprados dentro da conta. Precisa de uma integração feita para você? Diga o que precisa conversar com o quê e respondo por e-mail.',
+    'Onde a cobrança está ativa, os planos maiores são comprados dentro da conta. Precisa de uma integração feita para você? Descreva o que precisa conversar com o quê e a resposta chega por e-mail.',
   'land.price.pay': 'Pague no cartão em 2 a 12 parcelas, ou uma parte agora e o resto depois.',
   'land.price.not':
-    'O que eu não faço: ser seu meio de pagamento, oferecer um construtor de automações de arrastar e soltar, ou prometer um prazo que seu endpoint não cumpre.',
+    'O que o Relvo não faz: ser seu meio de pagamento, oferecer um construtor de automações de arrastar e soltar, ou prometer um prazo que seu endpoint não cumpre.',
   'land.faq.title': 'Perguntas',
   'land.faq.q1': 'O receptor precisa da sua biblioteca?',
   'land.faq.a1':
@@ -370,7 +370,7 @@ export const pt: Catalog = {
   'land.form.what': 'O que precisa conectar?',
   'land.form.send': 'Enviar pedido',
   'land.form.done': 'Pedido recebido',
-  'land.form.doneBody': 'Vou responder no endereço informado.',
+  'land.form.doneBody': 'A resposta chega no endereço informado.',
   'land.foot':
     'Diagrama tempo × destino: prova de entrega do Relvo. Cada evento gravado, cada falha visível, cada reentrega rastreável.',
   'land.privacy': 'Privacidade',

@@ -360,10 +360,10 @@ export const en = {
     'The event is written down before anything is sent. Failures wait 30 s, 5 min, 30 min, 2 h, 5 h and 10 h, then stop and wait for you.',
   'land.price.title': 'Start free.',
   'land.price.body':
-    'Where billing is enabled, larger plans are bought inside the account. Need something wired up for you? Tell me what has to talk to what and I answer by email.',
+    'Where billing is enabled, larger plans are bought inside the account. Need something wired up for you? Describe what has to talk to what and the answer arrives by email.',
   'land.price.pay': 'Pay by card in 2 to 12 instalments, or part now and the rest later.',
   'land.price.not':
-    'What I do not do: act as your payment provider, offer a drag-and-drop automation builder, or promise a delivery time your endpoint cannot keep.',
+    'What Relvo does not do: act as your payment provider, offer a drag-and-drop automation builder, or promise a delivery time your endpoint cannot keep.',
   'land.faq.title': 'Questions',
   'land.faq.q1': 'Does the receiver need your library?',
   'land.faq.a1':
@@ -378,7 +378,7 @@ export const en = {
   'land.form.what': 'What should connect?',
   'land.form.send': 'Send request',
   'land.form.done': 'Request received',
-  'land.form.doneBody': 'I will answer at the address you gave.',
+  'land.form.doneBody': 'The answer arrives at the address provided.',
   'land.foot':
     'Time × destination diagram: Relvo delivery proof. Every event recorded, every failure visible, every retry traceable.',
   'land.privacy': 'Privacy',
