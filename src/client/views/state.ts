@@ -8,11 +8,13 @@ export interface Data {
   messages: Message[];
 }
 
+export type StatusFilter = 'open' | 'all' | 'delivered' | 'retrying' | 'failed';
+
 export interface View {
   /** Window length in seconds. */
   span: number;
   query: string;
-  filter: 'all' | 'delivered' | 'retrying' | 'failed';
+  filter: StatusFilter;
   sort: 'open' | 'new';
   /** '' = every destination, 'attention' = only those with unfinished deliveries. */
   lane: string;
@@ -23,7 +25,7 @@ export interface View {
 export const initialView = (): View => ({
   span: 21600,
   query: '',
-  filter: 'all',
+  filter: 'open',
   sort: 'open',
   lane: '',
   selected: null,
@@ -55,24 +57,61 @@ export function scopedMessages(data: Data, view: View): Message[] {
   return data.messages.filter((m) => shown.has(m.destinationId));
 }
 
-const matchesFilter = (m: Message, filter: View['filter']): boolean => {
+const matchesFilter = (m: Message, filter: StatusFilter): boolean => {
   if (filter === 'all') return true;
+  if (filter === 'open') return isOpen(m);
   if (filter === 'retrying') return m.status === 'retrying' || m.status === 'pending';
   return m.status === filter;
 };
 
-export const countFor = (messages: Message[], filter: View['filter']): number =>
+export const countFor = (messages: Message[], filter: StatusFilter): number =>
   messages.filter((m) => matchesFilter(m, filter)).length;
+
+const STATUS_TOKENS: Record<string, StatusFilter> = {
+  open: 'open',
+  unresolved: 'open',
+  all: 'all',
+  delivered: 'delivered',
+  retrying: 'retrying',
+  failed: 'failed',
+};
+
+function parseQuery(raw: string): { status?: StatusFilter; dest?: string; text: string } {
+  let status: StatusFilter | undefined;
+  let dest: string | undefined;
+  const free: string[] = [];
+  for (const part of raw.trim().split(/\s+/).filter(Boolean)) {
+    const lower = part.toLowerCase();
+    if (lower.startsWith('status:')) {
+      const mapped = STATUS_TOKENS[lower.slice(7)];
+      if (mapped) {
+        status = mapped;
+        continue;
+      }
+    }
+    if (lower.startsWith('dest:') && lower.length > 5) {
+      dest = lower.slice(5);
+      continue;
+    }
+    free.push(lower);
+  }
+  return { status, dest, text: free.join(' ') };
+}
 
 const urgency = (m: Message): number =>
   m.status === 'retrying' || m.status === 'pending' ? 0 : m.status === 'failed' ? 1 : 2;
 
 export function listed(data: Data, view: View): Message[] {
   const names = new Map(data.destinations.map((d) => [d.id, d.name]));
-  const query = view.query.toLowerCase();
+  const parsed = parseQuery(view.query);
+  const activeFilter = parsed.status ?? view.filter;
   return scopedMessages(data, view)
-    .filter((m) => matchesFilter(m, view.filter))
-    .filter((m) => `${m.type} ${m.id} ${names.get(m.destinationId) ?? ''}`.toLowerCase().includes(query))
+    .filter((m) => matchesFilter(m, activeFilter))
+    .filter((m) => !parsed.dest || (names.get(m.destinationId) ?? '').toLowerCase().includes(parsed.dest))
+    .filter(
+      (m) =>
+        !parsed.text || `${m.type} ${m.id} ${names.get(m.destinationId) ?? ''}`.toLowerCase().includes(parsed.text),
+    )
     .sort((a, b) => (view.sort === 'open' ? urgency(a) - urgency(b) : 0) || b.createdAt - a.createdAt);
 }
 

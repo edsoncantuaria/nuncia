@@ -132,6 +132,7 @@ test('the stub script drives a failing delivery into a retry row', async ({ page
   await expect(async () => {
     await runSchedule(request);
     await page.goto('/timetable.html');
+    await page.locator('[data-rm="filter"]').click();
     await expect(page.locator('tr', { hasText: 'order.created' })).toContainText('Delivered');
   }).toPass({ timeout: 60_000, intervals: [4_000] });
   await page.click('.row-btn');

@@ -74,7 +74,7 @@ export function languagePicker(): string {
     (l) =>
       `<button type="button" role="option" data-lang-option="${l}" aria-selected="${l === lang}">${flagImg(l)}<span>${LANG_NAME[l]}</span>${l === lang ? '<span class="lang-check" aria-hidden="true">✓</span>' : ''}</button>`,
   ).join('');
-  return `<span class="lang"><button type="button" class="lang-btn" data-lang-btn aria-haspopup="listbox" aria-expanded="false" aria-label="${t('language')}: ${LANG_NAME[lang]}">${flagImg(lang)}<span>${LANG_CODE[lang]}</span><span class="lang-caret" aria-hidden="true"></span></button><span class="lang-menu" role="listbox" aria-label="${t('language')}" hidden>${options}</span></span>`;
+  return `<span class="lang"><button type="button" class="lang-btn" data-lang-btn aria-haspopup="listbox" aria-expanded="false" aria-label="${t('language')}: ${LANG_CODE[lang]} (${LANG_NAME[lang]})">${flagImg(lang)}<span>${LANG_CODE[lang]}</span><span class="lang-caret" aria-hidden="true"></span></button><span class="lang-menu" role="listbox" aria-label="${t('language')}" hidden>${options}</span></span>`;
 }
 
 function markup(kind: 'app' | 'site', demo: boolean): string {
@@ -87,7 +87,7 @@ function markup(kind: 'app' | 'site', demo: boolean): string {
       ? demo
         ? `<button class="demo-tag" data-pop="demo" aria-expanded="false">${t('demo.tag')}</button>`
         : ''
-      : `<a class="link-btn wide" href="/signin">${t('nav.signin')}</a><a class="btn wide" href="/register">${t('nav.register')}</a>`;
+      : `<a class="link-btn wide" href="/signin">${t('nav.signin')}</a><a class="link-btn wide" href="/register">${t('nav.register')}</a>`;
   return `${brand(kind === 'app' ? '/timetable' : '/')}
     <button class="menu-toggle icon-btn" aria-expanded="false" aria-controls="nav">${t('menu')}</button>
     <nav id="nav" aria-label="${t('nav.main')}">${NAV[kind].map(link).join('')}${kind === 'site' ? signIn : ''}</nav>

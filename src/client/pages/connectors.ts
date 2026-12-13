@@ -34,9 +34,10 @@ function item(c: Connector): string {
     ? `<span class="st ${last.error ? 'failed' : 'delivered'}">${t('conn.last', { time: clock(last.at) })}</span>`
     : `<span class="muted">${t('conn.never')}</span>`;
   const run = canSend ? `<button class="link-btn" data-act="run" data-id="${c.id}">${t('conn.run')}</button>` : '';
+  const dir = c.direction === 'in' ? 'in →' : 'out →';
   return `<li>
-    <div><h2 class="dest-name">${esc(c.name)}</h2><p class="small muted">${c.direction === 'in' ? t('conn.in') : t('conn.out')}</p></div>
-    <div><p>${does(c)}</p><p class="small mono muted">${c.event}</p></div>
+    <div><h2 class="dest-name">${esc(c.name)}</h2><p class="small muted"><span class="mono">${dir}</span> ${c.direction === 'in' ? t('conn.in') : t('conn.out')}</p></div>
+    <div><p>${does(c)}</p><p class="small mono muted">${esc(c.from)} → ${esc(c.to)}</p></div>
     <p class="small">${status}</p>
     <div class="tools"><button class="link-btn" data-act="open" data-id="${c.id}">${t('conn.contract')}</button>${run}</div></li>`;
 }
@@ -89,7 +90,10 @@ async function runSample(c: Connector) {
   try {
     const { deliveredTo } = await api<{ deliveredTo: number }>(`/api/connectors/${c.id}/run`, 'POST', {});
     await load();
-    toast(deliveredTo ? t('conn.ran', { n: deliveredTo }) : t('conn.ranNone', { event: c.event }));
+    toast(
+      deliveredTo ? t('conn.ran', { n: deliveredTo }) : t('conn.ranNone', { event: c.event }),
+      deliveredTo ? { label: t('conn.openTimetable'), run: () => location.assign('/timetable.html') } : undefined,
+    );
     document.querySelector<HTMLElement>(`[data-act="run"][data-id="${c.id}"]`)?.focus();
   } catch (error) {
     toastError(error);
