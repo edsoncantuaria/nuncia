@@ -1,32 +1,50 @@
 /* Relvo — tokens e componentes compartilhados */
+/* Recursive self-hosted (OFL, ver public/fonts/OFL.txt): sans no corpo, MONO 1 no código. */
 @font-face {
-  font-family: 'Inter';
-  src: url('../fonts/Inter-Variable.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Recursive';
+  src: url('../fonts/recursive-latin-mono-normal.woff2') format('woff2');
+  font-weight: 300 1000;
   font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193,
+    U+2212, U+2215;
+}
+@font-face {
+  font-family: 'Recursive';
+  src: url('../fonts/recursive-latin-ext-mono-normal.woff2') format('woff2');
+  font-weight: 300 1000;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0;
 }
 
 :root {
-  --bg: #f7f8fa;
-  --bg-deep: #2e1065;
-  --surface: #ffffff;
-  --surface-2: #f7f8fa;
-  --ink: #1a1d21;
-  --ink-2: #5f6b7a;
-  --grid: #e3e6ea;
-  --accent: #4c1d95;
-  --action: #4c1d95;
-  --action-ink: #ffffff;
-  --action-deep: #3b1478;
-  --primary: #1a1d21;
-  --primary-ink: #ffffff;
+  /* campo violeta-mimeógrafo dominante; folha clara para o diagrama; amarelo-sinal só em ação */
+  --field: #8b5fbf;
+  --field-deep: #6b3fa0;
+  --bg: #efe9f7;
+  --bg-deep: #34104d;
+  --surface: #fbf7ff;
+  --surface-2: #efe9f7;
+  --ink: #34104d;
+  --ink-2: #5e4e75;
+  --grid: #d4c5e6;
+  --accent: #6b3fa0;
+  --action: #f5c000;
+  --action-ink: #34104d;
+  --action-deep: #d9a400;
+  --primary: #34104d;
+  --primary-ink: #fbf7ff;
   --delivered: #14713c;
   --retrying: #9a5b00;
   --failed: #b42318;
   --fail: #b42318;
   --retry: #9a5b00;
-  --band: #f7f8fa;
-  --scrim: rgba(26, 29, 33, 0.45);
+  /* trio sobre campo/tinta (violeta profundo, tinta, legendas): sempre com forma e rótulo */
+  --delivered-hi: #4ade80;
+  --retrying-hi: #fbbf24;
+  --failed-hi: #f87171;
+  --band: #e9e1f4;
+  --scrim: rgba(52, 16, 77, 0.55);
   --s1: 4px;
   --s2: 8px;
   --s3: 16px;
@@ -42,7 +60,7 @@
   --t-h1: 1.125rem;
   --t-display: clamp(1.75rem, 3.2vw, 2.25rem);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --lean: 0px;
+  --lean: 12px;
 }
 * {
   box-sizing: border-box;
@@ -53,8 +71,8 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 body {
-  font-family: 'Inter', system-ui, sans-serif;
-
+  font-family: 'Recursive', system-ui, sans-serif;
+  font-variation-settings: 'MONO' 0;
   font-variant-numeric: tabular-nums;
   background: var(--bg);
   color: var(--ink);
@@ -74,7 +92,7 @@ h2,
 h3 {
   line-height: 1.12;
   letter-spacing: -0.025em;
-  font-weight: 600;
+  font-weight: 800;
   text-wrap: balance;
 }
 h1 {
@@ -87,7 +105,7 @@ h3 {
   font-size: var(--t-lead);
   letter-spacing: -0.01em;
   line-height: 1.3;
-  font-weight: 600;
+  font-weight: 700;
 }
 p {
   text-wrap: pretty;
@@ -99,12 +117,13 @@ a {
   text-decoration-thickness: 1px;
 }
 a:hover {
-  color: var(--action);
+  color: var(--accent);
 }
 .mono,
 code,
 pre {
-  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-family: 'Recursive', ui-monospace, monospace;
+  font-variation-settings: 'MONO' 1;
 }
 .muted {
   color: var(--ink-2);
@@ -135,7 +154,7 @@ pre {
   color: var(--bg);
 }
 :focus-visible {
-  outline: 3px solid var(--action);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 [hidden] {
@@ -234,12 +253,12 @@ pre {
   content: '';
   width: 2px;
   height: 18px;
-  background: var(--action);
+  background: var(--accent);
   transform: skewX(-18deg);
   transition: transform 0.18s var(--ease);
 }
 .link-btn:hover {
-  color: var(--action);
+  color: var(--accent);
 }
 .link-btn:hover::before {
   transform: skewX(-18deg) translateX(4px);
@@ -263,7 +282,7 @@ pre {
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  font-weight: 600;
+  font-weight: 900;
   font-size: var(--t-lead);
   letter-spacing: -0.03em;
   text-decoration: none;
@@ -379,7 +398,7 @@ pre {
   line-height: 1;
 }
 .info:hover {
-  color: var(--action);
+  color: var(--accent);
 }
 .menu {
   position: absolute;
@@ -440,7 +459,7 @@ pre {
 .field select:focus,
 .field textarea:focus,
 .search input:focus {
-  border-bottom-color: var(--action);
+  border-bottom-color: var(--accent);
 }
 .field [aria-invalid='true'] {
   border-bottom-color: var(--fail);
@@ -632,28 +651,9 @@ dialog form {
   }
 }
 
-/* padronização profissional: app neutro denso, acento violeta/amarelo-sinal */
-body {
-  background: var(--surface);
-}
-.btn {
-  min-height: 40px;
-  padding: 0 20px;
-  border-radius: 7px;
-  background: var(--action);
-}
-.btn::before,
-.btn::after {
-  display: none;
-}
-.btn:hover {
-  background: var(--action-deep);
-}
-.btn:disabled {
-  background: var(--band);
-}
+/* app denso: controles 40px, raio 0, ação amarelo-sinal em paralelogramo (o .btn acima já é a definição) */
 .top {
-  border-bottom: 1px solid var(--grid);
+  border-bottom: 0;
 }
 .field input,
 .field textarea,
@@ -661,15 +661,15 @@ body {
   min-height: 40px;
   padding: 8px 12px;
   border: 1px solid var(--grid);
-  border-radius: 7px;
+  border-radius: 0;
   background: var(--surface);
 }
 .field input:focus,
 .field textarea:focus,
 .search input:focus {
-  border-color: var(--action-deep);
-  outline: 2px solid var(--action);
-  outline-offset: 1px;
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
 }
 .search input {
   appearance: none;
@@ -680,7 +680,7 @@ body {
 .check input {
   appearance: none;
   border: 1.5px solid var(--ink-2);
-  border-radius: 5px;
+  border-radius: 0;
   background: var(--surface);
   display: grid;
   place-content: center;
@@ -699,9 +699,9 @@ body {
 }
 dialog {
   border: 1px solid var(--grid);
-  border-top: 3px solid var(--bg);
-  border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(20, 12, 32, 0.22);
+  border-top: 3px solid var(--field);
+  border-radius: 0;
+  box-shadow: 0 12px 32px rgba(52, 16, 77, 0.25);
 }
 .ui-select {
   position: relative;
@@ -723,7 +723,7 @@ dialog {
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--grid);
-  border-radius: 7px;
+  border-radius: 0;
   cursor: pointer;
   text-align: left;
 }
@@ -752,12 +752,12 @@ dialog {
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--grid);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(20, 12, 32, 0.18);
+  border-radius: 0;
+  box-shadow: 0 8px 24px rgba(52, 16, 77, 0.2);
 }
 .ui-select-list [role='option'] {
   padding: 8px 10px;
-  border-radius: 5px;
+  border-radius: 0;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -770,20 +770,6 @@ dialog {
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--action);
 }
-.btn.danger {
-  background: var(--failed);
-  color: #fff;
-}
-.btn.danger:hover {
-  background: var(--ink);
-  color: var(--surface);
-}
 .link-btn {
   min-height: 40px;
-  border-radius: 7px;
-}
-.link-btn:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }

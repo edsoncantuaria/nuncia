@@ -43,7 +43,7 @@
   stroke-dasharray: 4 6;
 }
 .track .leg.done {
-  stroke: var(--action);
+  stroke: var(--accent);
   stroke-width: 5;
   stroke-dasharray: none;
 }

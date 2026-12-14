@@ -87,7 +87,7 @@
   stroke-width: 18;
 }
 .trip .halo line {
-  stroke: var(--action);
+  stroke: var(--accent);
   stroke-width: 14;
   stroke-opacity: 0.28;
   stroke-linecap: round;
@@ -106,7 +106,7 @@
   stroke-width: 14;
 }
 .trip:focus-visible .hit {
-  stroke: var(--action);
+  stroke: var(--accent);
   stroke-opacity: 0.25;
 }
 .grow-x {
@@ -167,10 +167,10 @@
   color: var(--ink);
 }
 .page-head .link-btn::before {
-  background: var(--action);
+  background: var(--accent);
 }
 .page-head .link-btn:hover {
-  color: var(--action);
+  color: var(--accent);
 }
 .windows {
   display: flex;
@@ -195,7 +195,7 @@
   background: var(--action);
   color: var(--action-ink);
   border-bottom: 4px solid var(--action-deep);
-  border-radius: 4px 4px 0 0;
+  border-radius: 0 0 0 0;
   font-weight: 600;
   opacity: 1;
 }
@@ -353,7 +353,7 @@ td:last-child {
   cursor: pointer;
 }
 .row-btn:hover {
-  color: var(--action);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -405,7 +405,7 @@ tbody tr.selected {
     color: var(--surface);
     margin: calc(-1 * var(--s3)) calc(-1 * var(--s5)) var(--s2);
     padding: var(--s3) var(--s5) var(--s2);
-    border-radius: 0 0 12px 12px;
+    border-radius: 0 0 0 0;
   }
   .drawer-head h2 {
     color: var(--surface);

@@ -2,6 +2,17 @@
 
 All notable changes to Relvo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com) and the project uses [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+
+- **Identity restored (violet mimeograph):** the neutral enterprise pass was rolled back to the declared identity — field violet #8B5FBF / deep #6B3FA0 as the dominant surface, light sheet #FBF7FF for the timetable and the app, ink #34104D, grid #D4C5E6, and signal yellow #F5C000 reserved for the primary action. Status trio on violet/ink surfaces uses #4ADE80 / #FBBF24 / #F87171 (always with shape + label); on the light sheet the AA text variants #14713C / #9A5B00 / #B42318.
+- **Typography:** Recursive is self-hosted again (`public/fonts/recursive-*.woff2`, OFL in `public/fonts/OFL.txt`); Inter was removed. Headings at 800, mono via the Recursive `MONO` axis.
+- **Shape:** parallelogram (skew −18°, lean 12px, radius 0) on buttons, bands, landing stations and the time cursor; the rounded neutral controls are back to square edges.
+- **Landing:** the offer page is the timetable itself — violet stage with the full-width light sheet diagram (Play timeline kept, now with a smooth loop), sections numbered as stations along one rail, the signature band in deep violet with slanted edges, connectors as seven stops, ink footer. The yellow parallelogram CTA keeps its verb + object copy in the three languages.
+- **Signed-in app:** the identity seal is the violet top band with a parallelogram mark on the active tab; the legend row sits on the ink band with the bright status trio; the timetable grid stays on the light sheet with the same density and structure.
+- `projeto.json` records the delivered identity (field, palette, Recursive, shape, anti-patterns).
+
 ## [1.2.0] - 2026-12-12
 
 ### Changed

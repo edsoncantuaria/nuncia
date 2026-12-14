@@ -1,54 +1,53 @@
-/* oferta: arejada, sem cartões; os blocos mudam de tom */
+/* oferta: a landing é o horário gráfico em mimeógrafo violeta —
+   cada tentativa desce até o destino, bate na falha e volta tracejada até entregar */
 .top .end .btn {
   min-height: 44px;
 }
+
+/* palco: campo violeta dominante com pauta de horas; a folha do diagrama atravessa em largura total */
 .story {
   position: relative;
-  height: calc(100vh - 64px + 420px);
+  height: calc(100vh - 48px + 420px);
 }
 .stage {
   position: sticky;
   top: 0;
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: var(--s5);
-  padding: var(--s5) var(--s6);
-  background: var(--bg-deep);
+  padding: var(--s5) 0 40px;
+  background: var(--field);
+  background-image: repeating-linear-gradient(90deg, rgba(52, 16, 77, 0.16) 0 1.5px, transparent 1.5px 96px);
 }
 .hero-copy {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: var(--s6);
   align-items: end;
-  color: var(--surface);
+  padding: 0 var(--s6);
+  color: #ffffff;
 }
 .hero-copy h1 {
-  font-size: var(--t-display);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
   color: var(--surface);
+  max-width: 20ch;
 }
 .lead {
   font-size: var(--t-lead);
-  color: var(--surface);
-  opacity: 0.95;
+  color: #ffffff;
   margin-bottom: var(--s3);
-  line-height: 1.4;
+  line-height: 1.45;
 }
-.hero-copy .btn {
-  color: var(--action-ink);
-}
-.hero-copy .btn::before {
-  background: var(--action);
-}
-.hero-copy .btn::after {
-  background: var(--action-deep);
-}
-.hero-copy .btn:hover {
-  color: var(--action-ink);
+
+/* a folha do horário: superfície clara protagonista, borda a baixo */
+.journey {
+  background: var(--surface);
+  padding: var(--s4) var(--s6) var(--s2);
 }
 .journey figcaption {
   display: flex;
@@ -56,10 +55,8 @@
   justify-content: space-between;
   gap: var(--s1) var(--s3);
 }
-.journey {
-  background: var(--surface);
-  padding: var(--s4) var(--s4) var(--s2);
-}
+
+/* o quadro: tinta violeta sobre a folha, reentrega sempre tracejada */
 .hero-board {
   display: block;
   max-width: 100%;
@@ -77,7 +74,7 @@
 }
 .hero-board .station {
   fill: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 14px;
 }
 .hero-board path {
@@ -90,7 +87,7 @@
 }
 .hero-board .planned {
   fill: var(--retrying);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 14px;
 }
 .hero-board .ghost text {
@@ -100,33 +97,35 @@
 .hero-board .ink .back,
 .hero-board .ink .end {
   stroke: var(--failed);
-  stroke-width: 5;
+  stroke-width: 4;
 }
 .hero-board .ink .wait {
   stroke: var(--retrying);
-  stroke-width: 5;
+  stroke-width: 4;
   stroke-dasharray: 12 7;
 }
 .hero-board .ink .leg.ok {
-  stroke: var(--action);
-  stroke-width: 9;
+  stroke: var(--delivered);
+  stroke-width: 8;
 }
 .hero-board .ink .end.ok {
-  fill: var(--action);
-  stroke: var(--action);
+  fill: var(--delivered);
+  stroke: var(--delivered);
 }
 .hero-board .result {
   fill: var(--failed);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 14px;
 }
 .hero-board .result.ok {
-  fill: var(--action);
+  fill: var(--delivered);
 }
 .hero-board .caret {
   stroke: var(--ink);
   stroke-width: 1.5;
 }
+
+/* tempo: o cursor é um traço inclinado de tinta */
 .scrub {
   display: flex;
   align-items: center;
@@ -145,26 +144,29 @@
   cursor: ew-resize;
 }
 .scrub input::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 4px;
   background: var(--grid);
 }
 .scrub input::-webkit-slider-thumb {
   appearance: none;
-  width: 16px;
+  width: 14px;
   height: 28px;
-  margin-top: -11px;
+  margin-top: -12px;
+  border-radius: 0;
   background: var(--ink);
+  transform: skewX(-18deg);
 }
 .scrub input::-moz-range-track {
-  height: 6px;
+  height: 4px;
   background: var(--grid);
 }
 .scrub input::-moz-range-thumb {
-  width: 16px;
+  width: 14px;
   height: 28px;
   border: 0;
   border-radius: 0;
   background: var(--ink);
+  transform: skewX(-18deg);
 }
 .scrub.aligned {
   gap: 0;
@@ -182,16 +184,87 @@
 }
 .scrub output {
   min-width: 48px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
+/* seções como estações da mesma linha: trilho à esquerda, paralelogramo numerado em cada parada */
+main {
+  counter-reset: estacao;
+}
 main > section:not(.story) {
+  position: relative;
   background: var(--surface);
   padding: var(--s7) var(--s6);
 }
-.proof,
-.lines {
+main > section:not(.story)::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--grid);
+}
+main > section:not(.story)::after {
+  content: counter(estacao);
+  counter-increment: estacao;
+  position: absolute;
+  left: 18px;
+  top: 48px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--field);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transform: skewX(-18deg);
+}
+main > section:nth-of-type(even):not(.story) {
+  background: var(--bg);
+}
+
+/* a estação da assinatura é a faixa violeta profunda com arestas inclinadas */
+main > section.verify {
+  background: var(--field-deep);
+  color: var(--surface);
+  clip-path: polygon(0 22px, 100% 0, 100% calc(100% - 22px), 0 100%);
+  padding-top: calc(var(--s7) + 22px);
+  padding-bottom: calc(var(--s7) + 22px);
+}
+main > section.verify h2,
+main > section.verify p {
+  color: var(--surface);
+}
+main > section.verify .link-btn {
+  color: var(--surface);
+}
+main > section.verify .link-btn:hover {
+  color: var(--surface);
+}
+main > section.verify .link-btn::before {
   background: var(--surface);
+}
+main > section.verify .info {
+  color: #e1d9ec;
+}
+main > section.verify .info:hover {
+  color: var(--surface);
+}
+/* foco sempre visível: anel claro sobre campo/tinta, anel de tinta sobre a folha */
+main > section.verify :focus-visible,
+.foot :focus-visible,
+.pop :focus-visible,
+.toast :focus-visible {
+  outline-color: var(--surface);
+}
+main > section.verify pre:focus-visible {
+  outline-color: var(--surface);
+}
+.stage :focus-visible {
+  outline-color: var(--ink);
 }
 .split {
   display: grid;
@@ -200,6 +273,10 @@ main > section:not(.story) {
   align-items: center;
   max-width: 1200px;
   margin: 0 auto;
+}
+.split h2,
+.lines h2 {
+  font-size: 1.375rem;
 }
 .split h2 {
   margin-bottom: var(--s3);
@@ -212,7 +289,7 @@ main > section:not(.story) {
 }
 .verify pre {
   background: var(--ink);
-  color: var(--bg);
+  color: var(--surface);
   padding: var(--s5);
   font-size: var(--t-body);
   line-height: 1.8;
@@ -231,7 +308,7 @@ main > section:not(.story) {
 }
 .receipt .bad {
   color: var(--failed);
-  font-weight: 600;
+  font-weight: 700;
 }
 .receipt .gap {
   height: 32px;
@@ -246,6 +323,7 @@ main > section:not(.story) {
   height: 88px;
 }
 
+/* as sete paradas dos conectores: mesma régua do quadro */
 .lines h2,
 .lines > p {
   max-width: 1200px;
@@ -257,7 +335,7 @@ main > section:not(.story) {
   margin: var(--s6) auto 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-top: 3px solid var(--ink);
+  border-top: 2px solid var(--ink);
 }
 .stops li {
   position: relative;
@@ -269,11 +347,11 @@ main > section:not(.story) {
 .stops li::before {
   content: '';
   position: absolute;
-  top: -12px;
+  top: -11px;
   left: 0;
   width: 3px;
   height: 21px;
-  background: var(--ink);
+  background: var(--field);
   transform: skewX(18deg);
 }
 .stops li:nth-child(even) {
@@ -283,6 +361,9 @@ main > section:not(.story) {
   font-size: var(--t-micro);
   color: var(--ink-2);
 }
+.stops strong {
+  font-weight: 700;
+}
 .request form {
   display: grid;
   gap: var(--s2);
@@ -291,17 +372,21 @@ main > section:not(.story) {
 .request .field {
   width: 100%;
 }
+
+/* pé: a tinta fecha a folha */
 .foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s3) var(--s5);
   padding: var(--s5) var(--s6);
-  border-top: 6px solid var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+  border-top: 0;
 }
 .foot p {
   margin-right: auto;
-  color: var(--ink-2);
+  color: #e1d9ec;
 }
 .foot a:not(.brand) {
   display: inline-flex;
@@ -309,21 +394,37 @@ main > section:not(.story) {
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
+  color: var(--surface);
+}
+.foot a:not(.brand):hover {
+  color: var(--action);
+}
+.foot .brand {
+  color: var(--surface);
 }
 
 @media (max-width: 900px) {
-  .hero-board .result,
-  .hero-board .planned {
-    font-size: 12px;
-  }
   .story {
     height: auto;
   }
   .stage {
     position: static;
     min-height: 0;
-    padding: var(--s4) var(--s3) var(--s5);
+    padding: var(--s4) 0 var(--s5);
     gap: var(--s4);
+  }
+  .hero-copy {
+    padding: 0 var(--s3);
+  }
+  .hero-copy h1 {
+    font-size: clamp(27px, 7.6vw, 34px);
+  }
+  .hero-board .result,
+  .hero-board .planned {
+    font-size: 12px;
+  }
+  .journey {
+    padding: var(--s3) var(--s2) var(--s2);
   }
   .hero-copy,
   .split,
@@ -331,16 +432,27 @@ main > section:not(.story) {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s4);
   }
-  .journey {
-    padding: var(--s3) var(--s2) var(--s2);
-  }
   main > section:not(.story) {
-    padding: var(--s6) var(--s3);
+    padding: var(--s6) var(--s3) var(--s6) 34px;
+  }
+  main > section:not(.story)::before {
+    left: 10px;
+  }
+  main > section:not(.story)::after {
+    left: 3px;
+    top: 36px;
+    width: 15px;
+    height: 15px;
+    font-size: 10px;
+  }
+  main > section.verify {
+    padding-top: calc(var(--s6) + 22px);
+    padding-bottom: calc(var(--s6) + 22px);
   }
   .stops {
     grid-template-columns: 1fr;
     border-top: 0;
-    border-left: 3px solid var(--ink);
+    border-left: 2px solid var(--ink);
     margin-top: var(--s4);
   }
   .stops li,
@@ -349,7 +461,7 @@ main > section:not(.story) {
   }
   .stops li::before {
     top: 22px;
-    left: -3px;
+    left: -2px;
     width: 18px;
     height: 3px;
     transform: skewY(-18deg);

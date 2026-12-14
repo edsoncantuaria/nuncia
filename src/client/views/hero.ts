@@ -177,13 +177,28 @@ export function heroStory(story: HTMLElement) {
     scrub.style.width = p.vertical ? '' : `${((LAST - FIRST) / END) * p.length + 16 + Math.min(0, offset - 8)}px`;
   };
 
+  let hold = 0;
   play.addEventListener('click', () => {
     if (timer) return stop();
-    if (Number(scrub.value) >= LAST) set(FIRST);
     button(true);
+    if (reducedMotion()) {
+      // sem animação: o quadro salta direto ao estado completo; o scrub segue manual
+      set(Number(scrub.value) >= LAST ? FIRST : LAST);
+      return;
+    }
+    if (Number(scrub.value) >= LAST) set(FIRST);
     timer = window.setInterval(() => {
-      set(Number(scrub.value) + 1);
-      if (Number(scrub.value) >= LAST) stop();
+      const value = Number(scrub.value);
+      if (value >= LAST) {
+        // loop suave: segura no fim por algumas batidas e recomeça a linha
+        if (++hold > 10) {
+          hold = 0;
+          set(FIRST);
+        }
+        return;
+      }
+      hold = 0;
+      set(value + 1);
     }, 140);
   });
 
