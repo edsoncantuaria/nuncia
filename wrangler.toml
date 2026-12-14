@@ -1,6 +1,8 @@
 name = "relvo"
 main = "src/index.ts"
 compatibility_date = "2025-06-01"
+workers_dev = true
+routes = [{ pattern = "relvo.edsondev.com.br", custom_domain = true }]
 compatibility_flags = ["nodejs_compat"]
 
 [build]
@@ -18,7 +20,7 @@ not_found_handling = "404-page"
 [[d1_databases]]
 binding = "DB"
 database_name = "marey"
-# database_id =
+database_id = "42dedfa6-b9c3-4b66-abdc-f182736a8129"
 migrations_dir = "migrations"
 
 [triggers]
@@ -26,3 +28,6 @@ crons = ["* * * * *"]
 
 # No [vars]: APP_URL, DATA_KEY and every credential are set with `wrangler secret put`
 # (production) or in `.dev.vars` (local). See .dev.vars.example and the README.
+
+[vars]
+APP_URL = "https://relvo.edsondev.com.br"
