@@ -29,6 +29,7 @@
   "dependencies": {
     "drizzle-orm": "^0.44.7",
     "hono": "^4.13.24",
+    "morphicons": "2.0.2",
     "zod": "^3.25.76"
   },
   "devDependencies": {

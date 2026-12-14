@@ -731,12 +731,14 @@ dialog {
   border-color: var(--ink-2);
 }
 .ui-select-caret {
-  width: 8px;
-  height: 8px;
+  width: 14px;
+  height: 14px;
   flex: none;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg) translateY(-2px);
+  display: grid;
+  place-items: center;
+}
+.ui-select-caret svg {
+  display: block;
 }
 .ui-select-list {
   position: absolute;
