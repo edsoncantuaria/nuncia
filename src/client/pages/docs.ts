@@ -38,6 +38,13 @@ const PUBLISH = `curl -X POST ${location.origin}/v1/events \\
   -H "authorization: Bearer $NUNCIA_API_KEY" -H 'content-type: application/json' \\
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'`;
 
+const PUBLISH_ECOSYSTEM = `curl -X POST ${location.origin}/v1/events \\
+  -H "authorization: Bearer $NUNCIA_API_KEY" -H 'content-type: application/json' \\
+  -d '{"id":"evt_1","type":"lead.ganho","version":1,"occurred_at":"2026-12-10T12:00:00Z","source":"tovena","environment":"production","tenant_ref":"org_1","idempotency_key":"lead_1","data":{"lead_id":"lead_1"}}'`;
+
+const MODULE_LIST = `curl "${location.origin}/v1/module/deliveries?status=failed&type=lead.ganho" \\
+  -H "authorization: Bearer $NUNCIA_MODULE_KEY"`;
+
 const block = (title: string, content: string, id = '') =>
   `<section class="block"${id ? ` id="${id}"` : ''}><h2>${title}</h2>${content}</section>`;
 const code = (source: string) => `<pre tabindex="0">${source}</pre>`;
@@ -51,6 +58,8 @@ $('#main').innerHTML =
   ${block('TypeScript', `${code(TYPESCRIPT)}<p class="small muted mono">sdk/typescript/index.ts</p>`)}
   ${block(t('docs.python'), code(PYTHON))}
   ${block(t('docs.publish'), `<p>${t('docs.publishBody')}</p>${code(PUBLISH)}<a class="link-btn" href="/openapi.json">${t('docs.openapi')}</a>`)}
+  ${block(t('docs.ecosystem'), `<p>${t('docs.ecosystemBody')}</p><p>${t('docs.templates')}</p>${code(PUBLISH_ECOSYSTEM)}<a class="link-btn" href="/.well-known/ecossistema.json">${t('docs.contract')}</a>`)}
+  ${block(t('docs.module'), `<p>${t('docs.moduleBody')}</p>${code(MODULE_LIST)}`)}
   ${block(t('docs.fail'), `<ol class="schedule">${waits}</ol><p>${t('docs.failBody')}</p>`)}
   ${block(t('docs.privacy'), `<p>${t('docs.privacyBody')}</p>`, 'privacy')}
   <div class="block last"></div>`;

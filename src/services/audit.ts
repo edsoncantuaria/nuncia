@@ -25,10 +25,18 @@ export type Action =
   | 'checkout_started'
   | 'order_cancelled';
 
+export async function recordActor(
+  services: Services,
+  workspaceId: string,
+  actor: string,
+  action: Action,
+  subject = '',
+): Promise<void> {
+  await services.db.insert(auditEntries).values({ workspaceId, at: services.now(), actor, action, subject });
+}
+
 export async function record(services: Services, user: SessionUser, action: Action, subject = ''): Promise<void> {
-  await services.db
-    .insert(auditEntries)
-    .values({ workspaceId: user.workspaceId, at: services.now(), actor: user.name, action, subject });
+  await recordActor(services, user.workspaceId, user.name, action, subject);
 }
 
 export const listAudit = (services: Services, workspaceId: string) =>

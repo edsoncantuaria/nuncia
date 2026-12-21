@@ -1,13 +1,17 @@
 /** Read side of the timetable, the delivery detail and the export. */
 import { and, desc, eq, gte, inArray, or } from 'drizzle-orm';
 import { attempts, destinations, messages } from '../db/schema';
+import { ECOSYSTEM_EVENTS, isEcosystemEvent, type EcosystemEventType } from '../domain/ecosystem';
 import type { Services } from '../env';
 import { notFound } from '../lib/errors';
 import { DAY } from '../lib/time';
 import { listDestinations, view } from './destinations';
 
 const MAX_MESSAGES = 500;
+const MAX_MODULE_DELIVERIES = 200;
 type MessageRow = typeof messages.$inferSelect;
+export const MESSAGE_STATUSES = ['pending', 'retrying', 'delivered', 'failed', 'cancelled'] as const;
+export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
 
 async function attemptsOf(services: Services, ids: string[]) {
   const rows: (typeof attempts.$inferSelect)[] = [];
@@ -81,6 +85,61 @@ export async function deliveryDetail(services: Services, workspaceId: string, id
       responseHeaders: a.responseHeaders,
       responseBody: a.responseBody,
     })),
+  };
+}
+
+export async function assertEcosystemMessage(services: Services, workspaceId: string, id: string) {
+  const row = await findMessage(services, workspaceId, id);
+  if (!isEcosystemEvent(row.message.type)) throw notFound();
+  return row;
+}
+
+export async function listModuleDeliveries(
+  services: Services,
+  workspaceId: string,
+  filters: { status?: MessageStatus; type?: EcosystemEventType } = {},
+) {
+  const conditions = [
+    eq(messages.workspaceId, workspaceId),
+    filters.type ? eq(messages.type, filters.type) : inArray(messages.type, [...ECOSYSTEM_EVENTS]),
+  ];
+  if (filters.status) conditions.push(eq(messages.status, filters.status));
+
+  const rows = await services.db
+    .select({ message: messages, destinationName: destinations.name })
+    .from(messages)
+    .innerJoin(destinations, eq(destinations.id, messages.destinationId))
+    .where(and(...conditions))
+    .orderBy(desc(messages.createdAt))
+    .limit(MAX_MODULE_DELIVERIES);
+
+  const tries = Map.groupBy(
+    await attemptsOf(
+      services,
+      rows.map((r) => r.message.id),
+    ),
+    (a) => a.messageId,
+  );
+
+  return rows.map(({ message, destinationName }) => ({
+    ...summary(message, tries.get(message.id) ?? []),
+    destinationName,
+  }));
+}
+
+export async function moduleDeliveryDetail(services: Services, workspaceId: string, id: string) {
+  const detail = await deliveryDetail(services, workspaceId, id);
+  if (!isEcosystemEvent(detail.type)) throw notFound();
+  let envelope: unknown = null;
+  try {
+    envelope = JSON.parse(detail.body);
+  } catch {
+    envelope = null;
+  }
+  return {
+    ...detail,
+    destinationName: detail.destination.name,
+    envelope,
   };
 }
 

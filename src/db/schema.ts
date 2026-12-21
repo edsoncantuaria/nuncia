@@ -127,6 +127,9 @@ export const apiKeys = sqliteTable('api_keys', {
   id: text('id').primaryKey(),
   workspaceId: ownedBy(),
   name: text('name').notNull(),
+  scope: text('scope', { enum: ['publish', 'module'] })
+    .notNull()
+    .default('publish'),
   hash: text('hash').notNull().unique(),
   tail: text('tail').notNull(),
   createdAt: integer('created_at').notNull(),

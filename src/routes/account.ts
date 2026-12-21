@@ -31,10 +31,10 @@ export const accountRoutes = new Hono<AppBindings>()
   })
   .get('/keys', allow('manage'), async (c) => c.json(await listKeys(c.var.services, c.var.user.workspaceId)))
   .post('/keys', allow('manage'), async (c) => {
-    const { name } = await readBody(c, apiKeyInput);
-    const key = await createKey(c.var.services, c.var.user.workspaceId, name);
+    const { name, scope } = await readBody(c, apiKeyInput);
+    const key = await createKey(c.var.services, c.var.user.workspaceId, name, scope);
     await record(c.var.services, c.var.user, 'key_created', name);
-    return c.json({ key }, 201);
+    return c.json({ key, scope }, 201);
   })
   .delete('/keys/:id', allow('manage'), async (c) => {
     await revokeKey(c.var.services, c.var.user.workspaceId, c.req.param('id'));

@@ -9,6 +9,57 @@ fieldset.types {
   border: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.types-group {
+  margin-top: var(--s1);
+  padding: var(--s2) 0 0;
+  border-top: 1px solid var(--grid);
+}
+.types-sub {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding-bottom: var(--s1);
+}
+.types-group .check {
+  min-height: 32px;
+}
+.types-group .check input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+}
+.tpl-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tpl-opt {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--grid);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-micro);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.14s var(--ease),
+    border-color 0.14s var(--ease);
+}
+.tpl-opt:hover {
+  border-color: var(--ink);
+}
+.tpl-opt[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--action-ink);
+  border-color: var(--ink);
+  font-weight: 600;
+}
 .bulk-list {
   list-style: none;
   max-height: 240px;

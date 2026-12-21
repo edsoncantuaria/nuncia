@@ -5,7 +5,8 @@ import type { Services } from '../env';
 import { AppError } from '../lib/errors';
 import { HOUR, MINUTE } from '../lib/time';
 
-export type Bucket = 'login' | 'register' | 'recover' | 'reset' | 'quote' | 'inbound' | 'publish' | 'send' | 'proof';
+export type Bucket =
+  'login' | 'register' | 'recover' | 'reset' | 'quote' | 'inbound' | 'publish' | 'send' | 'proof' | 'module';
 
 interface Limit {
   max: number;
@@ -23,6 +24,7 @@ const BASE: Record<Bucket, Limit> = {
   publish: { max: 120, window: MINUTE },
   send: { max: 30, window: MINUTE },
   proof: { max: 60, window: MINUTE },
+  module: { max: 120, window: MINUTE },
 };
 
 /** Optional per-bucket ceilings, so an operator can widen a door without code changes. */
@@ -36,6 +38,7 @@ const OVERRIDE_KEYS: Record<Bucket, keyof Env | undefined> = {
   publish: 'RATE_PUBLISH_MAX',
   send: 'RATE_SEND_MAX',
   proof: 'RATE_PROOF_MAX',
+  module: 'RATE_MODULE_MAX',
 };
 
 export function limits(env: Env, bucket: Bucket): Limit {

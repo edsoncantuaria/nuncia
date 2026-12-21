@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { destinationInput } from '../domain/validation';
+import { createDestinationInput, destinationInput, resolveDestinationCreate } from '../domain/validation';
 import type { AppBindings } from '../env';
 import { record } from '../services/audit';
 import {
@@ -26,7 +26,7 @@ export const destinationRoutes = new Hono<AppBindings>()
     return c.json({ now, destinations: found.map((d) => ({ ...view(d, now), recent: recent(d.id) })) });
   })
   .post('/', allow('manage'), async (c) => {
-    const input = await readBody(c, destinationInput);
+    const input = resolveDestinationCreate(await readBody(c, createDestinationInput));
     const created = await createDestination(c.var.services, c.var.user.workspaceId, input);
     await record(c.var.services, c.var.user, 'destination_added', input.name);
     return c.json(created, 201);

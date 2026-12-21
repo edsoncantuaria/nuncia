@@ -45,6 +45,7 @@ export interface Env {
   RATE_PUBLISH_MAX?: string;
   RATE_SEND_MAX?: string;
   RATE_PROOF_MAX?: string;
+  RATE_MODULE_MAX?: string;
   /** Local development and tests only: lets destinations point at http://127.0.0.1. */
   ALLOW_INSECURE_DESTINATIONS?: string;
 }

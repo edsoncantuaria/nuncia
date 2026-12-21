@@ -58,22 +58,62 @@ curl -X POST http://127.0.0.1:8787/v1/events \
 
 Resposta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` com `202 Accepted` — e a tentativa aparece no log de entregas, assinada, em menos de um minuto.
 
+### Catálogo do ecossistema, envelope v1 e modo duplo
+
+O Nuncia funciona em dois modos:
+
+- **Modo standalone** — produto completo por conta própria (sessão no navegador, horário/timetable, destinos, conectores, comprovantes públicos, papéis, auditoria e cobrança), com webhooks genéricos `{type, data, idempotencyKey?}` entregues como `{type, timestamp, data}`.
+- **Modo acoplado (ecossistema)** — roteia o catálogo v1 de 18 eventos com validação de envelope, modelos de destino justificados e API de módulo escopada para que uma casca (como o Ostiva) liste, inspecione, reenvie e cancele entregas do ecossistema sem exigir login separado no Nuncia.
+
+Eventos do catálogo de 18 tipos do ecossistema (`lead.criado`, `lead.ganho`, `lead.perdido`, `conversa.transferida`, `conversa.resolvida`, `proposta.enviada`, `proposta.aceita`, `proposta.recusada`, `cobranca.criada`, `cobranca.paga`, `cobranca.vencida`, `pedido.criado`, `pedido.cancelado`, `tarefa.concluida`, `fatura.emitida`, `fatura.paga`, `reserva.criada`, `reserva.cancelada`) exigem o envelope v1 completo em `POST /v1/events` (`id`, `type`, `version: 1`, `occurred_at`, `source`, `environment`, `tenant_ref`, `idempotency_key`, `data`, além dos opcionais `correlation_id`, `causation_id`, `links.status_callback`) e são entregues com o envelope completo como corpo assinado. Eventos fora do catálogo continuam aceitos no formato genérico `{type, data, idempotencyKey?}` e são entregues como `{type, timestamp, data}`. Contrato público: `GET /.well-known/ecossistema.json`.
+
+**Modelos de destino (somente com fluxo real):**
+
+| Modelo   | Fluxo real entre produtos                              | Eventos assinados                                                       |
+| -------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `ostiva` | Fecha `lead.ganho` e recebe retornos no fio do negócio | `proposta.aceita`, `cobranca.paga`, `pedido.criado`, `tarefa.concluida` |
+| `tovena` | Qualifica e faz follow-up de leads                     | `lead.criado`, `lead.ganho`                                             |
+| `edrin`  | Transforma `lead.ganho` em proposta                    | `lead.ganho`                                                            |
+| `nulva`  | Cobra propostas aceitas, pedidos e faturas emitidas    | `proposta.aceita`, `pedido.criado`, `fatura.emitida`                    |
+
+Demais apps são apenas conectáveis pelo catálogo e envelope v1, sem modelo inventado — modelo novo entra apenas quando existe fluxo real entre dois produtos.
+
+**Escopos de chave de API e API de módulo (casca acoplada):**
+
+Chaves de API criadas em `/account` (`POST /api/keys`) carregam um `scope`:
+
+- `publish` (padrão, mantido em chaves existentes) — `POST /v1/events` e `POST /v1/whatsapp/messages`.
+- `module` — opera entregas do ecossistema do workspace da chave sem sessão no navegador. Chave com escopo incompatível recebe `403` (`scope_forbidden`); chave inválida ou revogada segue recebendo `401` (`bad_api_key`).
+
+| Endpoint                                   | Escopo   | Finalidade                                                                                    |
+| ------------------------------------------ | -------- | --------------------------------------------------------------------------------------------- |
+| `GET /v1/module/deliveries`                | `module` | Lista entregas recentes do ecossistema no workspace (filtros validados `?status=` e `?type=`) |
+| `GET /v1/module/deliveries/:id`            | `module` | Detalhe da entrega com envelope, destino e tentativas (`404` fora do workspace)               |
+| `POST /v1/module/deliveries/:id/redeliver` | `module` | Reenvio manual reusando o serviço existente; registra auditoria com a chave do módulo         |
+| `POST /v1/module/deliveries/:id/cancel`    | `module` | Cancela repetição agendada (`409 not_scheduled` se não agendada); registra auditoria          |
+
+```bash
+curl "http://localhost:8787/v1/module/deliveries?status=failed&type=lead.ganho" \
+  -H "authorization: Bearer $NUNCIA_MODULE_KEY"
+```
+
 ## Recursos
 
-| Você pode                                                                                           | Onde conferir                                               |
-| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Listar cada entrega com suas tentativas e desenhar as últimas 24 h numa grade de tempo              | `/timetable` · `test/integration/delivery.test.ts`          |
-| Remarcar ou cancelar uma repetição agendada; a mensagem cancelada ainda pode ser reenviada à mão    | gaveta · `e2e/ops-journey.spec.ts`                          |
-| Abrir uma tentativa: requisição assinada, cabeçalhos e corpo da resposta, latência                  | gaveta · `test/integration/delivery.test.ts`                |
-| Retentar sozinho: +30 s, +5 min, +30 min, +2 h, +5 h, +10 h; a 7ª falha é final; `410` para na hora | `src/domain/retry.ts` · `test/integration/delivery.test.ts` |
-| Reentregar uma entrega ou um lote confirmado, mantendo o `webhook-id` original                      | gaveta · `e2e/journey.spec.ts`                              |
-| Rotacionar o segredo de assinatura com janela de 24 h que leva as duas assinaturas                  | `/destinations` · `test/integration/delivery.test.ts`       |
-| Publicar eventos com chave de API e chave de idempotência                                           | `POST /v1/events` · `test/integration/delivery.test.ts`     |
-| Compartilhar comprovante público com validade de uma entrega (1/7/30 dias)                          | gaveta · `test/integration/sharing.test.ts`                 |
-| Convidar operadores e leitores; papéis valer no servidor                                            | `/account` · `test/integration/auth.test.ts`                |
-| Exportar tentativas em CSV ou JSON; auditoria; apagar o workspace inteiro                           | `/account` · `test/integration/auth.test.ts`                |
-| Receber webhooks assinados do Mercado Pago, Stripe e WhatsApp e enviar mensagens no WhatsApp        | `/connectors` · `test/integration/connectors.test.ts`       |
-| Vender planos anuais no cartão (2 a 12x, parte agora e o resto depois), com limites por plano       | `/account` · `test/integration/billing.test.ts`             |
+| Você pode                                                                                           | Onde conferir                                                              |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Listar cada entrega com suas tentativas e desenhar as últimas 24 h numa grade de tempo              | `/timetable` · `test/integration/delivery.test.ts`                         |
+| Remarcar ou cancelar uma repetição agendada; a mensagem cancelada ainda pode ser reenviada à mão    | gaveta · `e2e/ops-journey.spec.ts`                                         |
+| Abrir uma tentativa: requisição assinada, cabeçalhos e corpo da resposta, latência                  | gaveta · `test/integration/delivery.test.ts`                               |
+| Retentar sozinho: +30 s, +5 min, +30 min, +2 h, +5 h, +10 h; a 7ª falha é final; `410` para na hora | `src/domain/retry.ts` · `test/integration/delivery.test.ts`                |
+| Reentregar uma entrega ou um lote confirmado, mantendo o `webhook-id` original                      | gaveta · `e2e/journey.spec.ts`                                             |
+| Rotacionar o segredo de assinatura com janela de 24 h que leva as duas assinaturas                  | `/destinations` · `test/integration/delivery.test.ts`                      |
+| Publicar eventos com chave de API e chave de idempotência                                           | `POST /v1/events` · `test/integration/delivery.test.ts`                    |
+| Rotear envelopes v1 do catálogo do ecossistema, modelos de destinos irmãos e contrato público       | `GET /.well-known/ecossistema.json` · `test/integration/ecosystem.test.ts` |
+| Compartilhar comprovante público com validade de uma entrega (1/7/30 dias)                          | gaveta · `test/integration/sharing.test.ts`                                |
+| Convidar operadores e leitores; papéis valer no servidor                                            | `/account` · `test/integration/auth.test.ts`                               |
+| Exportar tentativas em CSV ou JSON; auditoria; apagar o workspace inteiro                           | `/account` · `test/integration/auth.test.ts`                               |
+| Receber webhooks assinados do Mercado Pago, Stripe e WhatsApp e enviar mensagens no WhatsApp        | `/connectors` · `test/integration/connectors.test.ts`                      |
+| Vender planos anuais no cartão (2 a 12x, parte agora e o resto depois), com limites por plano       | `/account` · `test/integration/billing.test.ts`                            |
 
 ## O que valida
 

@@ -58,23 +58,63 @@ curl -X POST http://127.0.0.1:8787/v1/events \
 
 Expected answer: `{"messages":[{"id":"msg_…","duplicate":false}]}` and `202 Accepted` — then the attempt appears in the deliveries log, signed, within a minute.
 
+### Ecosystem catalog, v1 envelope and dual mode
+
+Nuncia operates in two modes:
+
+- **Standalone mode** — full product on its own (browser session, timetable, destinations, connectors, public proofs, roles, audit log and billing), with generic `{type, data, idempotencyKey?}` webhooks delivered as `{type, timestamp, data}`.
+- **Coupled mode (ecosystem)** — routes the 18-event v1 catalog with full envelope validation, justified destination templates and the scoped module API so a host shell (such as Ostiva) can list, inspect, redeliver and cancel ecosystem deliveries without a separate Nuncia login.
+
+Events in the 18-event ecosystem catalog (`lead.criado`, `lead.ganho`, `lead.perdido`, `conversa.transferida`, `conversa.resolvida`, `proposta.enviada`, `proposta.aceita`, `proposta.recusada`, `cobranca.criada`, `cobranca.paga`, `cobranca.vencida`, `pedido.criado`, `pedido.cancelado`, `tarefa.concluida`, `fatura.emitida`, `fatura.paga`, `reserva.criada`, `reserva.cancelada`) require a complete v1 envelope on `POST /v1/events` (`id`, `type`, `version: 1`, `occurred_at`, `source`, `environment`, `tenant_ref`, `idempotency_key`, `data`, plus optional `correlation_id`, `causation_id`, `links.status_callback`) and are delivered with the full envelope as the signed body. Events outside the catalog remain accepted in the legacy `{type, data, idempotencyKey?}` format and are delivered as `{type, timestamp, data}`. Discovery contract: `GET /.well-known/ecossistema.json`.
+
+**Destination templates (real flows only):**
+
+| Template | Real cross-product flow                                          | Subscribed events                                                       |
+| -------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `ostiva` | Closes `lead.ganho` and receives updates back on the deal thread | `proposta.aceita`, `cobranca.paga`, `pedido.criado`, `tarefa.concluida` |
+| `tovena` | Qualifies and follows up leads                                   | `lead.criado`, `lead.ganho`                                             |
+| `edrin`  | Turns a won lead into a proposal                                 | `lead.ganho`                                                            |
+| `nulva`  | Bills accepted proposals, orders and issued invoices             | `proposta.aceita`, `pedido.criado`, `fatura.emitida`                    |
+
+Other apps connect strictly through the catalog and v1 envelope with no invented templates — a new template is added only when there is a real flow between two products.
+
+**API key scopes and module API (coupled shell):**
+
+API keys created in `/account` (`POST /api/keys`) carry a `scope`:
+
+- `publish` (default, also applied to existing keys) — `POST /v1/events` and `POST /v1/whatsapp/messages`.
+- `module` — operates ecosystem deliveries of the key's workspace without a browser session. Using a key with the wrong scope returns `403` (`scope_forbidden`); an invalid or revoked key returns `401` (`bad_api_key`).
+
+| Endpoint                                   | Scope    | Purpose                                                                                        |
+| ------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------- |
+| `GET /v1/module/deliveries`                | `module` | Lists recent ecosystem deliveries of the workspace (`?status=` and `?type=` validated filters) |
+| `GET /v1/module/deliveries/:id`            | `module` | Delivery detail with envelope, destination and attempts (`404` outside workspace)              |
+| `POST /v1/module/deliveries/:id/redeliver` | `module` | Manual redelivery reusing the delivery service; records an audit entry for the module key      |
+| `POST /v1/module/deliveries/:id/cancel`    | `module` | Cancels a scheduled retry (`409 not_scheduled` otherwise); records an audit entry              |
+
+```bash
+curl "http://localhost:8787/v1/module/deliveries?status=failed&type=lead.ganho" \
+  -H "authorization: Bearer $NUNCIA_MODULE_KEY"
+```
+
 ## Features
 
-| You can                                                                                                   | Where to check it                                           |
-| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| List every delivery with its attempts, and draw the last 24 h on a time grid with the next retry dashed   | `/timetable` · `test/integration/delivery.test.ts`          |
-| Move or cancel a scheduled retry; a cancelled message can still be redelivered by hand                    | drawer · `e2e/ops-journey.spec.ts`                          |
-| Open an attempt: signed request, response headers and body, latency                                       | drawer · `test/integration/delivery.test.ts`                |
-| Retry automatically: +30 s, +5 min, +30 min, +2 h, +5 h, +10 h; 7th failure is final; `410` stops at once | `src/domain/retry.ts` · `test/integration/delivery.test.ts` |
-| Redeliver one delivery or a confirmed batch, keeping the original `webhook-id`                            | drawer · `e2e/journey.spec.ts`                              |
-| Rotate a signing secret with a 24 h window that carries both signatures                                   | `/destinations` · `test/integration/delivery.test.ts`       |
-| Publish events with an API key and idempotency keys                                                       | `POST /v1/events` · `test/integration/delivery.test.ts`     |
-| Share a public, expiring proof link of one delivery (1/7/30 days)                                         | drawer · `test/integration/sharing.test.ts`                 |
-| Invite operators and viewers; roles are enforced server-side                                              | `/account` · `test/integration/auth.test.ts`                |
-| Export attempts as CSV or JSON; audit trail; delete the whole workspace                                   | `/account` · `test/integration/auth.test.ts`                |
-| Receive signed Mercado Pago, Stripe and WhatsApp webhooks and send WhatsApp messages                      | `/connectors` · `test/integration/connectors.test.ts`       |
-| Sell yearly plans by card (2 to 12 instalments, part now and the rest later), with limits per plan        | `/account` · `test/integration/billing.test.ts`             |
-| Cancel an unpaid order, read the receipt of a paid one; a refund takes the plan back                      | `/account` · `test/integration/billing.test.ts`             |
+| You can                                                                                                   | Where to check it                                                          |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| List every delivery with its attempts, and draw the last 24 h on a time grid with the next retry dashed   | `/timetable` · `test/integration/delivery.test.ts`                         |
+| Move or cancel a scheduled retry; a cancelled message can still be redelivered by hand                    | drawer · `e2e/ops-journey.spec.ts`                                         |
+| Open an attempt: signed request, response headers and body, latency                                       | drawer · `test/integration/delivery.test.ts`                               |
+| Retry automatically: +30 s, +5 min, +30 min, +2 h, +5 h, +10 h; 7th failure is final; `410` stops at once | `src/domain/retry.ts` · `test/integration/delivery.test.ts`                |
+| Redeliver one delivery or a confirmed batch, keeping the original `webhook-id`                            | drawer · `e2e/journey.spec.ts`                                             |
+| Rotate a signing secret with a 24 h window that carries both signatures                                   | `/destinations` · `test/integration/delivery.test.ts`                      |
+| Publish events with an API key and idempotency keys                                                       | `POST /v1/events` · `test/integration/delivery.test.ts`                    |
+| Route ecosystem v1 catalog envelopes, sibling templates and discovery contract                            | `GET /.well-known/ecossistema.json` · `test/integration/ecosystem.test.ts` |
+| Share a public, expiring proof link of one delivery (1/7/30 days)                                         | drawer · `test/integration/sharing.test.ts`                                |
+| Invite operators and viewers; roles are enforced server-side                                              | `/account` · `test/integration/auth.test.ts`                               |
+| Export attempts as CSV or JSON; audit trail; delete the whole workspace                                   | `/account` · `test/integration/auth.test.ts`                               |
+| Receive signed Mercado Pago, Stripe and WhatsApp webhooks and send WhatsApp messages                      | `/connectors` · `test/integration/connectors.test.ts`                      |
+| Sell yearly plans by card (2 to 12 instalments, part now and the rest later), with limits per plan        | `/account` · `test/integration/billing.test.ts`                            |
+| Cancel an unpaid order, read the receipt of a paid one; a refund takes the plan back                      | `/account` · `test/integration/billing.test.ts`                            |
 
 ## What it validates
 
