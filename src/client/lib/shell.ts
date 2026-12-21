@@ -40,7 +40,7 @@ const NAV_ICONS: Record<string, string> = {
 const navIcon = (href: string) =>
   `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[href] ?? ''}</svg>`;
 
-export const brand = (href: string) => `<a class="brand" href="${href}"><img src="/favicon.svg" alt="">Relvo</a>`;
+export const brand = (href: string) => `<a class="brand" href="${href}"><img src="/favicon.svg" alt="">Nuncia</a>`;
 
 /* Flag-icons 4x3 flags (MIT, see public/img/flags/LICENSE.txt), embedded in the repo. */
 const LANG_FLAG: Record<Lang, string> = { en: 'us', pt: 'br', es: 'es' };

@@ -28,8 +28,12 @@ spawnSync('sleep 0.4', { shell: true });
 
 rmSync(PERSIST, { recursive: true, force: true });
 rmSync(FRAMES, { recursive: true, force: true });
-run('npx wrangler d1 migrations apply marey --local --persist-to .wrangler/preview');
-run('npx tsx scripts/seed-demo.ts', { MAREY_PERSIST_TO: `${PERSIST}/v3`, DATA_KEY: 'preview-data-key', SEED_PASSWORD });
+run('npx wrangler d1 migrations apply nuncia --local --persist-to .wrangler/preview');
+run('npx tsx scripts/seed-demo.ts', {
+  NUNCIA_PERSIST_TO: `${PERSIST}/v3`,
+  DATA_KEY: 'preview-data-key',
+  SEED_PASSWORD,
+});
 
 const server = spawn(
   'npx',
@@ -66,7 +70,7 @@ try {
     deviceScaleFactor: 1,
   });
   const login = await context.request.post(`${BASE}/api/auth/login`, {
-    data: { email: 'demo@relvo.test', password: SEED_PASSWORD },
+    data: { email: 'demo@nuncia.test', password: SEED_PASSWORD },
   });
   if (!login.ok()) throw new Error('demo sign-in failed; the seed must run first');
   const page = await context.newPage();

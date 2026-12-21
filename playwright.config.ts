@@ -13,7 +13,7 @@ const VARS = [
   `MAIL_HOST:127.0.0.1`,
   `MAIL_PORT:28792`,
   'MAIL_SECURE:none',
-  'MAIL_FROM:relvo@stub.local',
+  'MAIL_FROM:nuncia@stub.local',
   'OPERATOR_EMAIL:operator@stub.local',
   // The suite registers and recovers dozens of accounts from one IP, so the doors open wide;
   // the limits themselves stay proven by the integration tests (test/integration/auth.test.ts).

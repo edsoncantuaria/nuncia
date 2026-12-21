@@ -285,7 +285,7 @@ export const en = {
   'proof.demo': 'example data',
   'proof.invalid': 'This proof link is not valid',
   'proof.invalidBody': 'It may have expired or been revoked by who sent it. Ask them for a new one.',
-  'proof.about': 'About Relvo',
+  'proof.about': 'About Nuncia',
   'proof.delivered': 'Delivered at {time} UTC',
   'proof.retrying': 'Not delivered yet · next try {time} UTC',
   'proof.failed': 'Not delivered',
@@ -363,7 +363,7 @@ export const en = {
     'Where billing is enabled, larger plans are bought inside the account. Need something wired up for you? Describe what has to talk to what and the answer arrives by email.',
   'land.price.pay': 'Pay by card in 2 to 12 instalments, or part now and the rest later.',
   'land.price.not':
-    'What Relvo does not do: act as your payment provider, offer a drag-and-drop automation builder, or promise a delivery time your endpoint cannot keep.',
+    'What Nuncia does not do: act as your payment provider, offer a drag-and-drop automation builder, or promise a delivery time your endpoint cannot keep.',
   'land.faq.title': 'Questions',
   'land.faq.q1': 'Does the receiver need your library?',
   'land.faq.a1':
@@ -380,7 +380,7 @@ export const en = {
   'land.form.done': 'Request received',
   'land.form.doneBody': 'The answer arrives at the address provided.',
   'land.foot':
-    'Time × destination diagram: Relvo delivery proof. Every event recorded, every failure visible, every retry traceable.',
+    'Time × destination diagram: Nuncia delivery proof. Every event recorded, every failure visible, every retry traceable.',
   'land.privacy': 'Privacy',
   'land.author': 'Built by Edson Cantuaria · MIT licence',
 
@@ -398,7 +398,7 @@ export const en = {
     'Each wait counts from the previous failure. After the seventh attempt the message is marked failed and waits for you. 410 Gone stops at once.',
   'docs.privacy': 'Privacy',
   'docs.privacyBody':
-    'Relvo stores your account, your destinations, event bodies and the answers your endpoints returned, so they can be retried and audited. Deleting the workspace erases them. It sets one session cookie and no tracking.',
+    'Nuncia stores your account, your destinations, event bodies and the answers your endpoints returned, so they can be retried and audited. Deleting the workspace erases them. It sets one session cookie and no tracking.',
 
   'nf.title': '404: this page never arrived.',
   'nf.body': 'The address does not lead anywhere, and no retry will change that.',

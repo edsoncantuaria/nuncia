@@ -8,7 +8,7 @@ export const LANGS = ['en', 'pt', 'es'] as const;
 export type Lang = (typeof LANGS)[number];
 
 export const CATALOGS: Record<Lang, Catalog> = { en, pt, es };
-const STORE = 'relvo-lang';
+const STORE = 'nuncia-lang';
 
 const isLang = (value: string): value is Lang => (LANGS as readonly string[]).includes(value);
 

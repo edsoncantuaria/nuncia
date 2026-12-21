@@ -8,7 +8,7 @@ import { SESSION_TTL, sessionUser } from '../services/auth';
 
 export type Ctx = Context<AppBindings>;
 
-const SESSION_COOKIE = 'marey_session';
+const SESSION_COOKIE = 'nuncia_session';
 const MAX_BODY = 64 * 1024;
 
 export async function readRaw(c: Ctx, max = MAX_BODY): Promise<string> {

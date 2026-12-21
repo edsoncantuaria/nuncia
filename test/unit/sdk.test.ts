@@ -39,7 +39,7 @@ describe.skipIf(!python)('Python example', () => {
     const code = [
       'import json, sys',
       'sys.path.insert(0, "sdk/python")',
-      'from relvo_verify import verify',
+      'from nuncia_verify import verify',
       'd = json.load(sys.stdin)',
       'verify(d["body"].encode(), d["headers"], d["secret"], now=d["now"])',
     ].join('\n');

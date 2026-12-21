@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Marey",
+    "title": "Nuncia",
     "version": "1.1.0",
     "description": "Signed webhooks with a delivery timetable. The publish API sends events; everything else is read by the signed-in app or by public proof links.",
     "license": {

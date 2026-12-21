@@ -93,7 +93,7 @@ describe('connectors', () => {
     const found = await ana.call<{ inbound: string; workspaceId: string }>('GET', '/api/connectors');
     world.services.env.CONNECTORS_WORKSPACE_ID = found.body.workspaceId;
     world.services.env.INBOUND_SIGNING_SECRET = INBOUND_SECRET;
-    return found.body.inbound.replace('http://relvo.test', '').replace('{connector}', 'pix');
+    return found.body.inbound.replace('http://nuncia.test', '').replace('{connector}', 'pix');
   };
 
   const post = async (url: string, payload: unknown) => {
@@ -142,11 +142,11 @@ describe('account data', () => {
   });
 
   it('stores a quote request and mails the operator', async () => {
-    const quoting = await createWorld({ OPERATOR_EMAIL: 'owner@relvo.test' });
+    const quoting = await createWorld({ OPERATOR_EMAIL: 'owner@nuncia.test' });
     const send = (what: string) => quoting.request('POST', '/api/quote', { name: 'Ana', email: 'a@b.test', what });
     expect((await send('short')).status).toBe(400);
     expect((await send('Connect my store to the billing system.')).status).toBe(201);
-    expect(quoting.mails[0]?.to).toBe('owner@relvo.test');
+    expect(quoting.mails[0]?.to).toBe('owner@nuncia.test');
     await quoting.close();
   });
 });

@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/favicon.svg" alt="Logotipo do Relvo" width="160">
+<img src="public/favicon.svg" alt="Logotipo do Nuncia" width="160">
 
-# Relvo
+# Nuncia
 
 **Webhooks assinados num horário gráfico.**
 
@@ -16,7 +16,7 @@ Para desenvolvedores e agências pequenas que precisam provar entrega ao cliente
 
 [English](README.md) · Português · [Español](README.es.md)
 
-![CI](https://github.com/edsoncantuaria/relvo/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/edsoncantuaria/nuncia/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -26,7 +26,7 @@ Para desenvolvedores e agências pequenas que precisam provar entrega ao cliente
 
 ## O que é
 
-O Relvo recebe eventos do seu sistema por uma API de publicação pequena, assina cada entrega seguindo o padrão [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`) e desenha **cada tentativa num horário gráfico**: a distância na grade é tempo real, a próxima reentrega aparece tracejada no horário previsto e um destino com problema vira um desenho reconhecível — com a mesma entrega sempre listada como texto abaixo da grade.
+O Nuncia recebe eventos do seu sistema por uma API de publicação pequena, assina cada entrega seguindo o padrão [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`) e desenha **cada tentativa num horário gráfico**: a distância na grade é tempo real, a próxima reentrega aparece tracejada no horário previsto e um destino com problema vira um desenho reconhecível — com a mesma entrega sempre listada como texto abaixo da grade.
 
 O trabalho que ele resolve é a conversa "o seu sistema recebeu?": abrir a tentativa, mostrar a requisição assinada e a resposta recebida, reentregar com o mesmo `webhook-id` e entregar ao cliente um **link de comprovante público** com validade.
 
@@ -52,7 +52,7 @@ Envie o primeiro evento:
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/events \
-  -H "authorization: Bearer $RELVO_API_KEY" -H 'content-type: application/json' \
+  -H "authorization: Bearer $NUNCIA_API_KEY" -H 'content-type: application/json' \
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'
 ```
 
@@ -114,8 +114,8 @@ O kit sai de `npm run screenshots` (grava `capturas/<tela>-<largura>.png` em 390
 ## Instalar
 
 ```bash
-git clone https://github.com/edsoncantuaria/relvo.git
-cd relvo
+git clone https://github.com/edsoncantuaria/nuncia.git
+cd nuncia
 npm ci
 ```
 
@@ -158,7 +158,7 @@ As credenciais pertencem à instalação, então **um** espaço pode usá-las: d
 Envio de WhatsApp com uma chave de API desse espaço (fora da janela de 24 horas a Meta só entrega templates aprovados):
 
 ```bash
-curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $RELVO_API_KEY" \
+curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $NUNCIA_API_KEY" \
   -H 'content-type: application/json' -d '{"to":"<país, DDD e número>","text":"Seu pedido está pronto"}'
 ```
 
@@ -181,9 +181,9 @@ Um provedor só aparece com a chave e o segredo de webhook. O plano começa quan
 ```bash
 npm ci
 npx wrangler login
-npx wrangler d1 create marey
+npx wrangler d1 create nuncia
 # cole o id impresso no wrangler.toml como database_id
-npx wrangler d1 migrations apply marey --remote
+npx wrangler d1 migrations apply nuncia --remote
 npx wrangler deploy
 npx wrangler secret put DATA_KEY       # openssl rand -base64 32
 npx wrangler secret put APP_URL        # https://seu-dominio (sem barra no fim)
@@ -275,10 +275,10 @@ Bugs e PRs são bem-vindos — veja [CONTRIBUTING.md](CONTRIBUTING.md) para coma
 
 ## Privacidade
 
-O Relvo guarda o necessário para assinar e reentregar: corpos de evento, códigos de resposta, horários. As fontes são locais; as saídas são as suas entregas, o seu servidor SMTP e os provedores que você configurar. Senhas em PBKDF2; segredos de assinatura selados com AES-GCM; links de recuperação são de uso único e viajam só no fragmento da URL, que nunca chega a log de servidor.
+O Nuncia guarda o necessário para assinar e reentregar: corpos de evento, códigos de resposta, horários. As fontes são locais; as saídas são as suas entregas, o seu servidor SMTP e os provedores que você configurar. Senhas em PBKDF2; segredos de assinatura selados com AES-GCM; links de recuperação são de uso único e viajam só no fragmento da URL, que nunca chega a log de servidor.
 
 ---
 
 <div align="center">
-<sub>Relvo — o horário gráfico que prova os seus webhooks. Feito por <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
+<sub>Nuncia — o horário gráfico que prova os seus webhooks. Feito por <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
 </div>

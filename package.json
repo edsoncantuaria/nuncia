@@ -1,8 +1,8 @@
 {
-  "name": "relvo",
+  "name": "nuncia",
   "version": "1.1.0",
   "private": true,
-  "description": "Relvo: signed webhooks and connectors, with every attempt and the next retry drawn on a timetable. Cloudflare Workers + D1 + Hono.",
+  "description": "Nuncia: signed webhooks and connectors, with every attempt and the next retry drawn on a timetable. Cloudflare Workers + D1 + Hono.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -11,10 +11,10 @@
   "scripts": {
     "build:client": "node scripts/build-client.mjs",
     "dev": "wrangler dev --local --port 8787 --test-scheduled",
-    "db:migrate:local": "wrangler d1 migrations apply marey --local",
+    "db:migrate:local": "wrangler d1 migrations apply nuncia --local",
     "db:generate": "drizzle-kit generate",
     "seed:demo": "tsx scripts/seed-demo.ts",
-    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply marey --local --persist-to .wrangler/e2e",
+    "e2e:prepare": "rm -rf .wrangler/e2e && wrangler d1 migrations apply nuncia --local --persist-to .wrangler/e2e",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

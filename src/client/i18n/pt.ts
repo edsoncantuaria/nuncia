@@ -279,7 +279,7 @@ export const pt: Catalog = {
   'proof.demo': 'dados de exemplo',
   'proof.invalid': 'Este link de comprovante não vale',
   'proof.invalidBody': 'Ele pode ter expirado ou sido revogado por quem enviou. Peça um novo.',
-  'proof.about': 'Sobre o Relvo',
+  'proof.about': 'Sobre o Nuncia',
   'proof.delivered': 'Entregue às {time} UTC',
   'proof.retrying': 'Ainda não entregue · próxima às {time} UTC',
   'proof.failed': 'Não entregue',
@@ -355,7 +355,7 @@ export const pt: Catalog = {
     'Onde a cobrança está ativa, os planos maiores são comprados dentro da conta. Precisa de uma integração feita para você? Descreva o que precisa conversar com o quê e a resposta chega por e-mail.',
   'land.price.pay': 'Pague no cartão em 2 a 12 parcelas, ou uma parte agora e o resto depois.',
   'land.price.not':
-    'O que o Relvo não faz: ser seu meio de pagamento, oferecer um construtor de automações de arrastar e soltar, ou prometer um prazo que seu endpoint não cumpre.',
+    'O que o Nuncia não faz: ser seu meio de pagamento, oferecer um construtor de automações de arrastar e soltar, ou prometer um prazo que seu endpoint não cumpre.',
   'land.faq.title': 'Perguntas',
   'land.faq.q1': 'O receptor precisa da sua biblioteca?',
   'land.faq.a1':
@@ -372,7 +372,7 @@ export const pt: Catalog = {
   'land.form.done': 'Pedido recebido',
   'land.form.doneBody': 'A resposta chega no endereço informado.',
   'land.foot':
-    'Diagrama tempo × destino: prova de entrega do Relvo. Cada evento gravado, cada falha visível, cada reentrega rastreável.',
+    'Diagrama tempo × destino: prova de entrega do Nuncia. Cada evento gravado, cada falha visível, cada reentrega rastreável.',
   'land.privacy': 'Privacidade',
   'land.author': 'Feito por Edson Cantuaria · licença MIT',
   'docs.title': 'Receber e verificar',
@@ -389,7 +389,7 @@ export const pt: Catalog = {
     'Cada espera conta a partir da falha anterior. Depois da sétima tentativa a mensagem fica como falha e espera você. 410 Gone para na hora.',
   'docs.privacy': 'Privacidade',
   'docs.privacyBody':
-    'O Relvo guarda sua conta, seus destinos, os corpos dos eventos e as respostas dos seus endpoints para reenviar e auditar. Apagar o espaço de trabalho apaga tudo. Há um cookie de sessão e nenhum rastreador.',
+    'O Nuncia guarda sua conta, seus destinos, os corpos dos eventos e as respostas dos seus endpoints para reenviar e auditar. Apagar o espaço de trabalho apaga tudo. Há um cookie de sessão e nenhum rastreador.',
   'nf.title': '404: esta página nunca chegou.',
   'nf.body': 'O endereço não leva a lugar nenhum, e nenhum reenvio vai mudar isso.',
   'nf.back': 'Voltar ao início',

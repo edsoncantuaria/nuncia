@@ -1,6 +1,6 @@
 # Decisions
 
-Why Relvo is the way it is. Each entry names the reference it mirrors, what was taken, and where it diverged.
+Why Nuncia is the way it is. Each entry names the reference it mirrors, what was taken, and where it diverged.
 
 ## References
 

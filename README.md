@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/favicon.svg" alt="Relvo logo" width="160">
+<img src="public/favicon.svg" alt="Nuncia logo" width="160">
 
-# Relvo
+# Nuncia
 
 **Signed webhooks on a timetable.**
 
@@ -16,7 +16,7 @@ For developers and small agencies who have to prove deliveries to clients.
 
 English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
-![CI](https://github.com/edsoncantuaria/relvo/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/edsoncantuaria/nuncia/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
@@ -26,7 +26,7 @@ English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
 ## What it is
 
-Relvo receives events from your system through a small publish API, signs each delivery following [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`), and draws **every attempt on a timetable**: distance on the grid is real time, the next retry appears dashed at the moment it is scheduled, and a destination in trouble becomes a recognizable shape — with the same deliveries always listed as text below.
+Nuncia receives events from your system through a small publish API, signs each delivery following [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`), and draws **every attempt on a timetable**: distance on the grid is real time, the next retry appears dashed at the moment it is scheduled, and a destination in trouble becomes a recognizable shape — with the same deliveries always listed as text below.
 
 The workflow it serves is the "did your system receive it?" conversation: open the attempt, show the signed request and the response it got, redeliver with the same `webhook-id`, and hand the client a **public proof link** that expires.
 
@@ -52,7 +52,7 @@ Send your first event:
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/events \
-  -H "authorization: Bearer $RELVO_API_KEY" -H 'content-type: application/json' \
+  -H "authorization: Bearer $NUNCIA_API_KEY" -H 'content-type: application/json' \
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'
 ```
 
@@ -114,8 +114,8 @@ The kit comes from `npm run screenshots` (writes `capturas/<screen>-<width>.png`
 ## Install
 
 ```bash
-git clone https://github.com/edsoncantuaria/relvo.git
-cd relvo
+git clone https://github.com/edsoncantuaria/nuncia.git
+cd nuncia
 npm ci
 ```
 
@@ -158,7 +158,7 @@ Provider credentials belong to the deployment, so **one** workspace may use them
 Send a WhatsApp message with an API key of that workspace (outside the 24-hour window Meta only delivers approved templates):
 
 ```bash
-curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $RELVO_API_KEY" \
+curl -X POST $APP_URL/v1/whatsapp/messages -H "authorization: Bearer $NUNCIA_API_KEY" \
   -H 'content-type: application/json' -d '{"to":"<country code and number>","text":"Your order is ready"}'
 ```
 
@@ -181,9 +181,9 @@ A provider appears only with both its key and its webhook secret. The plan start
 ```bash
 npm ci
 npx wrangler login
-npx wrangler d1 create marey
+npx wrangler d1 create nuncia
 # paste the printed id into wrangler.toml as database_id
-npx wrangler d1 migrations apply marey --remote
+npx wrangler d1 migrations apply nuncia --remote
 npx wrangler deploy
 npx wrangler secret put DATA_KEY       # openssl rand -base64 32
 npx wrangler secret put APP_URL        # https://your-domain (no trailing slash)
@@ -275,10 +275,10 @@ Bugs and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the comm
 
 ## Privacy
 
-Relvo stores what it must to sign and retry: event bodies, response codes, timestamps. Fonts are self-hosted; outbound requests are your deliveries, your SMTP server and the providers you configure. Passwords are PBKDF2; signing secrets are sealed with AES-GCM; recovery links are single-use and travel only in the URL fragment, which never reaches server logs.
+Nuncia stores what it must to sign and retry: event bodies, response codes, timestamps. Fonts are self-hosted; outbound requests are your deliveries, your SMTP server and the providers you configure. Passwords are PBKDF2; signing secrets are sealed with AES-GCM; recovery links are single-use and travel only in the URL fragment, which never reaches server logs.
 
 ---
 
 <div align="center">
-<sub>Relvo — the timetable that proves your webhooks. Built by <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
+<sub>Nuncia — the timetable that proves your webhooks. Built by <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
 </div>

@@ -1,4 +1,4 @@
-name = "relvo"
+name = "nuncia"
 main = "src/index.ts"
 compatibility_date = "2025-06-01"
 compatibility_flags = ["nodejs_compat"]
@@ -13,11 +13,11 @@ binding = "ASSETS"
 run_worker_first = true
 not_found_handling = "404-page"
 
-# Production: run `wrangler d1 create marey` and paste the printed id as `database_id` below.
+# Production: run `wrangler d1 create nuncia` and paste the printed id as `database_id` below.
 # `wrangler dev --local` and local migrations need no id.
 [[d1_databases]]
 binding = "DB"
-database_name = "marey"
+database_name = "nuncia"
 # database_id =
 migrations_dir = "migrations"
 

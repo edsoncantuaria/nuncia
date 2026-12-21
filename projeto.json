@@ -1,6 +1,6 @@
 {
-  "nome": "Relvo",
-  "slug": "relvo",
+  "nome": "Nuncia",
+  "slug": "nuncia",
   "descricao": "Envio de webhooks assinados com conectores: cada tentativa e a próxima repetição desenhadas num quadro de horários tempo × destino.",
   "paleta": [
     "#8B5FBF campo-violeta-mimeografo",

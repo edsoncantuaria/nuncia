@@ -16,7 +16,7 @@ webhook-timestamp: 1796901600
 webhook-signature: v1,&lt;base64 HMAC-SHA256 of "id.timestamp.body"&gt;
 content-type: application/json`;
 
-const TYPESCRIPT = `import { verify } from './relvo-sdk';
+const TYPESCRIPT = `import { verify } from './nuncia-sdk';
 
 // throws if the body changed or the timestamp is old
 const event = await verify(rawBody, request.headers, process.env.WEBHOOK_SECRET);`;
@@ -35,7 +35,7 @@ def verify(body: bytes, headers, secret: str) -> None:
         raise ValueError("bad signature")`;
 
 const PUBLISH = `curl -X POST ${location.origin}/v1/events \\
-  -H "authorization: Bearer $RELVO_API_KEY" -H 'content-type: application/json' \\
+  -H "authorization: Bearer $NUNCIA_API_KEY" -H 'content-type: application/json' \\
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'`;
 
 const block = (title: string, content: string, id = '') =>

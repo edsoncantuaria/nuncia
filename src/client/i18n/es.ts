@@ -279,7 +279,7 @@ export const es: Catalog = {
   'proof.demo': 'datos de ejemplo',
   'proof.invalid': 'Este enlace de comprobante no es válido',
   'proof.invalidBody': 'Puede haber caducado o sido revocado por quien lo envió. Pide uno nuevo.',
-  'proof.about': 'Sobre Relvo',
+  'proof.about': 'Sobre Nuncia',
   'proof.delivered': 'Entregado a las {time} UTC',
   'proof.retrying': 'Aún sin entregar · próximo intento {time} UTC',
   'proof.failed': 'No entregado',
@@ -355,7 +355,7 @@ export const es: Catalog = {
     'Donde la facturación está activa, los planes mayores se compran dentro de la cuenta. ¿Necesitas una integración hecha para ti? Describe qué debe hablar con qué y la respuesta llega por correo.',
   'land.price.pay': 'Paga con tarjeta en 2 a 12 cuotas, o una parte ahora y el resto después.',
   'land.price.not':
-    'Lo que Relvo no hace: ser tu proveedor de pagos, ofrecer un constructor de automatizaciones de arrastrar y soltar, ni prometer un plazo que tu endpoint no cumpla.',
+    'Lo que Nuncia no hace: ser tu proveedor de pagos, ofrecer un constructor de automatizaciones de arrastrar y soltar, ni prometer un plazo que tu endpoint no cumpla.',
   'land.faq.title': 'Preguntas',
   'land.faq.q1': '¿El receptor necesita tu biblioteca?',
   'land.faq.a1':
@@ -373,7 +373,7 @@ export const es: Catalog = {
   'land.form.done': 'Solicitud recibida',
   'land.form.doneBody': 'La respuesta llega a la dirección indicada.',
   'land.foot':
-    'Diagrama tiempo × destino: prueba de entrega del Relvo. Cada evento grabado, cada fallo visible, cada reentrega rastreable.',
+    'Diagrama tiempo × destino: prueba de entrega del Nuncia. Cada evento grabado, cada fallo visible, cada reentrega rastreable.',
   'land.privacy': 'Privacidad',
   'land.author': 'Hecho por Edson Cantuaria · licencia MIT',
   'docs.title': 'Recibir y verificar',
@@ -390,7 +390,7 @@ export const es: Catalog = {
     'Cada espera cuenta desde el fallo anterior. Tras el séptimo intento el mensaje queda como fallido y te espera. 410 Gone detiene de inmediato.',
   'docs.privacy': 'Privacidad',
   'docs.privacyBody':
-    'Relvo guarda tu cuenta, tus destinos, los cuerpos de los eventos y las respuestas de tus endpoints para reintentar y auditar. Eliminar el espacio de trabajo borra todo. Usa una cookie de sesión y ningún rastreador.',
+    'Nuncia guarda tu cuenta, tus destinos, los cuerpos de los eventos y las respuestas de tus endpoints para reintentar y auditar. Eliminar el espacio de trabajo borra todo. Usa una cookie de sesión y ningún rastreador.',
   'nf.title': '404: esta página nunca llegó.',
   'nf.body': 'La dirección no lleva a ninguna parte, y ningún reintento lo cambiará.',
   'nf.back': 'Volver al inicio',

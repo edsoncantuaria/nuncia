@@ -26,7 +26,7 @@ function proof(): string {
 }
 
 function verify(): string {
-  const sample = `import { verify } from './relvo-sdk';
+  const sample = `import { verify } from './nuncia-sdk';
 
 const event = await verify(rawBody, request.headers, secret);
 // throws if the body changed or the timestamp is old`;

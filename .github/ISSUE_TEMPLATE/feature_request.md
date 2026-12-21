@@ -9,6 +9,6 @@ labels: enhancement
 
 **Proposal** (what should happen instead)
 
-**Why it fits Relvo** (signed webhooks + provable deliveries; out of scope today: billing, real vendor integrations)
+**Why it fits Nuncia** (signed webhooks + provable deliveries; out of scope today: billing, real vendor integrations)
 
 **How to verify** (the test or flow that proves it)

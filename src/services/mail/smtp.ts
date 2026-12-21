@@ -64,11 +64,11 @@ const encoded = (value: string) => `=?UTF-8?B?${toBase64(utf8(header(value)))}?=
 export function message(config: SmtpConfig, mail: Mail, date: Date): string {
   const body = toBase64(utf8(mail.text)).replace(/.{1,76}/g, '$&\r\n');
   return [
-    `From: Relvo <${header(config.from)}>`,
+    `From: Nuncia <${header(config.from)}>`,
     `To: <${header(mail.to)}>`,
     `Subject: ${encoded(mail.subject)}`,
     `Date: ${date.toUTCString()}`,
-    `Message-ID: <${crypto.randomUUID()}@${config.from.split('@')[1] ?? 'relvo'}>`,
+    `Message-ID: <${crypto.randomUUID()}@${config.from.split('@')[1] ?? 'nuncia'}>`,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=utf-8',
     'Content-Transfer-Encoding: base64',
@@ -92,13 +92,13 @@ export async function sendSmtp(connect: Connect, config: SmtpConfig, mail?: Mail
   let io = channel(socket);
   try {
     await io.command(null, 220);
-    await io.command('EHLO relvo', 250);
+    await io.command('EHLO nuncia', 250);
     if (config.secure === 'starttls') {
       await io.command('STARTTLS', 220);
       io.release();
       socket = socket.startTls();
       io = channel(socket);
-      await io.command('EHLO relvo', 250);
+      await io.command('EHLO nuncia', 250);
     }
     if (config.username && config.password) {
       await io.command(`AUTH PLAIN ${toBase64(utf8(`\0${config.username}\0${config.password}`))}`, 235);

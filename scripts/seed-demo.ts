@@ -9,7 +9,7 @@ import { clearDemoSessions, seedDemo } from '../src/seed/demo';
  */
 const proxy = await getPlatformProxy<{ DB: D1Database; DATA_KEY: string }>({
   configPath: 'wrangler.toml',
-  persist: process.env.MAREY_PERSIST_TO ? { path: process.env.MAREY_PERSIST_TO } : true,
+  persist: process.env.NUNCIA_PERSIST_TO ? { path: process.env.NUNCIA_PERSIST_TO } : true,
 });
 try {
   const db = getDb(proxy.env.DB);

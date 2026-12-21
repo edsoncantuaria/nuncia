@@ -15,7 +15,7 @@ Be direct and technically honest. Critique code, copy and decisions — not peop
 
 - Harassment, personal attacks or discriminatory language.
 - Publishing someone's credentials, tokens or personal data.
-- Sharing secrets or private data of Relvo operators in issues or screenshots.
+- Sharing secrets or private data of Nuncia operators in issues or screenshots.
 
 ## Enforcement
 

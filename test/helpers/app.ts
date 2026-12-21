@@ -11,7 +11,7 @@ const STATEMENTS = readdirSync(DIR)
   .sort()
   .flatMap((f) => readFileSync(new URL(f, DIR), 'utf8').split('--> statement-breakpoint'));
 
-export const ORIGIN = 'http://relvo.test';
+export const ORIGIN = 'http://nuncia.test';
 export const START = Date.UTC(2026, 11, 10, 12, 0, 0);
 
 export interface Received {
@@ -50,7 +50,7 @@ export async function createWorld(env: Partial<Env> = {}) {
     APP_URL: ORIGIN,
     DATA_KEY: 'test-data-key',
     MAIL_HOST: 'mail.test',
-    MAIL_FROM: 'relvo@relvo.test',
+    MAIL_FROM: 'nuncia@nuncia.test',
     ASSETS: { fetch: async () => new Response('asset') },
     ...env,
   } as unknown as Env;

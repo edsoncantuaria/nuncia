@@ -89,7 +89,7 @@ function station(name: FieldName, index: number): string {
 }
 
 function render() {
-  document.title = `${t(`auth.${kind}.title`)} · Relvo`;
+  document.title = `${t(`auth.${kind}.title`)} · Nuncia`;
   $('[data-alt]').innerHTML =
     `<div class="end">${languagePicker()}<a class="link-btn" href="${page.alt[0]}">${t(page.alt[1])}</a></div>`;
   $('[data-brand]').innerHTML = brand('/');
