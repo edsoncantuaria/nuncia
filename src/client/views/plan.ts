@@ -15,7 +15,8 @@ interface Order {
   totalCents: number;
   paidCents: number;
   currency: string;
-  status: 'open' | 'paid';
+  status: 'open' | 'paid' | 'cancelled';
+  createdAt: number;
 }
 
 export interface Billing {
@@ -93,7 +94,63 @@ function checkoutDialog(billing: Billing, plan: PlanId) {
   });
 }
 
-export const planSlot = `<ul class="people" id="plans"></ul>`;
+function orderRow(order: Order): string {
+  const money_ = (c: number) => money(c, order.currency);
+  const cancel =
+    order.status === 'open' && order.paidCents === 0
+      ? `<button class="link-btn" data-cancel-order="${order.id}">${t('plan.cancelOrder')}</button>`
+      : '';
+  const receipt =
+    order.paidCents > 0 ? `<button class="link-btn" data-receipt="${order.id}">${t('plan.receipt')}</button>` : '';
+  return `<li><div><strong>${planName(order.plan)}</strong><p class="small muted">${day(order.createdAt)} · ${money_(order.paidCents)} / ${money_(order.totalCents)}</p></div>
+    <span class="small">${t(`plan.order.${order.status}`)}</span><span>${receipt}${cancel}</span></li>`;
+}
+
+interface Receipt {
+  plan: PlanId;
+  currency: string;
+  totalCents: number;
+  payments: { provider: 'stripe' | 'mercado-pago'; amountCents: number; installments: number; paidAt: number }[];
+}
+
+async function showReceipt(id: string) {
+  try {
+    const r = await api<Receipt>(`/api/billing/orders/${id}/receipt`);
+    const lines = r.payments
+      .map((p) => {
+        const times = p.installments === 1 ? t('plan.once') : t('plan.times', { n: p.installments });
+        return `<li><span class="mono">${esc(t('plan.receiptPaid', { amount: money(p.amountCents, r.currency), date: day(p.paidAt) }))}</span><br><span class="small muted">${esc(t('plan.receiptVia', { provider: PROVIDERS[p.provider], times }))}</span></li>`;
+      })
+      .join('');
+    dialog({
+      title: t('plan.receiptTitle', { plan: planName(r.plan) }),
+      body: `<ul class="receipt-lines">${lines}</ul><p><strong>${esc(t('plan.receiptTotal', { amount: money(r.totalCents, r.currency) }))}</strong></p>`,
+    });
+  } catch (error) {
+    toastError(error);
+  }
+}
+
+function cancelOrder(id: string, done: () => Promise<void>) {
+  dialog({
+    title: t('plan.cancelOrderTitle'),
+    body: `<p>${t('plan.cancelOrderBody')}</p>`,
+    confirm: t('plan.cancelOrder'),
+    danger: true,
+    submit: async () => {
+      await api(`/api/billing/orders/${id}/cancel`, 'POST', {});
+      await done();
+      toast(t('plan.orderCancelled'));
+    },
+  });
+}
+
+export const planSlot = `<ul class="people" id="plans"></ul><h3 class="orders-title">${t('plan.orders')}</h3><ul class="people" id="orders"></ul>`;
+
+function drawOrders(billing: Billing) {
+  $('#orders').innerHTML = billing.orders.map(orderRow).join('');
+  $('.orders-title').hidden = billing.orders.length === 0;
+}
 
 export async function planSection(billing: Billing) {
   const until = billing.until ? ` · ${t('plan.until', { date: day(billing.until) })}` : '';
@@ -105,9 +162,26 @@ export async function planSection(billing: Billing) {
     `<p class="muted">${t('plan.current', { name: esc(planName(billing.plan)) })}${until}</p><p class="small muted">${used}</p>`,
   );
   $('#plans').innerHTML = billing.plans.map((offer) => row(billing, offer)).join('');
+  drawOrders(billing);
   $('#plans').addEventListener('click', (event) => {
     const plan = (event.target as Element).closest<HTMLElement>('[data-plan]')?.dataset.plan;
     if (plan) checkoutDialog(billing, plan as PlanId);
+  });
+  $('#orders').addEventListener('click', (event) => {
+    const target = event.target as Element;
+    const receipt = target.closest<HTMLElement>('[data-receipt]')?.dataset.receipt;
+    const cancel = target.closest<HTMLElement>('[data-cancel-order]')?.dataset.cancelOrder;
+    if (receipt) void showReceipt(receipt);
+    if (cancel) {
+      cancelOrder(cancel, async () => {
+        const fresh = await loadBilling();
+        if (fresh) {
+          Object.assign(billing, fresh);
+          drawOrders(billing);
+          $('#plans').innerHTML = billing.plans.map((offer) => row(billing, offer)).join('');
+        }
+      });
+    }
   });
   if (new URLSearchParams(location.search).get('billing') === 'returned') toast(t('plan.returned'));
 }

@@ -1,5 +1,5 @@
 /** The durable queue: due messages live in D1 and a lease stops two workers from sending the same one. */
-import { and, asc, eq, inArray, isNull, lt, lte, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lt, lte, or, sql, type SQL } from 'drizzle-orm';
 import { attempts, destinations, messages } from '../db/schema';
 import { decide } from '../domain/retry';
 import type { Services } from '../env';
@@ -50,9 +50,9 @@ export async function deliver(services: Services, id: string): Promise<number | 
   return message ? attempt(services, message) : null;
 }
 
-/** A person asked for it, so delivered and failed messages are sent again with the same id. */
+/** A person asked for it, so delivered, failed and cancelled messages are sent again with the same id. */
 export async function redeliverNow(services: Services, id: string): Promise<number | null> {
-  const message = await claim(services, id, ne(messages.status, 'cancelled'));
+  const message = await claim(services, id, undefined);
   return message ? attempt(services, message) : null;
 }
 

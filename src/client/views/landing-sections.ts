@@ -1,28 +1,27 @@
-import { t } from '../i18n';
+import { BACKOFF, MAX_ATTEMPTS } from '../../domain/retry';
+import { LIMITS, type PlanId } from '../../domain/plans';
+import { t, type Key } from '../i18n';
+import { icon } from '../lib/icons';
+import { waitText } from './console-run';
 
 const info = (pop: string, label: string) =>
   `<button class="info" data-pop="${pop}" aria-label="${label}" aria-expanded="false"></button>`;
 
 function story(): string {
-  return `<section class="story" id="story" aria-labelledby="headline"><div class="stage">
-    <div class="hero-copy"><h1 id="headline">${t('land.title')}</h1>
-      <div><p class="lead">${t('land.lead')}</p><a class="btn" href="/register">${t('land.start')}</a></div></div>
-    <figure class="journey">
-      <figcaption class="small muted"><span><span class="mono">invoice.paid → billing.example.com</span> · ${t('land.demo')}</span><span>${t('land.width')}</span></figcaption>
-      <div id="hero" role="img" aria-label="${t('land.heroLabel')}"></div>
-      <div class="scrub"><div class="scrub-lead"><button class="play-btn" id="play" type="button" aria-pressed="false"></button></div>
-        <input id="scrub" type="range" min="3" max="43" step="1" value="18" aria-label="${t('land.scrub')}">
-        <output class="mono" for="scrub" id="clock"></output></div>
-    </figure></div></section>`;
+  return `<section class="hero" id="story" aria-labelledby="headline">
+    <h1 id="headline">${t('land.title')}</h1>
+    <div class="hero-row"><p class="lead">${t('land.lead')}</p><a class="btn" href="/register">${t('land.start')}${icon('arrow-right', 16)}</a></div>
+    <div id="console"></div></section>`;
 }
 
 function proof(): string {
-  const row = (time: string, label: string, cls: string) =>
-    `<li><span class="mono">${time}</span><span class="${cls}">${label}</span></li>`;
-  const gap = (time: string, cls = '') => `<li class="gap ${cls}"><span class="mono">${time}</span></li>`;
-  return `<section class="proof enter" id="proof"><div class="split"><div><h2>${t('land.proof.title')}</h2><p>${t('land.proof.body')}</p>
-      <a class="link-btn" href="/proof#sample">${t('land.proof.link')}</a></div>
-    <ol class="receipt" aria-label="${t('land.proof.label')}">${row('11:20:00', '429 Too Many Requests', 'bad')}${gap('30 s')}${row('11:20:30', '429 Too Many Requests', 'bad')}${gap('5 min', 'wide-gap')}<li><span class="mono">11:25:30</span><strong>200 OK</strong></li></ol></div></section>`;
+  const list = (kind: 'sees' | 'never', mark: 'check' | 'ban') =>
+    `<div><h3>${t(`land.proof.${kind}`)}</h3><ul class="marks ${kind}">${([1, 2, 3] as const)
+      .map((n) => `<li>${icon(mark, 16)}${t(`land.proof.${kind === 'sees' ? 's' : 'n'}${n}` as Key)}</li>`)
+      .join('')}</ul></div>`;
+  return `<section class="band enter" id="proof"><div class="split"><div><p class="kicker mono">${t('nav.proof')}</p><h2>${t('land.proof.title')}</h2><p>${t('land.proof.body')}</p>
+    <a class="link-btn" href="/proof#sample">${icon('receipt-text', 16)}${t('land.proof.link')}</a></div>
+    <div class="sheet" aria-label="${t('land.proof.label')}">${list('sees', 'check')}${list('never', 'ban')}</div></div></section>`;
 }
 
 function verify(): string {
@@ -30,38 +29,65 @@ function verify(): string {
 
 const event = await verify(rawBody, request.headers, secret);
 // throws if the body changed or the timestamp is old`;
-  return `<section class="verify enter"><div class="split flip"><div><h2>${t('land.verify.title')}</h2><p>${t('land.verify.body')} ${info('signature', t('in.signature'))}</p>
-    <a class="link-btn" href="/docs">${t('land.verify.link')}</a></div><pre tabindex="0"><code>${sample}</code></pre></div></section>`;
+  return `<section class="enter" id="verify"><div class="split flip"><pre tabindex="0"><code>${sample}</code></pre>
+    <div><p class="kicker mono">webhook-signature</p><h2>${t('land.verify.title')}</h2><p>${t('land.verify.body')} ${info('signature', t('in.signature'))}</p>
+    <a class="link-btn" href="/docs">${icon('book-open', 16)}${t('land.verify.link')}</a></div></div></section>`;
 }
+
+const PROVIDERS = [
+  ['WhatsApp', 'whatsapp'],
+  ['Pix', 'pix'],
+  ['Mercado Pago', 'mercado-pago'],
+  ['Stripe', 'stripe'],
+  ['Google Sheets', 'google-sheets'],
+  ['n8n', 'n8n'],
+  ['Email', 'email'],
+] as const;
 
 function connectors(): string {
-  const stops = (
-    [
-      ['WhatsApp', 'whatsapp'],
-      ['Pix', 'pix'],
-      ['Mercado Pago', 'mercado-pago'],
-      ['Stripe', 'stripe'],
-      ['Google Sheets', 'google-sheets'],
-      ['n8n', 'n8n'],
-      ['Email', 'email'],
-    ] as const
-  )
-    .map(([name, id]) => `<li><strong>${name}</strong><span>${t(`conn.does.${id}`)}</span></li>`)
-    .join('');
-  return `<section class="lines enter" id="connectors"><h2>${t('land.conn.title')}</h2><p class="muted">${t('land.conn.body')}</p><ul class="stops">${stops}</ul></section>`;
+  const rows = PROVIDERS.map(
+    ([name, id]) => `<li><strong>${name}</strong><span>${t(`conn.does.${id}`)}</span></li>`,
+  ).join('');
+  return `<section class="band enter" id="connectors"><p class="kicker mono">${t('nav.connectors')}</p><h2>${t('land.conn.title')}</h2><p class="muted">${t('land.conn.body')}</p><ul class="inbound">${rows}</ul></section>`;
 }
 
-function details(): string {
-  const faq = ([1, 2, 3] as const)
-    .map((n) => `<details><summary>${t(`land.faq.q${n}`)}</summary><p>${t(`land.faq.a${n}`)}</p></details>`)
+/** Bar widths follow the real waits on a log scale, so 30 s and 10 h both stay readable. */
+function backoff(): string {
+  const longest = Math.log(BACKOFF[BACKOFF.length - 1] as number);
+  const steps = BACKOFF.map((wait, i) => {
+    const width = (Math.log(wait) / longest).toFixed(3);
+    return `<li data-w="${width}"><span class="mono">${t('land.how.step', { n: i + 1 })}</span><span class="rung"><i></i></span><strong class="mono">${waitText(wait)}</strong></li>`;
+  }).join('');
+  return `<section class="enter" id="how"><div class="split"><div><p class="kicker mono">${MAX_ATTEMPTS} × POST</p><h2>${t('land.how.title')}</h2><p>${t('land.how.body')}</p></div>
+    <div><ol class="ladder">${steps}</ol><p class="small muted">${t('land.how.final')}</p></div></div></section>`;
+}
+
+function plans(): string {
+  const ids = ['free', 'studio', 'agency'] as const satisfies readonly PlanId[];
+  const resources = ['destinations', 'members', 'apiKeys', 'events'] as const;
+  const head = ids.map((id) => `<th scope="col">${t(`plan.name.${id}`)}</th>`).join('');
+  const body = resources
+    .map(
+      (r) =>
+        `<tr><th scope="row">${t(`land.plan.${r}`)}</th>${ids.map((id) => `<td class="mono">${LIMITS[id][r].toLocaleString()}</td>`).join('')}</tr>`,
+    )
     .join('');
-  return `<section class="how enter"><div class="split"><div><h2>${t('land.how.title')}</h2><p>${t('land.how.body')}</p></div>
-    <div><h2>${t('land.faq.title')}</h2>${faq}</div></div></section>`;
+  return `<table class="plans"><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function faq(): string {
+  return ([1, 2, 3] as const)
+    .map(
+      (n) =>
+        `<div class="acc"><h3><button type="button" aria-expanded="false" aria-controls="faq-${n}">${t(`land.faq.q${n}`)}${icon('chevron-down', 16)}</button></h3><p id="faq-${n}" hidden>${t(`land.faq.a${n}`)}</p></div>`,
+    )
+    .join('');
 }
 
 function pricing(): string {
-  return `<section class="request enter" id="pricing"><div class="split"><div><h2>${t('land.price.title')}</h2><p>${t('land.price.body')}</p>
-    <p>${t('land.price.pay')}</p><p class="small muted">${t('land.price.not')}</p></div><form id="quote" novalidate></form></div></section>`;
+  return `<section class="band enter" id="pricing"><div class="split"><div><p class="kicker mono">${t('nav.pricing')}</p><h2>${t('land.price.title')}</h2><p>${t('land.price.body')}</p>
+    <p>${t('land.price.pay')}</p>${plans()}<p class="small muted">${t('land.price.not')}</p></div><form id="quote" novalidate></form></div></section>
+    <section class="enter" id="faq"><h2>${t('land.faq.title')}</h2><div class="accs">${faq()}</div></section>`;
 }
 
-export const sections = () => story() + proof() + verify() + connectors() + details() + pricing();
+export const sections = () => story() + proof() + verify() + connectors() + backoff() + pricing();

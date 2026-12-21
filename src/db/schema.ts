@@ -177,7 +177,7 @@ export const billingOrders = sqliteTable(
     totalCents: integer('total_cents').notNull(),
     paidCents: integer('paid_cents').notNull().default(0),
     currency: text('currency').notNull(),
-    status: text('status', { enum: ['open', 'paid'] })
+    status: text('status', { enum: ['open', 'paid', 'cancelled'] })
       .notNull()
       .default('open'),
     createdAt: integer('created_at').notNull(),

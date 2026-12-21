@@ -49,6 +49,6 @@ test('a delivery travels from test to proof and back', async ({ page, request })
   await page.goto('/signin.html');
   await page.fill('#email', email);
   await page.fill('#password', 'not-the-password');
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await expect(page.getByRole('status')).toContainText(/do not match|não conferem/);
 });

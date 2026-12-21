@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { api } from '../lib/api';
 import { $, esc } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { day } from '../lib/format';
 import { check, field, rules } from '../lib/form';
 import { copy, dialog, showFieldErrors, toastError } from '../lib/overlay';
@@ -32,7 +33,7 @@ export async function keysSection(changed: () => Promise<void>) {
           (
             k,
           ) => `<li><div><strong>${esc(k.name)}</strong><p class="small muted mono">mk_••••${esc(k.tail)} · ${day(k.createdAt)}</p></div><span></span>
-            <button class="icon-btn" data-id="${k.id}" aria-label="${t('acc.revoke')} ${esc(k.name)}">✕</button></li>`,
+            <button class="icon-btn" data-id="${k.id}" aria-label="${t('acc.revoke')} ${esc(k.name)}">${icon('x', 16)}</button></li>`,
         )
         .join('') || `<li><div><p class="muted">${t('acc.noKeys')}</p></div></li>`;
   };

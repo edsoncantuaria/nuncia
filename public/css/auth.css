@@ -1,116 +1,137 @@
-/* acesso: o formulário é uma linha de estações */
-.auth-top {
+/* acesso: painel coral com o registro de uma entrega, formulário em coluna única */
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr);
+  min-height: 100vh;
+}
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  padding: var(--s5) var(--s6);
+  background: var(--field);
+  color: var(--ink);
+}
+.auth-aside .brand {
+  color: var(--ink);
+  align-self: flex-start;
+}
+.auth-record {
+  margin-top: auto;
+  padding: var(--s4);
+  background: var(--ink);
+  color: #dfe4ea;
+  border-radius: 4px;
+  font-size: var(--t-micro);
+}
+.auth-record > p:first-child {
+  color: #9aa5b2;
+}
+.auth-record ol {
+  list-style: none;
+  margin: var(--s3) 0;
+}
+.auth-record li {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  min-height: 64px;
-  padding: 0 var(--s5);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--side-line);
+  animation: row-in 0.4s var(--ease) backwards;
 }
-.auth-main {
-  background: var(--surface);
-  padding: var(--s7) var(--s6) var(--s6);
-  max-width: 1320px;
-  margin: 0 auto;
+.auth-record li:nth-child(2) {
+  animation-delay: 0.35s;
 }
-.auth-main h1 {
-  font-size: var(--t-display);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  margin-bottom: var(--s6);
-  max-width: 14ch;
+.auth-record li:nth-child(3) {
+  animation-delay: 0.7s;
 }
-.line {
-  position: relative;
-  padding-top: 120px;
+.auth-record li.wait strong {
+  color: var(--retrying-hi);
 }
-.track {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: visible;
+.auth-record li.ok strong {
+  color: var(--delivered-hi);
 }
-.track path {
-  fill: none;
-}
-.track .rail {
-  stroke: var(--grid);
-  stroke-width: 1.5;
-}
-.track .leg {
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-dasharray: 4 6;
-}
-.track .leg.done {
-  stroke: var(--accent);
-  stroke-width: 5;
-  stroke-dasharray: none;
-}
-.track .stop {
-  fill: var(--ink);
-}
-.stations {
-  list-style: none;
-  display: grid;
-  gap: var(--s5);
-  align-items: start;
-  padding-top: var(--s4);
-}
-.n1 .stations {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-}
-.n2 .stations {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-}
-.n3 .stations {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-}
-.station label {
+.ok-line {
   display: flex;
   align-items: center;
-  gap: var(--s2);
-  font-size: var(--t-body);
+  gap: 10px;
+  color: var(--delivered-hi);
+  font-weight: 600;
+  animation: row-in 0.4s var(--ease) 1.05s backwards;
 }
-.no {
-  color: var(--ink-2);
+.auth-claim {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  max-width: 16ch;
 }
-.arrival {
-  padding-top: 28px;
-  justify-self: start;
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.auth-pane {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.auth-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 var(--s5);
+  background: none;
+  border-bottom: 0;
+}
+.auth-main {
+  width: min(440px, 100%);
+  margin: var(--s6) auto;
+  padding: 0 var(--s3);
+}
+.auth-main h1 {
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+  margin-bottom: var(--s4);
+}
+.auth-main form {
+  display: grid;
+  gap: var(--s3);
+}
+.wide-btn {
+  width: 100%;
+  min-height: 44px;
 }
 .below {
-  margin-top: var(--s4);
+  margin-top: var(--s3);
 }
 .notice {
   display: grid;
   gap: var(--s3);
-  justify-items: start;
-  border-top: 6px solid var(--ink);
-  padding-top: var(--s4);
-  max-width: 640px;
+  padding: var(--s4);
+  background: var(--bg);
+  border: 1px solid var(--grid);
+  border-radius: var(--r);
 }
 @media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 0;
+  }
+  .auth-aside {
+    padding: var(--s3);
+    gap: var(--s3);
+  }
+  .auth-record,
+  .auth-claim {
+    display: none;
+  }
   .auth-top {
     padding: 0 var(--s3);
   }
   .auth-main {
-    padding: var(--s5) var(--s3);
-  }
-  .auth-main h1 {
-    margin-bottom: var(--s5);
-  }
-  .line {
-    padding: 0 0 0 48px;
-  }
-  .n1 .stations,
-  .n2 .stations,
-  .n3 .stations {
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: 0;
-    gap: var(--s4);
-  }
-  .arrival {
-    padding-top: 0;
+    margin: var(--s4) auto;
   }
 }

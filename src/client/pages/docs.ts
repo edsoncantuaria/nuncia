@@ -8,7 +8,7 @@ publicShell();
 const session = await fetch('/api/auth/session')
   .then(async (r) => (r.ok ? ((await r.json()) as Session) : null))
   .catch(() => null);
-mountHeader(session ? 'app' : 'site', session?.demo);
+mountHeader(session ? 'app' : 'site', session);
 
 const ARRIVES = `POST /hooks
 webhook-id: msg_9f2c…

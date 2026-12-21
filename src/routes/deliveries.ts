@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { proofInput, redeliverInput, testInput } from '../domain/validation';
+import { proofInput, redeliverInput, rescheduleInput, testInput } from '../domain/validation';
 import type { AppBindings } from '../env';
 import { AppError } from '../lib/errors';
 import { record } from '../services/audit';
@@ -9,6 +9,7 @@ import { createProof, revokeProofs } from '../services/proofs';
 import { publishTest } from '../services/publish';
 import { limit } from '../services/rate-limit';
 import { redeliverMany, redeliverOne } from '../services/redeliver';
+import { cancelRetry, rescheduleRetry } from '../services/retry-control';
 import { deliveryDetail, timetable } from '../services/timetable';
 import { allow, readBody, signedIn, type Ctx } from './http';
 
@@ -43,6 +44,19 @@ export const deliveryRoutes = new Hono<AppBindings>()
     const code = await redeliverOne(c.var.services, c.var.user.workspaceId, id);
     await record(c.var.services, c.var.user, 'redelivered', id);
     return c.json({ code });
+  })
+  .post('/deliveries/:id/cancel', allow('send'), async (c) => {
+    const id = c.req.param('id');
+    await cancelRetry(c.var.services, c.var.user.workspaceId, id);
+    await record(c.var.services, c.var.user, 'retry_cancelled', id);
+    return c.json({ ok: true });
+  })
+  .post('/deliveries/:id/reschedule', allow('send'), async (c) => {
+    const id = c.req.param('id');
+    const { minutes } = await readBody(c, rescheduleInput);
+    const nextAt = await rescheduleRetry(c.var.services, c.var.user.workspaceId, id, minutes);
+    await record(c.var.services, c.var.user, 'retry_rescheduled', id);
+    return c.json({ nextAt });
   })
   .post('/deliveries/:id/proofs', allow('send'), async (c) => {
     const id = c.req.param('id');

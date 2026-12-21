@@ -1,11 +1,11 @@
-/** Sign in, registration and recovery. Each field is a station; the line advances as fields become valid. */
+/** Sign in, registration and recovery: a form pane beside a record of one delivery. */
 import { lang, t, type Key } from '../i18n';
 import { api, ApiError } from '../lib/api';
 import { $, $$, esc } from '../lib/dom';
 import { check, rules, values, type Rules } from '../lib/form';
 import { showFieldErrors, toastError } from '../lib/overlay';
 import { applyTheme, bindControls, brand, languagePicker, publicShell } from '../lib/shell';
-import { drawTrack } from '../views/track';
+import { icon } from '../lib/icons';
 
 type Kind = 'login' | 'register' | 'recover' | 'reset';
 
@@ -77,28 +77,43 @@ function panel(title: string, html: string) {
   $('h1', main).focus();
 }
 
-function station(name: FieldName, index: number): string {
+function fieldRow(name: FieldName): string {
   const f = FIELDS[name];
   const toggle =
     f.type === 'password'
-      ? `<button type="button" class="icon-btn" aria-pressed="false" data-show="${name}">${t('auth.show')}</button>`
+      ? `<button type="button" class="link-btn" aria-pressed="false" data-show="${name}">${t('auth.show')}</button>`
       : '';
   const hint = 'hint' in f ? `<span class="hint">${t(f.hint)}</span>` : '';
-  return `<li class="station"><div class="field" data-name="${name}"><label for="${name}"><span class="no">${index + 1}</span>${t(f.label)}</label>
-    <div class="pw"><input id="${name}" name="${name}" type="${f.type}" autocomplete="${f.auto}">${toggle}</div>${hint}<span class="err" aria-live="polite"></span></div></li>`;
+  return `<div class="field" data-name="${name}"><label for="${name}">${t(f.label)}</label>
+    <div class="pw"><input id="${name}" name="${name}" type="${f.type}" autocomplete="${f.auto}">${toggle}</div>${hint}<span class="err" aria-live="polite"></span></div>`;
+}
+
+/** Decorative record of one delivery, the same one the landing console plays. */
+function aside(): string {
+  const rows = [
+    ['con.attempt', 1, '503', 'wait'],
+    ['con.attempt', 2, t('con.timeout'), 'wait'],
+    ['con.attempt', 3, '200', 'ok'],
+  ] as const;
+  const list = rows
+    .map(
+      ([key, n, code, cls]) =>
+        `<li class="${cls}"><span class="mono">${t(key, { n })}</span><strong class="mono">${code}</strong></li>`,
+    )
+    .join('');
+  return `${brand('/')}<div class="auth-record"><p class="mono">POST https://billing.example.com/hooks</p>
+    <ol>${list}</ol><p class="ok-line">${icon('shield-check', 18)}${t('con.valid')}</p></div><p class="auth-claim">${t('land.title')}</p>`;
 }
 
 function render() {
   document.title = `${t(`auth.${kind}.title`)} · Nuncia`;
   $('[data-alt]').innerHTML =
     `<div class="end">${languagePicker()}<a class="link-btn" href="${page.alt[0]}">${t(page.alt[1])}</a></div>`;
-  $('[data-brand]').innerHTML = brand('/');
+  $('[data-aside]').innerHTML = aside();
   bindControls(document.body);
   const extra = kind === 'login' ? `<a class="link-btn" href="/recover">${t('auth.forgot')}</a>` : '';
   main.innerHTML = `<h1>${t(`auth.${kind}.title`)}</h1>
-    <form novalidate class="line n${page.fields.length}"><svg class="track" aria-hidden="true"></svg>
-      <ol class="stations">${page.fields.map(station).join('')}<li class="station arrival"><button class="btn">${t(`auth.${kind}.button`)}</button></li></ol>
-    </form><div class="below">${extra}</div>`;
+    <form novalidate>${page.fields.map(fieldRow).join('')}<button class="btn wide-btn">${t(`auth.${kind}.button`)}</button></form><div class="below">${extra}</div>`;
 }
 
 const ruleSet: Rules = Object.fromEntries(page.fields.map((name) => [name, FIELDS[name].rule]));
@@ -108,24 +123,13 @@ publicShell();
 render();
 
 const form = $<HTMLFormElement>('form', main);
-const redraw = () =>
-  requestAnimationFrame(() => {
-    if (!form.isConnected) return;
-    const done = page.fields.map(
-      (name) => !FIELDS[name].rule((form.elements.namedItem(name) as HTMLInputElement).value),
-    );
-    drawTrack(form, done);
-  });
 
 async function submit() {
   const data = values(form);
   const errors = check(data, ruleSet);
   showFieldErrors(form, errors);
-  if (Object.keys(errors).length) {
-    redraw();
-    return;
-  }
-  const button = $<HTMLButtonElement>('.arrival .btn', form);
+  if (Object.keys(errors).length) return;
+  const button = $<HTMLButtonElement>('.btn', form);
   button.setAttribute('aria-busy', 'true');
   button.disabled = true;
   try {
@@ -138,7 +142,6 @@ async function submit() {
     else toastError(error);
     button.disabled = false;
     button.removeAttribute('aria-busy');
-    redraw();
   }
 }
 
@@ -146,7 +149,6 @@ form.addEventListener('submit', (e) => {
   e.preventDefault();
   void submit();
 });
-form.addEventListener('input', redraw);
 for (const button of $$('[data-show]', form)) {
   button.addEventListener('click', () => {
     const input = form.elements.namedItem(button.dataset.show ?? '') as HTMLInputElement;
@@ -156,6 +158,3 @@ for (const button of $$('[data-show]', form)) {
     button.setAttribute('aria-pressed', String(show));
   });
 }
-addEventListener('resize', redraw);
-await document.fonts.ready;
-redraw();

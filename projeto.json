@@ -1,25 +1,42 @@
 {
   "nome": "Nuncia",
   "slug": "nuncia",
-  "descricao": "Envio de webhooks assinados com conectores: cada tentativa e a próxima repetição desenhadas num quadro de horários tempo × destino.",
+  "descricao": "Envio de webhooks assinados (Standard Webhooks, HMAC-SHA256) com conectores de entrada, tentativas com backoff, comprovante público e console de entrega que roda a regra real no navegador.",
   "paleta": [
-    "#8B5FBF campo-violeta-mimeografo",
-    "#6B3FA0 campo-profundo",
-    "#FBF7FF folha-superficie",
-    "#34104D tinta",
-    "#D4C5E6 grade",
-    "#F5C000 amarelo-sinal-acao",
-    "#4ADE80 entregue-sobre-violeta",
-    "#FBBF24 reentrega-sobre-violeta",
-    "#F87171 falha-sobre-violeta",
-    "#14713C entregue-texto-na-folha",
-    "#9A5B00 reentrega-texto-na-folha",
-    "#B42318 falha-texto-na-folha"
+    "#FF6B4F campo-coral-sinal",
+    "#E8472B coral-profundo",
+    "#11161D tinta",
+    "#F3F5F7 papel-frio",
+    "#FFFFFF superficie",
+    "#D8DDE3 linha",
+    "#B83A22 acento-texto",
+    "#0E7A4B entregue-texto",
+    "#8A5A00 reentrega-texto",
+    "#B3261E falha-texto",
+    "#4ADE80 entregue-sobre-tinta",
+    "#FBBF24 reentrega-sobre-tinta",
+    "#FF8F86 falha-sobre-tinta"
   ],
-  "fontes": ["Recursive"],
-  "forma": "paralelogramo inclinado (skew -18deg, lean 12px) em botões, faixas, estações da landing e cursor do tempo, raio 0",
-  "navegacao": "barra superior sem sidebar, diagrama tempo por destino em largura total com lista de entregas abaixo e inspetor em gaveta inferior, barra inferior no celular",
-  "anti_padrao": ["fundo cinza/branco genérico", "grade de cards iguais", "trio clonado"],
-  "campo": "violeta mimeógrafo #8B5FBF/#6B3FA0 dominante na landing (palco + faixa da assinatura) e no cabeçalho do app; diagrama e app em folha clara #FBF7FF; amarelo-sinal #F5C000 só em ação",
-  "layout": "Forma: paralelogramo inclinado (skew -18deg, lean 12px) em botões, faixas, estações da landing e cursor do tempo, raio 0; Navegação: barra superior sem sidebar, diagrama tempo por destino em largura total com lista de entregas abaixo e inspetor em gaveta inferior, barra inferior no celular; Anti-padrão: fundo cinza/branco genérico, grade de cards iguais, trio clonado; Campo: violeta mimeógrafo médio saturado com diagrama em folha clara e ação amarelo-sinal; metáfora do horário gráfico de ferrovia; landing em estações numeradas ao longo de um trilho com a folha do quadro em largura total; envio de webhooks assinados (HMAC-SHA256) com conectores, tentativas com backoff e comprovante público por link, em TS vanilla + Hono + D1; animação-assinatura: a linha da entrega percorre a grade, bate na falha e volta com a próxima tentativa tracejada, loop suave no play e direto ao estado no reduced-motion"
+  "fontes": ["Geist", "Geist Mono"],
+  "forma": "retângulo de raio 3px, linhas retas de log com código HTTP em coluna mono, botão primário coral com borda de tinta, sem skew nem pílula",
+  "navegacao": "sidebar de tinta 232px com grupos rotulados (Operar, Referência, Espaço), recolhe para trilho de 60px com tooltips, sem contador; barra inferior no celular",
+  "anti_padrao": [
+    "hero centralizado",
+    "gradiente decorativo",
+    "cards SaaS repetidos",
+    "paralelogramo/mimeógrafo anterior",
+    "numeração no menu"
+  ],
+  "campo": "coral-sinal #FF6B4F chapado no hero da landing e no painel de acesso; console e sidebar em tinta #11161D; app em branco/papel frio com coral só em ação e estado ativo",
+  "layout": "Landing: hero em coral de largura total com manchete à esquerda e console de entrega em 3 colunas (requisição | tentativas | conferência do receptor) em tinta; seções em linhas de log, ladder do backoff real; Forma: retângulo de raio 3px, linhas retas de log com código HTTP em coluna mono, botão primário coral com borda de tinta, sem skew nem pílula; Navegação: sidebar de tinta 232px com grupos rotulados (Operar, Referência, Espaço), recolhe para trilho de 60px com tooltips, sem contador; barra inferior no celular; Campo: coral-sinal #FF6B4F chapado no hero da landing e no painel de acesso; console e sidebar em tinta #11161D; app em branco/papel frio com coral só em ação e estado ativo; Movimento: assinatura: o digest HMAC aparece caractere a caractere (opacity/translateY) enquanto as tentativas descem como linhas de log com contagem regressiva da espera; reduced-motion mostra o estado final",
+  "icones": "lucide-static (ISC) embutido por scripts/build-icons.mjs; marca própria: N de traço quadrado em coral sobre tinta com ponto branco de entrega",
+  "movimento": "assinatura: o digest HMAC aparece caractere a caractere (opacity/translateY) enquanto as tentativas descem como linhas de log com contagem regressiva da espera; reduced-motion mostra o estado final",
+  "fingerprint": {
+    "layout": "hero em coral de largura total com manchete à esquerda e console de entrega em 3 colunas (requisição | tentativas | conferência do receptor) em tinta; seções em linhas de log, ladder do backoff real",
+    "tipografia": "Geist + Geist Mono variáveis locais, peso máximo 600",
+    "cor": "coral #FF6B4F + tinta #11161D + papel frio #F3F5F7",
+    "forma": "retângulo raio 3px, tabelas e linhas retas, sem skew",
+    "navegacao": "sidebar de tinta recolhível com grupos rotulados; barra inferior no celular",
+    "movimento": "digest HMAC revelado por caractere + escada de tentativas com espera acelerada"
+  }
 }

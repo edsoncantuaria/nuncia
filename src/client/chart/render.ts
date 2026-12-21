@@ -29,6 +29,8 @@ function pinAxis(host: HTMLElement, svg: SVGSVGElement, g: Geometry) {
 }
 
 export function drawChart(host: HTMLElement, input: ChartInput): void {
+  // Hidden (list mode on a phone): nothing to measure, and a zero width would draw negative shapes.
+  if (host.clientWidth === 0) return;
   const { destinations, messages, start, end, now } = input;
   const selected = input.selected ?? null;
   const space = {

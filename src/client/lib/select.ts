@@ -1,4 +1,4 @@
-import { createMorph } from 'morphicons/dom';
+import { icon } from './icons';
 
 /** Custom listbox that replaces the visible native select on every screen.
  * The native element stays in the DOM (hidden) as the form value holder, so
@@ -37,16 +37,8 @@ function enhance(select: HTMLSelectElement) {
   const caret = document.createElement('span');
   caret.className = 'ui-select-caret';
   caret.setAttribute('aria-hidden', 'true');
-  caret.innerHTML =
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  caret.innerHTML = icon('chevron-down', 16);
   button.append(text, caret);
-  // Chevron de estado com morph de mola (morphicons 2.0.2, sem CDN);
-  // reducedMotion user respeita o sistema operacional.
-  const chevron = createMorph(caret.querySelector('path') as SVGPathElement, 'm6 9 6 6 6-6', {
-    reducedMotion: 'user',
-    strokeWidth: 2.9,
-  });
-
   const list = document.createElement('ul');
   list.className = 'ui-select-list';
   list.setAttribute('role', 'listbox');
@@ -75,14 +67,12 @@ function enhance(select: HTMLSelectElement) {
   const close = (focus = false) => {
     list.hidden = true;
     button.setAttribute('aria-expanded', 'false');
-    chevron.morphTo('m6 9 6 6 6-6');
     if (focus) button.focus();
   };
   const open = () => {
     sync();
     list.hidden = false;
     button.setAttribute('aria-expanded', 'true');
-    chevron.morphTo('m6 15 6-6 6 6');
     list.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
   };
   const choose = (value: string) => {

@@ -4,7 +4,7 @@ import { $, $$, esc, reducedMotion } from '../lib/dom';
 import { check, field, rules, values } from '../lib/form';
 import { showFieldErrors, toastError } from '../lib/overlay';
 import { brand, mountHeader, publicShell } from '../lib/shell';
-import { heroStory } from '../views/hero';
+import { mountConsole } from '../views/console';
 import { sections } from '../views/landing-sections';
 
 publicShell();
@@ -13,7 +13,20 @@ $('#main').innerHTML = sections();
 $('.foot').innerHTML = `${brand('/')}<p class="small">${t('land.foot')} ${t('land.author')}</p>
   <a href="/docs">${t('nav.docs')}</a><a href="/docs#privacy">${t('land.privacy')}</a><a href="https://edsondev.com.br" rel="noopener">edsondev.com.br</a>`;
 
-heroStory($('#story'));
+for (const step of $$('[data-w]')) step.style.setProperty('--w', step.dataset.w ?? '1');
+mountConsole($('#console'));
+bindAccordions();
+
+/** FAQ disclosure: buttons with aria-expanded, no native details element. */
+function bindAccordions() {
+  for (const button of $$<HTMLButtonElement>('.acc button')) {
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      $(`#${button.getAttribute('aria-controls')}`).hidden = !open;
+    });
+  }
+}
 
 /** Blocks ease in once as they reach the screen. */
 function revealOnScroll() {

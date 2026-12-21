@@ -6,8 +6,8 @@ import { BATCH, deliver, redeliverNow } from './delivery';
 import { findMessage } from './timetable';
 
 export async function redeliverOne(services: Services, workspaceId: string, id: string): Promise<number> {
-  const { message, destination } = await findMessage(services, workspaceId, id);
-  if (destination.deletedAt || message.status === 'cancelled') throw new AppError('destination_deleted', 409);
+  const { destination } = await findMessage(services, workspaceId, id);
+  if (destination.deletedAt) throw new AppError('destination_deleted', 409);
   if (destination.paused) throw new AppError('destination_paused', 409);
   const code = await redeliverNow(services, id);
   if (code === null) throw new AppError('already_sending', 409);

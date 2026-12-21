@@ -134,6 +134,48 @@ describe('redelivery', () => {
   });
 });
 
+describe('scheduled retry control', () => {
+  it('cancels a scheduled retry, keeps the log, and lets a person redeliver by hand', async () => {
+    world.answers = [503];
+    const { body } = await test();
+    const cancelled = await ana.call('POST', `/api/deliveries/${body.id}/cancel`, {});
+    expect(cancelled.status).toBe(200);
+    expect(await detail(body.id)).toMatchObject({ status: 'cancelled', nextAt: null });
+    expect(await advance(10 * 60_000)).toBe(0);
+    expect(world.received).toHaveLength(1);
+    const again = await ana.call<{ code: number }>('POST', `/api/deliveries/${body.id}/redeliver`, {});
+    expect(again.body.code).toBe(200);
+    expect((await detail(body.id)).status).toBe('delivered');
+  });
+
+  it('moves the next attempt and refuses a message that has nothing scheduled', async () => {
+    world.answers = [503];
+    const { body } = await test();
+    const moved = await ana.call<{ nextAt: number }>('POST', `/api/deliveries/${body.id}/reschedule`, { minutes: 60 });
+    expect(moved.body.nextAt).toBe(world.time + 60 * 60_000);
+    expect(await advance(59 * 60_000)).toBe(0);
+    expect(await advance(60_000)).toBe(1);
+    const done = await ana.call<{ error: string }>('POST', `/api/deliveries/${body.id}/cancel`, {});
+    expect(done.status).toBe(409);
+    expect(done.body.error).toBe('not_scheduled');
+    const bad = await ana.call('POST', `/api/deliveries/${body.id}/reschedule`, { minutes: 0 });
+    expect(bad.status).toBe(400);
+  });
+
+  it('keeps other workspaces out and records both actions in the audit', async () => {
+    world.answers = [503];
+    const { body } = await test();
+    const eve = await signUp(world, 'eve@other.test');
+    expect((await eve.call('POST', `/api/deliveries/${body.id}/cancel`, {})).status).toBe(404);
+    expect((await eve.call('POST', `/api/deliveries/${body.id}/reschedule`, { minutes: 5 })).status).toBe(404);
+    await ana.call('POST', `/api/deliveries/${body.id}/reschedule`, { minutes: 5 });
+    await ana.call('POST', `/api/deliveries/${body.id}/cancel`, {});
+    const audit = await ana.call<{ action: string }[]>('GET', '/api/audit');
+    const actions = audit.body.map((e) => e.action);
+    expect(actions).toEqual(expect.arrayContaining(['retry_rescheduled', 'retry_cancelled']));
+  });
+});
+
 describe('publish API', () => {
   const publish = (key: string, body: unknown) =>
     world.request('POST', '/v1/events', body, { authorization: `Bearer ${key}` });

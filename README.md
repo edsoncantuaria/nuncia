@@ -6,9 +6,9 @@
 
 # Nuncia
 
-**Signed webhooks on a timetable.**
+**Signed webhooks, retried and on record.**
 
-Every attempt and the next retry, drawn where it happens in time — so you can _show_ what arrived, what failed and when it goes out again, instead of searching a log.
+Every attempt, signature and retry kept — so you can _show_ what arrived, what failed and when it goes out again, instead of searching a log.
 
 For developers and small agencies who have to prove deliveries to clients.
 
@@ -26,7 +26,7 @@ English · [Português](README.pt-BR.md) · [Español](README.es.md)
 
 ## What it is
 
-Nuncia receives events from your system through a small publish API, signs each delivery following [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`), and draws **every attempt on a timetable**: distance on the grid is real time, the next retry appears dashed at the moment it is scheduled, and a destination in trouble becomes a recognizable shape — with the same deliveries always listed as text below.
+Nuncia receives events from your system through a small publish API, signs each delivery following [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`), and keeps **every attempt on record**: the delivery log lists each one with its status code, latency and signature, the next retry is scheduled (and can be moved or cancelled by a person), and a time grid shows the same deliveries drawn against real time.
 
 The workflow it serves is the "did your system receive it?" conversation: open the attempt, show the signed request and the response it got, redeliver with the same `webhook-id`, and hand the client a **public proof link** that expires.
 
@@ -56,13 +56,14 @@ curl -X POST http://127.0.0.1:8787/v1/events \
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'
 ```
 
-Expected answer: `{"messages":[{"id":"msg_…","duplicate":false}]}` and `202 Accepted` — then the attempt appears on the timetable, signed, within a minute.
+Expected answer: `{"messages":[{"id":"msg_…","duplicate":false}]}` and `202 Accepted` — then the attempt appears in the deliveries log, signed, within a minute.
 
 ## Features
 
 | You can                                                                                                   | Where to check it                                           |
 | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Draw every delivery of the last 24 h on a time grid, with the next retry dashed                           | `/timetable` · `test/integration/delivery.test.ts`          |
+| List every delivery with its attempts, and draw the last 24 h on a time grid with the next retry dashed   | `/timetable` · `test/integration/delivery.test.ts`          |
+| Move or cancel a scheduled retry; a cancelled message can still be redelivered by hand                    | drawer · `e2e/ops-journey.spec.ts`                          |
 | Open an attempt: signed request, response headers and body, latency                                       | drawer · `test/integration/delivery.test.ts`                |
 | Retry automatically: +30 s, +5 min, +30 min, +2 h, +5 h, +10 h; 7th failure is final; `410` stops at once | `src/domain/retry.ts` · `test/integration/delivery.test.ts` |
 | Redeliver one delivery or a confirmed batch, keeping the original `webhook-id`                            | drawer · `e2e/journey.spec.ts`                              |
@@ -73,6 +74,7 @@ Expected answer: `{"messages":[{"id":"msg_…","duplicate":false}]}` and `202 Ac
 | Export attempts as CSV or JSON; audit trail; delete the whole workspace                                   | `/account` · `test/integration/auth.test.ts`                |
 | Receive signed Mercado Pago, Stripe and WhatsApp webhooks and send WhatsApp messages                      | `/connectors` · `test/integration/connectors.test.ts`       |
 | Sell yearly plans by card (2 to 12 instalments, part now and the rest later), with limits per plan        | `/account` · `test/integration/billing.test.ts`             |
+| Cancel an unpaid order, read the receipt of a paid one; a refund takes the plan back                      | `/account` · `test/integration/billing.test.ts`             |
 
 ## What it validates
 
@@ -94,14 +96,14 @@ Expected answer: `{"messages":[{"id":"msg_…","duplicate":false}]}` and `202 Ac
 
 ## Screenshots
 
-|                                                           |                                                                |
-| --------------------------------------------------------- | -------------------------------------------------------------- |
-| ![Timetable at 1440](docs/screenshots/timetable-1440.png) | ![Delivery drawer](docs/screenshots/timetable-detail-1440.png) |
-| Timetable: every attempt on the grid                      | The drawer: signed request, response, redeliver, proof         |
-| ![Timetable at 390](docs/screenshots/timetable-390.png)   | ![Destinations](docs/screenshots/destinations-1440.png)        |
-| Mobile: time flows down                                   | Destinations and the rotation window                           |
-| ![Connectors](docs/screenshots/connectors-1440.png)       | ![Proof](docs/screenshots/proof-1440.png)                      |
-| Connector contracts                                       | Public proof link                                              |
+|                                                            |                                                                |
+| ---------------------------------------------------------- | -------------------------------------------------------------- |
+| ![Deliveries at 1440](docs/screenshots/timetable-1440.png) | ![Delivery drawer](docs/screenshots/timetable-detail-1440.png) |
+| Deliveries: every attempt on a time grid and in a log      | The drawer: signed request, response, redeliver, proof         |
+| ![Deliveries at 390](docs/screenshots/timetable-390.png)   | ![Destinations](docs/screenshots/destinations-1440.png)        |
+| Mobile: time flows down                                    | Destinations and the rotation window                           |
+| ![Connectors](docs/screenshots/connectors-1440.png)        | ![Proof](docs/screenshots/proof-1440.png)                      |
+| Connector contracts                                        | Public proof link                                              |
 
 The kit comes from `npm run screenshots` (writes `capturas/<screen>-<width>.png` at 390, 768, 1366 and 1440) and `npm run preview` (writes `docs/assets/preview.gif` from the same flow). `public/og.png` is the social preview. The images this README references are committed under `docs/screenshots/`; the full `capturas/` set stays local.
 
@@ -220,7 +222,7 @@ npm run screenshots  # records capturas/ from its own local server
 | Folder             | What lives there                                                  | Why this and not that                                                 |
 | ------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `src/domain/`      | Pure rules: retry schedule, signing, validation, roles, url-guard | No I/O, so the hardest rules are unit-tested without a database       |
-| `src/services/`    | Use cases over D1 (auth, delivery, proofs, timetable…)            | Controllers stay thin; one responsibility per file                    |
+| `src/services/`    | Use cases over D1 (auth, delivery, proofs, deliveries…)           | Controllers stay thin; one responsibility per file                    |
 | `src/routes/`      | Hono routing + HTTP concerns (cookies, same-origin, ip)           | The framework stays at the edge only                                  |
 | `src/client/`      | No framework: typed TS modules per page, esbuild bundling         | The grid is hand-drawn SVG; a virtual-DOM layer would fight it        |
 | `src/client/i18n/` | Three catalogs + `t()`                                            | The only files above 300 lines — text catalogs, documented exception  |
@@ -230,7 +232,7 @@ npm run screenshots  # records capturas/ from its own local server
 | `e2e/`             | Playwright specs + stub server                                    | Full flows over real HTTP, including the cron sweep via `__scheduled` |
 | `test/`            | Vitest: unit + integration over Miniflare D1                      | Faster and sharper than e2e for backoff and leasing rules             |
 
-Why a D1 retry queue instead of Queues/Durable Objects: the timetable needs the attempts and the schedule to be **queryable rows** for drawing and audit; the cron sweep leases due rows in one statement. Why Standard Webhooks: a spec receivers can verify with the shipped SDK. Why Recursive alone: one variable font covers interface and monospace data without loading two families.
+Why a D1 retry queue instead of Queues/Durable Objects: the delivery log needs the attempts and the schedule to be **queryable rows** for drawing and audit; the cron sweep leases due rows in one statement. Why Standard Webhooks: a spec receivers can verify with the shipped SDK. Why Geist and Geist Mono: two self-hosted variable fonts (OFL) cover the interface and the signed headers, with no CDN. Icons come from the Lucide package, embedded at build.
 
 ## i18n
 
@@ -238,7 +240,7 @@ English is the default; Português (pt-BR) and Español ship in the language pic
 
 ## FAQ
 
-**Is the timetable just a chart?** No — the list under the grid shows the same deliveries as text, and the drawer has the full attempt. The grid never carries information alone.
+**Is the time grid the only view?** No — the log lists the same deliveries as text, and the drawer has the full attempt. The grid never carries information alone.
 
 **What happens when a destination is down for hours?** Backoff stretches to 10 h; nothing is lost while the destination is paused — events hold and resume in order.
 
@@ -254,10 +256,12 @@ English is the default; Português (pt-BR) and Español ship in the language pic
 
 ## Roadmap
 
-- [x] Timetable grid, list and drawer
+- [x] Delivery log, time grid and drawer
 - [x] Retry queue with leasing and backoff
 - [x] Secret rotation with a two-signature window
 - [x] Public proof links
+- [x] Move or cancel a scheduled retry
+- [x] Order cancel and receipt
 - [x] Roles, audit, exports, account deletion
 - [x] SDK verification (TypeScript) and Python example
 - [ ] Per-destination filters on the publish API
@@ -280,5 +284,5 @@ Nuncia stores what it must to sign and retry: event bodies, response codes, time
 ---
 
 <div align="center">
-<sub>Nuncia — the timetable that proves your webhooks. Built by <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
+<sub>Nuncia — signed webhooks, retried and on record. Built by <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
 </div>

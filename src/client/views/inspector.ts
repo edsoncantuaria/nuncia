@@ -4,7 +4,9 @@ import { api } from '../lib/api';
 import { $, $$, esc } from '../lib/dom';
 import { clock, codeText, prettyJson } from '../lib/format';
 import { badge, type Attempt, type Destination, type Message } from '../lib/model';
+import { icon } from '../lib/icons';
 import { copy } from '../lib/overlay';
+import { cancelRetry, rescheduleRetry } from './retry';
 import { shareProof } from './share';
 
 export interface SignedAttempt extends Attempt {
@@ -23,6 +25,8 @@ export interface Handlers {
   close: () => void;
   redeliver: (id: string) => Promise<void>;
   pick: (attempt: number) => void;
+  /** Reload the data and redraw after a retry was cancelled or moved. */
+  refresh: (id: string) => Promise<void>;
 }
 
 export const fetchDetail = (id: string) => api<Detail>(`/api/deliveries/${id}`);
@@ -56,8 +60,10 @@ function attemptRows(detail: Detail, now: number): string {
 }
 
 function markup(detail: Detail, now: number, canSend: boolean): string {
+  const scheduled = detail.nextAt !== null && (detail.status === 'retrying' || detail.status === 'pending');
   const actions = canSend
-    ? `<button class="btn" id="redeliver"${detail.status === 'cancelled' || detail.destination.paused ? ' disabled' : ''}>${t('in.redeliver')}</button>
+    ? `<button class="btn" id="redeliver"${detail.destination.paused ? ' disabled' : ''}>${t('in.redeliver')}</button>
+       ${scheduled ? `<button class="link-btn" id="reschedule">${t('in.reschedule')}</button><button class="link-btn" id="cancel-retry">${t('in.cancelRetry')}</button>` : ''}
        <button class="link-btn" id="proof">${t('in.proof')}</button>`
     : '';
   const copies = ['JSON', t('in.headers'), 'curl']
@@ -68,7 +74,7 @@ function markup(detail: Detail, now: number, canSend: boolean): string {
   return `<div class="drawer-head">
       <h2 class="mono" tabindex="-1">${esc(detail.type)}</h2>${badge(detail)}
       <span class="small muted">${t('in.to', { name: esc(detail.destination.name) })} · <span class="mono">${detail.id}</span></span>
-      <div class="end">${actions}<button class="icon-btn" id="close" aria-label="${t('in.close')}">✕</button></div>
+      <div class="end">${actions}<button class="icon-btn" id="close" aria-label="${t('in.close')}">${icon('x', 18)}</button></div>
     </div>
     <div class="drawer-body">
       <section><div class="col-head"><h3>${t('in.attempts')} ${info('backoff', t('in.backoff'))}</h3></div>
@@ -131,6 +137,9 @@ function bind(drawer: HTMLElement, detail: Detail, handlers: Handlers) {
     button.setAttribute('aria-busy', 'true');
     await handlers.redeliver(detail.id);
   });
+  const refresh = () => handlers.refresh(detail.id);
+  drawer.querySelector('#reschedule')?.addEventListener('click', () => rescheduleRetry(detail.id, refresh));
+  drawer.querySelector('#cancel-retry')?.addEventListener('click', () => cancelRetry(detail.id, refresh));
   drawer.querySelector('#proof')?.addEventListener('click', () => shareProof(detail.id));
 }
 

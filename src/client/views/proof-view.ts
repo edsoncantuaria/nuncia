@@ -27,7 +27,7 @@ function table(p: Proof): string {
     const cls = a.code >= 200 && a.code < 300 ? 'good' : 'bad';
     return `<tr><td class="c-event">${i + 1}</td><td class="c-status mono">${clock(a.at, true)}</td><td class="c-dest ${cls}">${codeText(a.code)}</td><td class="c-time num mono">${a.ms} ms</td></tr>`;
   });
-  return `<table class="proof-table"><thead><tr><th><abbr title="${t('proof.colAttempt')}">#</abbr></th><th>${t('proof.colTime')}</th><th>${t('proof.colResponse')}</th><th class="num">${t('proof.colDuration')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  return `<table class="proof-table"><thead><tr><th><span data-tip="${t('proof.colAttempt')}" tabindex="0">#</span></th><th>${t('proof.colTime')}</th><th>${t('proof.colResponse')}</th><th class="num">${t('proof.colDuration')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 export function verifyCommand(p: Proof): string {

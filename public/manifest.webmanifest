@@ -3,7 +3,7 @@
   "short_name": "Nuncia",
   "start_url": "/timetable",
   "display": "standalone",
-  "background_color": "#8B5FBF",
-  "theme_color": "#8B5FBF",
+  "background_color": "#11161D",
+  "theme_color": "#11161D",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

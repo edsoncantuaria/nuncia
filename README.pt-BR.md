@@ -6,9 +6,9 @@
 
 # Nuncia
 
-**Webhooks assinados num horário gráfico.**
+**Webhooks assinados, repetidos e registrados.**
 
-Cada tentativa e a próxima reentrega, desenhadas onde acontecem no tempo — para _mostrar_ o que chegou, o que falhou e quando sai a próxima, em vez de caçar linha em log.
+Cada tentativa, assinatura e repetição guardadas — para _mostrar_ o que chegou, o que falhou e quando sai a próxima, em vez de caçar linha em log.
 
 Para desenvolvedores e agências pequenas que precisam provar entrega ao cliente.
 
@@ -26,7 +26,7 @@ Para desenvolvedores e agências pequenas que precisam provar entrega ao cliente
 
 ## O que é
 
-O Nuncia recebe eventos do seu sistema por uma API de publicação pequena, assina cada entrega seguindo o padrão [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`) e desenha **cada tentativa num horário gráfico**: a distância na grade é tempo real, a próxima reentrega aparece tracejada no horário previsto e um destino com problema vira um desenho reconhecível — com a mesma entrega sempre listada como texto abaixo da grade.
+O Nuncia recebe eventos do seu sistema por uma API de publicação pequena, assina cada entrega seguindo o padrão [Standard Webhooks](https://www.standardwebhooks.com) (`webhook-id`, `webhook-timestamp`, `webhook-signature`) e mantém **cada tentativa registrada**: o log de entregas lista cada uma com código de status, latência e assinatura, a próxima repetição fica agendada (e uma pessoa pode remarcá-la ou cancelá-la), e uma grade de tempo mostra as mesmas entregas desenhadas contra o tempo real.
 
 O trabalho que ele resolve é a conversa "o seu sistema recebeu?": abrir a tentativa, mostrar a requisição assinada e a resposta recebida, reentregar com o mesmo `webhook-id` e entregar ao cliente um **link de comprovante público** com validade.
 
@@ -56,13 +56,14 @@ curl -X POST http://127.0.0.1:8787/v1/events \
   -d '{"type":"order.created","data":{"order_id":"ord_1"},"idempotencyKey":"ord_1"}'
 ```
 
-Resposta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` com `202 Accepted` — e a tentativa aparece no horário, assinada, em menos de um minuto.
+Resposta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` com `202 Accepted` — e a tentativa aparece no log de entregas, assinada, em menos de um minuto.
 
 ## Recursos
 
 | Você pode                                                                                           | Onde conferir                                               |
 | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Desenhar cada entrega das últimas 24 h numa grade de tempo, com a próxima reentrega tracejada       | `/timetable` · `test/integration/delivery.test.ts`          |
+| Listar cada entrega com suas tentativas e desenhar as últimas 24 h numa grade de tempo              | `/timetable` · `test/integration/delivery.test.ts`          |
+| Remarcar ou cancelar uma repetição agendada; a mensagem cancelada ainda pode ser reenviada à mão    | gaveta · `e2e/ops-journey.spec.ts`                          |
 | Abrir uma tentativa: requisição assinada, cabeçalhos e corpo da resposta, latência                  | gaveta · `test/integration/delivery.test.ts`                |
 | Retentar sozinho: +30 s, +5 min, +30 min, +2 h, +5 h, +10 h; a 7ª falha é final; `410` para na hora | `src/domain/retry.ts` · `test/integration/delivery.test.ts` |
 | Reentregar uma entrega ou um lote confirmado, mantendo o `webhook-id` original                      | gaveta · `e2e/journey.spec.ts`                              |
@@ -94,14 +95,14 @@ Resposta esperada: `{"messages":[{"id":"msg_…","duplicate":false}]}` com `202 
 
 ## Capturas de tela
 
-|                                                         |                                                                  |
-| ------------------------------------------------------- | ---------------------------------------------------------------- |
-| ![Horário em 1440](docs/screenshots/timetable-1440.png) | ![Gaveta da entrega](docs/screenshots/timetable-detail-1440.png) |
-| Horário: cada tentativa na grade                        | A gaveta: requisição assinada, resposta, reentrega, comprovante  |
-| ![Horário em 390](docs/screenshots/timetable-390.png)   | ![Destinos](docs/screenshots/destinations-1440.png)              |
-| Celular: o tempo desce                                  | Destinos e a janela de rotação                                   |
-| ![Conectores](docs/screenshots/connectors-1440.png)     | ![Comprovante](docs/screenshots/proof-1440.png)                  |
-| Contratos de conector                                   | Comprovante público                                              |
+|                                                          |                                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| ![Entregas em 1440](docs/screenshots/timetable-1440.png) | ![Gaveta da entrega](docs/screenshots/timetable-detail-1440.png) |
+| Entregas: cada tentativa na grade e no log               | A gaveta: requisição assinada, resposta, reentrega, comprovante  |
+| ![Entregas em 390](docs/screenshots/timetable-390.png)   | ![Destinos](docs/screenshots/destinations-1440.png)              |
+| Celular: o tempo desce                                   | Destinos e a janela de rotação                                   |
+| ![Conectores](docs/screenshots/connectors-1440.png)      | ![Comprovante](docs/screenshots/proof-1440.png)                  |
+| Contratos de conector                                    | Comprovante público                                              |
 
 O kit sai de `npm run screenshots` (grava `capturas/<tela>-<largura>.png` em 390, 768, 1366 e 1440) e por `npm run preview` (grava `docs/assets/preview.gif` do mesmo fluxo). `public/og.png` é a prévia social. As imagens que este README referencia ficam versionadas em `docs/screenshots/`; o conjunto completo de `capturas/` fica local.
 
@@ -220,7 +221,7 @@ O `test:e2e` sobe os próprios dublês: um endpoint que recebe entregas e um SMT
 | Pasta              | O que mora lá                                                         | Por que assim e não de outro jeito                                              |
 | ------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `src/domain/`      | Regras puras: reentrega, assinatura, validação, papéis, guarda de URL | Sem I/O, as regras mais difíceis são testadas sem banco                         |
-| `src/services/`    | Casos de uso sobre D1 (auth, entrega, comprovantes, horário…)         | Rotas ficam magras; uma responsabilidade por arquivo                            |
+| `src/services/`    | Casos de uso sobre D1 (auth, entrega, comprovantes, entregas…)        | Rotas ficam magras; uma responsabilidade por arquivo                            |
 | `src/routes/`      | Rotas Hono + questões de HTTP (cookies, mesma origem, ip)             | O framework fica só na borda                                                    |
 | `src/client/`      | Sem framework: módulos TS por página, bundle com esbuild              | A grade é SVG desenhado à mão; DOM virtual brigaria com ela                     |
 | `src/client/i18n/` | Três catálogos + `t()`                                                | Únicos arquivos acima de 300 linhas — catálogos de texto, exceção documentada   |
@@ -230,7 +231,7 @@ O `test:e2e` sobe os próprios dublês: um endpoint que recebe entregas e um SMT
 | `e2e/`             | Specs Playwright + servidor de dublê                                  | Fluxos completos por HTTP real, inclusive a varredura do cron via `__scheduled` |
 | `test/`            | Vitest: unidade + integração sobre D1 (Miniflare)                     | Mais rápido e afiado que e2e para backoff e aluguel de fila                     |
 
-Por que fila de reentrega em D1 em vez de Queues/Durable Objects: o horário precisa que tentativas e agenda sejam **linhas consultáveis** para desenhar e auditar; a varredura do cron aluga as vencidas num comando só. Por que Standard Webhooks: uma especificação que o receptor verifica com o SDK enviado. Por que só Recursive: uma fonte variável cobre interface e dados monoespaçados sem carregar duas famílias.
+Por que fila de reentrega em D1 em vez de Queues/Durable Objects: o log precisa que tentativas e agenda sejam **linhas consultáveis** para desenhar e auditar; a varredura do cron aluga as vencidas num comando só. Por que Standard Webhooks: uma especificação que o receptor verifica com o SDK enviado. Por que Geist e Geist Mono: duas fontes variáveis locais (OFL) cobrem a interface e os cabeçalhos assinados, sem CDN. Os ícones vêm do pacote Lucide, embutidos no build.
 
 ## Idiomas
 
@@ -238,7 +239,7 @@ Inglês é o padrão; Português e Espanhol vêm no seletor (guardado por navega
 
 ## Perguntas frequentes
 
-**O horário é só um gráfico?** Não — a lista embaixo da grade mostra as mesmas entregas em texto, e a gaveta tem a tentativa inteira. A grade nunca carrega informação sozinha.
+**A grade de tempo é a única visão?** Não — o log lista as mesmas entregas em texto, e a gaveta tem a tentativa inteira. A grade nunca carrega informação sozinha.
 
 **E se um destino cair por horas?** O recuo estica até 10 h; nada se perde com o destino pausado — os eventos ficam retidos e retomam na ordem.
 
@@ -254,7 +255,9 @@ Inglês é o padrão; Português e Espanhol vêm no seletor (guardado por navega
 
 ## Rotas (roadmap)
 
-- [x] Grade, lista e gaveta do horário
+- [x] Log de entregas, grade de tempo e gaveta
+- [x] Remarcar ou cancelar repetição agendada
+- [x] Cancelar pedido e recibo
 - [x] Fila de reentrega com aluguel e recuo
 - [x] Rotação de segredo com janela de duas assinaturas
 - [x] Comprovantes públicos
@@ -280,5 +283,5 @@ O Nuncia guarda o necessário para assinar e reentregar: corpos de evento, códi
 ---
 
 <div align="center">
-<sub>Nuncia — o horário gráfico que prova os seus webhooks. Feito por <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
+<sub>Nuncia — webhooks assinados, repetidos e registrados. Feito por <a href="https://edsondev.com.br">Edson Cantuaria</a>.</sub>
 </div>

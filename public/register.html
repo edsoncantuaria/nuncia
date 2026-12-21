@@ -7,7 +7,7 @@
     <meta name="description" content="Create a Nuncia account and send a first signed test event." />
     <link rel="icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href="/fonts/recursive-latin-mono-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/css/auth.css" />
     <link rel="stylesheet" href="/css/product.css" />
@@ -15,11 +15,13 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="auth-top">
-      <div data-brand></div>
-      <div data-alt></div>
-    </header>
-    <main id="main" class="auth-main"></main>
-    <noscript><p>Nuncia needs JavaScript to draw the timetable.</p></noscript>
+    <div class="auth-shell">
+      <aside class="auth-aside" data-aside aria-hidden="true"></aside>
+      <div class="auth-pane">
+        <header class="auth-top"><div data-alt></div></header>
+        <main id="main" class="auth-main"></main>
+      </div>
+    </div>
+    <noscript><p>Nuncia needs JavaScript to run.</p></noscript>
   </body>
 </html>

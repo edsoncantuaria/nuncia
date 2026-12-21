@@ -183,3 +183,45 @@ describe('plan limits', () => {
     expect((await ana.call('POST', '/api/keys', { name: 'three' })).status).toBe(402);
   });
 });
+
+describe('orders: cancel and receipt', () => {
+  const orderId = async () => {
+    const found = await ana.call<{ orders: { id: string }[] }>('GET', '/api/billing');
+    return found.body.orders[0]?.id ?? '';
+  };
+
+  it('refuses to cancel while a checkout is live, cancels it once it expired, and opens a fresh order after', async () => {
+    await checkout();
+    const id = await orderId();
+    const live = await ana.call<{ error: string }>('POST', `/api/billing/orders/${id}/cancel`, {});
+    expect(live.status).toBe(409);
+    expect(live.body.error).toBe('order_checkout_active');
+    world.time += 25 * 3_600_000;
+    expect((await ana.call('POST', `/api/billing/orders/${id}/cancel`, {})).status).toBe(200);
+    expect((await summary()).orders[0]?.status).toBe('cancelled');
+    expect((await ana.call('POST', `/api/billing/orders/${id}/cancel`, {})).status).toBe(409);
+    await checkout();
+    expect((await summary()).orders).toHaveLength(2);
+  });
+
+  it('never cancels an order that has a payment, and gives a receipt for it', async () => {
+    await checkout({ amountCents: 60000 });
+    const id = await orderId();
+    await paid(paymentId(), 60000);
+    const refused = await ana.call<{ error: string }>('POST', `/api/billing/orders/${id}/cancel`, {});
+    expect(refused.body.error).toBe('order_has_payments');
+    const receipt = await ana.call<{ paidCents: number; payments: { provider: string; amountCents: number }[] }>(
+      'GET',
+      `/api/billing/orders/${id}/receipt`,
+    );
+    expect(receipt.body).toMatchObject({ paidCents: 60000, payments: [{ provider: 'stripe', amountCents: 60000 }] });
+  });
+
+  it('keeps orders and receipts inside their workspace', async () => {
+    await checkout();
+    const id = await orderId();
+    const eve = client(world, (await signUp(world, 'eve@other.test')).cookie);
+    expect((await eve.call('POST', `/api/billing/orders/${id}/cancel`, {})).status).toBe(404);
+    expect((await eve.call('GET', `/api/billing/orders/${id}/receipt`)).status).toBe(404);
+  });
+});

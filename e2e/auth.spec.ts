@@ -18,14 +18,14 @@ test('the forms refuse what the server would refuse', async ({ page }) => {
   await page.fill('#name', 'A');
   await page.fill('#email', 'not-an-email');
   await page.fill('#newpass', 'short');
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await expect(page.locator('.err').first()).not.toHaveText('');
   await expect(page).not.toHaveURL(/timetable/);
 
   await page.fill('#name', 'Ana Duarte');
   await page.fill('#email', newEmail());
   await page.fill('#newpass', 'a-password-of-twelve');
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await page.waitForURL(/\/timetable/);
 });
 
@@ -36,7 +36,7 @@ test('a wrong password is refused and the timetable page redirects', async ({ pa
   await stranger.waitForURL(/signin/);
   await stranger.fill('#email', 'nobody@example.test');
   await stranger.fill('#password', 'whatever-long');
-  await stranger.click('.arrival .btn');
+  await stranger.click('.auth-main form .btn');
   await expect(stranger.getByRole('status')).toContainText(/do not match|não conferem/);
   await stranger.context().close();
 });
@@ -47,7 +47,7 @@ test('recovery sends a real one-use link and the new password signs in', async (
 
   await page.goto('/recover.html');
   await page.fill('#email', email);
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await expect(page.locator('h1')).toContainText(/Link on its way/i);
 
   const mail = (await emails(request)).at(-1);
@@ -58,14 +58,14 @@ test('recovery sends a real one-use link and the new password signs in', async (
   await page.goto('/');
   await page.goto(link as string);
   await page.fill('#newpass', 'the-replacement-key');
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await expect(page.locator('h1')).toContainText(/Password saved/i);
 
   // The link was single use: opening it again cannot set another password.
   await page.goto('/');
   await page.goto(link as string);
   await page.fill('#newpass', 'a-third-password-x');
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await expect(page.getByRole('status')).toContainText(/already used or has expired/i);
 
   await signIn(page, email, 'the-replacement-key');
@@ -74,7 +74,7 @@ test('recovery sends a real one-use link and the new password signs in', async (
 test('recovery of an unknown address answers the same way', async ({ page, request }) => {
   await page.goto('/recover.html');
   await page.fill('#email', 'ghost@example.test');
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await expect(page.locator('h1')).toContainText(/Link on its way/i);
   expect((await emails(request)).filter((mail) => mail.to === 'ghost@example.test')).toHaveLength(0);
 });

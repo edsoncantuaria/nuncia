@@ -61,6 +61,10 @@ function showDrawer(detail: Detail) {
   openDrawer(drawer, detail, data.now, canSend, {
     close: () => void select(null),
     redeliver,
+    refresh: async (id) => {
+      await load();
+      await select(id, false);
+    },
     pick: (attempt) => {
       view.attempt = attempt;
       draw();
@@ -81,8 +85,8 @@ async function select(id: string | null, scroll = true) {
   try {
     const detail = await fetchDetail(id);
     view.attempt = Math.max(0, detail.attempts.length - 1);
-    render();
     showDrawer(detail);
+    render();
   } catch (error) {
     view.selected = null;
     return toastError(error);

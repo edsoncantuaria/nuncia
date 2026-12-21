@@ -21,6 +21,7 @@ export const destinationInput = z.object({
 
 export const testInput = z.object({ destinationId: z.string().min(1, 'required') });
 export const redeliverInput = z.object({ ids: z.array(z.string().max(60)).min(1, 'required').max(200, 'too_long') });
+export const rescheduleInput = z.object({ minutes: z.number().int().min(1, 'required').max(10_080, 'too_long') });
 export const proofInput = z.object({ ttlDays: z.union([z.literal(1), z.literal(7), z.literal(30)]) });
 export const inviteInput = z.object({
   name,

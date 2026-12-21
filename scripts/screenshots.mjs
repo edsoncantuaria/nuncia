@@ -13,6 +13,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const SEED_PASSWORD = randomUUID();
 const PERSIST = '.wrangler/screenshots';
 const WIDTHS = [390, 768, 1366, 1440];
+const OUT = process.env.SHOTS_DIR ?? 'capturas';
 
 const APP = [
   ['timetable', WIDTHS],
@@ -75,7 +76,7 @@ try {
   }
   if (!up) throw new Error('wrangler dev did not come up');
 
-  mkdirSync('capturas', { recursive: true });
+  mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
 
   const capture = async (screen, widths, signedIn, override) => {
@@ -109,7 +110,7 @@ try {
       }
       await page.evaluate('document.fonts.ready');
       await page.waitForTimeout(400);
-      await page.screenshot({ path: `capturas/${screen}-${width}.png`, animations: 'disabled' });
+      await page.screenshot({ path: `${OUT}/${screen}-${width}.png`, animations: 'disabled' });
       await context.close();
     }
   };
@@ -118,7 +119,7 @@ try {
   for (const [screen, widths, override] of APP) await capture(screen, widths, true, override);
 
   await browser.close();
-  process.stdout.write(`capturas written to ./capturas\n`);
+  process.stdout.write(`captures written to ./${OUT}\n`);
 } finally {
   if (server.pid) {
     try {

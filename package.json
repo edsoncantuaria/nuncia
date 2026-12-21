@@ -9,6 +9,7 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "icons": "node scripts/build-icons.mjs",
     "build:client": "node scripts/build-client.mjs",
     "dev": "wrangler dev --local --port 8787 --test-scheduled",
     "db:migrate:local": "wrangler d1 migrations apply nuncia --local",
@@ -29,19 +30,21 @@
   "dependencies": {
     "drizzle-orm": "^0.44.7",
     "hono": "^4.13.24",
-    "morphicons": "2.0.2",
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@cloudflare/workers-types": "^4.20260702.1",
     "@eslint/js": "^9.39.5",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.8",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "globals": "^16.5.0",
+    "lucide-static": "1.94.0",
     "miniflare": "^4.20260730.0",
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",

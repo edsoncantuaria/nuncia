@@ -1,6 +1,7 @@
 /** The list under the grid: the text equivalent of every trip, with filter chips and the bulk action. */
 import { t, type Key } from '../i18n';
 import { $, esc } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { clock } from '../lib/format';
 import { badge, standing, type Message } from '../lib/model';
 import { menu, type MenuItem } from '../lib/overlay';
@@ -42,7 +43,7 @@ function emptyRow(data: Data, view: View, canSend: boolean): string {
 
 function chip(kind: string, label: string, count?: number): string {
   const n = count !== undefined ? ` <span class="mono chip-n">${count}</span>` : '';
-  return `<span class="chip" data-chip="${kind}"><span>${esc(label)}${n}</span><button type="button" class="chip-x" data-rm="${kind}" aria-label="${esc(t('tt.removeFilter', { name: label }))}">×</button></span>`;
+  return `<span class="chip" data-chip="${kind}"><span>${esc(label)}${n}</span><button type="button" class="chip-x" data-rm="${kind}" aria-label="${esc(t('tt.removeFilter', { name: label }))}">${icon('x', 12)}</button></span>`;
 }
 
 export function renderChips(data: Data, view: View) {

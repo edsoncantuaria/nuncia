@@ -4,6 +4,8 @@ import type { Services, SessionUser } from '../env';
 
 export type Action =
   | 'redelivered'
+  | 'retry_cancelled'
+  | 'retry_rescheduled'
   | 'test_sent'
   | 'destination_added'
   | 'destination_changed'
@@ -20,7 +22,8 @@ export type Action =
   | 'key_revoked'
   | 'inbound_reset'
   | 'exported'
-  | 'checkout_started';
+  | 'checkout_started'
+  | 'order_cancelled';
 
 export async function record(services: Services, user: SessionUser, action: Action, subject = ''): Promise<void> {
   await services.db

@@ -40,7 +40,7 @@ export async function register(page: Page, email = newEmail(), name = 'Ana Duart
   await page.fill('#name', name);
   await page.fill('#email', email);
   await page.fill('#newpass', PASSWORD);
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await page.waitForURL(/\/timetable/);
   return email;
 }
@@ -49,7 +49,7 @@ export async function signIn(page: Page, email: string, password = PASSWORD): Pr
   await page.goto('/signin.html');
   await page.fill('#email', email);
   await page.fill('#password', password);
-  await page.click('.arrival .btn');
+  await page.click('.auth-main form .btn');
   await page.waitForURL(/\/timetable/);
 }
 
