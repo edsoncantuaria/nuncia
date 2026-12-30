@@ -271,7 +271,7 @@ O `test:e2e` sobe os próprios dublês: um endpoint que recebe entregas e um SMT
 | `e2e/`             | Specs Playwright + servidor de dublê                                  | Fluxos completos por HTTP real, inclusive a varredura do cron via `__scheduled` |
 | `test/`            | Vitest: unidade + integração sobre D1 (Miniflare)                     | Mais rápido e afiado que e2e para backoff e aluguel de fila                     |
 
-Por que fila de reentrega em D1 em vez de Queues/Durable Objects: o log precisa que tentativas e agenda sejam **linhas consultáveis** para desenhar e auditar; a varredura do cron aluga as vencidas num comando só. Por que Standard Webhooks: uma especificação que o receptor verifica com o SDK enviado. Por que Geist e Geist Mono: duas fontes variáveis locais (OFL) cobrem a interface e os cabeçalhos assinados, sem CDN. Os ícones vêm do pacote Lucide, embutidos no build.
+Por que fila de reentrega em D1 em vez de Queues/Durable Objects: o log precisa que tentativas e agenda sejam **linhas consultáveis** para desenhar e auditar; a varredura do cron aluga as vencidas num comando só. Por que Standard Webhooks: uma especificação que o receptor verifica com o SDK enviado. Por que Geist e Geist Mono: duas fontes variáveis locais (OFL) cobrem a interface e os cabeçalhos assinados, sem CDN. Os ícones são do Remix Icon (Apache-2.0, `public/licenses/`), embutidos no build.
 
 ## Idiomas
 

@@ -1,11 +1,10 @@
-/** Sign in, registration and recovery: a form pane beside a record of one delivery. */
+/** Sign in, registration and recovery: one centred card. */
 import { lang, t, type Key } from '../i18n';
 import { api, ApiError } from '../lib/api';
 import { $, $$, esc } from '../lib/dom';
 import { check, rules, values, type Rules } from '../lib/form';
 import { showFieldErrors, toastError } from '../lib/overlay';
 import { applyTheme, bindControls, brand, languagePicker, publicShell } from '../lib/shell';
-import { icon } from '../lib/icons';
 
 type Kind = 'login' | 'register' | 'recover' | 'reset';
 
@@ -73,7 +72,7 @@ const page = PAGES[kind];
 const main = $('#main');
 
 function panel(title: string, html: string) {
-  main.innerHTML = `<h1 tabindex="-1">${title}</h1><div class="notice">${html}</div>`;
+  main.innerHTML = `${brand('/')}<h1 tabindex="-1">${title}</h1><div class="notice">${html}</div>`;
   $('h1', main).focus();
 }
 
@@ -88,31 +87,13 @@ function fieldRow(name: FieldName): string {
     <div class="pw"><input id="${name}" name="${name}" type="${f.type}" autocomplete="${f.auto}">${toggle}</div>${hint}<span class="err" aria-live="polite"></span></div>`;
 }
 
-/** Decorative record of one delivery, the same one the landing console plays. */
-function aside(): string {
-  const rows = [
-    ['con.attempt', 1, '503', 'wait'],
-    ['con.attempt', 2, t('con.timeout'), 'wait'],
-    ['con.attempt', 3, '200', 'ok'],
-  ] as const;
-  const list = rows
-    .map(
-      ([key, n, code, cls]) =>
-        `<li class="${cls}"><span class="mono">${t(key, { n })}</span><strong class="mono">${code}</strong></li>`,
-    )
-    .join('');
-  return `${brand('/')}<div class="auth-record"><p class="mono">POST https://billing.example.com/hooks</p>
-    <ol>${list}</ol><p class="ok-line">${icon('shield-check', 18)}${t('con.valid')}</p></div><p class="auth-claim">${t('land.title')}</p>`;
-}
-
 function render() {
   document.title = `${t(`auth.${kind}.title`)} · Nuncia`;
   $('[data-alt]').innerHTML =
     `<div class="end">${languagePicker()}<a class="link-btn" href="${page.alt[0]}">${t(page.alt[1])}</a></div>`;
-  $('[data-aside]').innerHTML = aside();
   bindControls(document.body);
   const extra = kind === 'login' ? `<a class="link-btn" href="/recover">${t('auth.forgot')}</a>` : '';
-  main.innerHTML = `<h1>${t(`auth.${kind}.title`)}</h1>
+  main.innerHTML = `${brand('/')}<h1>${t(`auth.${kind}.title`)}</h1>
     <form novalidate>${page.fields.map(fieldRow).join('')}<button class="btn wide-btn">${t(`auth.${kind}.button`)}</button></form><div class="below">${extra}</div>`;
 }
 

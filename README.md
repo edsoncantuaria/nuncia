@@ -272,7 +272,7 @@ npm run screenshots  # records capturas/ from its own local server
 | `e2e/`             | Playwright specs + stub server                                    | Full flows over real HTTP, including the cron sweep via `__scheduled` |
 | `test/`            | Vitest: unit + integration over Miniflare D1                      | Faster and sharper than e2e for backoff and leasing rules             |
 
-Why a D1 retry queue instead of Queues/Durable Objects: the delivery log needs the attempts and the schedule to be **queryable rows** for drawing and audit; the cron sweep leases due rows in one statement. Why Standard Webhooks: a spec receivers can verify with the shipped SDK. Why Geist and Geist Mono: two self-hosted variable fonts (OFL) cover the interface and the signed headers, with no CDN. Icons come from the Lucide package, embedded at build.
+Why a D1 retry queue instead of Queues/Durable Objects: the delivery log needs the attempts and the schedule to be **queryable rows** for drawing and audit; the cron sweep leases due rows in one statement. Why Standard Webhooks: a spec receivers can verify with the shipped SDK. Why Geist and Geist Mono: two self-hosted variable fonts (OFL) cover the interface and the signed headers, with no CDN. Icons are Remix Icon (Apache-2.0, `public/licenses/`), embedded at build.
 
 ## i18n
 

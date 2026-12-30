@@ -1,8 +1,9 @@
 import { t, type Key } from '../i18n';
-import { api } from '../lib/api';
+import { api, isAbort, latest } from '../lib/api';
 import { $, esc } from '../lib/dom';
 import { clock } from '../lib/format';
 import { copy, dialog, menu, toast, toastError } from '../lib/overlay';
+import { loadError } from '../lib/load-error';
 import { appShell } from '../lib/shell';
 import { confirmRemoval } from '../views/confirm';
 
@@ -49,12 +50,33 @@ function render() {
     `<li><div><p>${t('conn.nomatch')}</p><button class="link-btn" data-act="clear">${t('clear')}</button></div></li>`;
 }
 
+const request = latest();
+
 async function load() {
-  const data = await api<{ inbound: string | null; workspaceId: string; connectors: Connector[] }>('/api/connectors');
-  workspaceId = data.workspaceId;
-  connectors = data.connectors;
-  inbound = data.inbound;
-  render();
+  try {
+    const data = await api<{ inbound: string | null; workspaceId: string; connectors: Connector[] }>(
+      '/api/connectors',
+      'GET',
+      undefined,
+      request(),
+    );
+    workspaceId = data.workspaceId;
+    connectors = data.connectors;
+    inbound = data.inbound;
+    render();
+  } catch (error) {
+    if (!isAbort(error)) throw error;
+  }
+}
+
+/** First load of the screen: a failure keeps the page and offers another try. */
+async function start() {
+  try {
+    await load();
+  } catch {
+    $('#list').innerHTML = `<li>${loadError()}</li>`;
+    $('#again').addEventListener('click', () => void start());
+  }
 }
 
 function contract(c: Connector) {
@@ -133,4 +155,4 @@ $('#q').addEventListener('input', (e) => {
   query = (e.target as HTMLInputElement).value;
   render();
 });
-await load().catch(toastError);
+await start();

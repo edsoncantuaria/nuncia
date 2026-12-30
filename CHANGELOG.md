@@ -7,10 +7,10 @@ All notable changes to Nuncia are documented here. The format follows [Keep a Ch
 ### Changed
 
 - **Renamed to Nuncia** (was Relvo, which collides with the integration router relvo.si and the Relvo ERP). Product, repo, SDK package, session cookie, D1 database name, env prefix and docs follow the new name; the `webhook-*` headers are the open Standard Webhooks ones and are unchanged.
-- **New identity:** coral field (#FF6B4F) over ink (#11161D) and cold paper (#F3F5F7), Geist and Geist Mono (OFL, self-hosted, no CDN), 3px radius, Lucide icons embedded at build. Morphicons removed.
-- **Navigation:** the top bar became a collapsible ink sidebar (labelled groups, no counters, icon rail with tooltips, state remembered); a bottom bar on phones.
-- **Landing:** a delivery console that runs the product's real rules in the browser — Standard Webhooks HMAC, the backoff table and the receiver check (with a tamper switch) — plus proof, inbound connectors, the real retry ladder, plan limits from the code and a disclosure FAQ.
-- **Access pages:** form column beside a record of one delivery; the station-line form is gone.
+- **New identity:** monochrome steel ink (#1C2430) on ice paper (#F5F7FA) with a burnt signal orange (#B93815) for the HMAC signature, focus and the active item; dark plate only for the delivery console and code. Geist and Geist Mono (OFL, self-hosted, no CDN), 3px radius, 1px rules. Remix Icon 4.8.0 line glyphs (Apache-2.0, pinned: later releases ship under a different licence) embedded at build. New favicon and theme colour.
+- **Navigation:** light collapsible sidebar (228px / 60px rail with tooltips, state remembered) with the Operate and Reference groups; account and sign out moved to an account menu; a bottom bar on phones.
+- **Landing:** technical spec sheet — headline beside a card with the three signed headers, then the delivery console in three columns at full width, running the product's real rules in the browser; retry ladder, connectors, proof, plan limits from the code and a disclosure FAQ.
+- **Access pages:** one centred card.
 - **Controls:** every control is custom (button, input, textarea, combobox, checkbox, radio, switch, tooltip, menu, dialog, toast, disclosure); no native select, details, title tooltip or alert/confirm/prompt remains.
 
 ### Added
@@ -21,6 +21,10 @@ All notable changes to Nuncia are documented here. The format follows [Keep a Ch
 
 ### Fixed
 
+- Rate limits read `cf-connecting-ip` first and then the right-most `x-forwarded-for` hop.
+- Outdated requests are cancelled; a dropped connection keeps the session and offers another try.
+- Dialogs and the delivery drawer lock the page behind them; each panel scrolls on its own.
+- The sidebar no longer covers the documentation page for a signed-in reader.
 - The time grid no longer draws negative shapes while hidden on a phone.
 - Mobile delivery rows no longer inherit the table cell borders.
 

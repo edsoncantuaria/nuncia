@@ -8,9 +8,13 @@ const info = (pop: string, label: string) =>
   `<button class="info" data-pop="${pop}" aria-label="${label}" aria-expanded="false"></button>`;
 
 function story(): string {
+  const headers = ['id', 'timestamp', 'signature']
+    .map((name) => `<div><dt>webhook-${name}</dt><dd data-signed="${name}"></dd></div>`)
+    .join('');
   return `<section class="hero" id="story" aria-labelledby="headline">
-    <h1 id="headline">${t('land.title')}</h1>
-    <div class="hero-row"><p class="lead">${t('land.lead')}</p><a class="btn" href="/register">${t('land.start')}${icon('arrow-right', 16)}</a></div>
+    <div class="spec-head"><div><p class="seal mono">STANDARD WEBHOOKS · HMAC-SHA256</p><h1 id="headline">${t('land.title')}</h1>
+    <p class="lead">${t('land.lead')}</p><p class="cta"><a class="btn" href="/register">${t('land.start')}${icon('arrow-right', 16)}</a><a class="btn ghost" href="/docs">${t('land.verify.link')}</a></p></div>
+    <div class="signed"><h2>${t('con.sig')} · ${t('con.example')}</h2><dl class="mono">${headers}</dl></div></div>
     <div id="console"></div></section>`;
 }
 
@@ -20,7 +24,7 @@ function proof(): string {
       .map((n) => `<li>${icon(mark, 16)}${t(`land.proof.${kind === 'sees' ? 's' : 'n'}${n}` as Key)}</li>`)
       .join('')}</ul></div>`;
   return `<section class="band enter" id="proof"><div class="split"><div><p class="kicker mono">${t('nav.proof')}</p><h2>${t('land.proof.title')}</h2><p>${t('land.proof.body')}</p>
-    <a class="link-btn" href="/proof#sample">${icon('receipt-text', 16)}${t('land.proof.link')}</a></div>
+    <a class="link-btn" href="/proof#sample">${icon('receipt', 16)}${t('land.proof.link')}</a></div>
     <div class="sheet" aria-label="${t('land.proof.label')}">${list('sees', 'check')}${list('never', 'ban')}</div></div></section>`;
 }
 
@@ -48,7 +52,7 @@ function connectors(): string {
   const rows = PROVIDERS.map(
     ([name, id]) => `<li><strong>${name}</strong><span>${t(`conn.does.${id}`)}</span></li>`,
   ).join('');
-  return `<section class="band enter" id="connectors"><p class="kicker mono">${t('nav.connectors')}</p><h2>${t('land.conn.title')}</h2><p class="muted">${t('land.conn.body')}</p><ul class="inbound">${rows}</ul></section>`;
+  return `<section class="enter" id="connectors"><p class="kicker mono">${t('nav.connectors')}</p><h2>${t('land.conn.title')}</h2><p class="muted">${t('land.conn.body')}</p><ul class="inbound">${rows}</ul></section>`;
 }
 
 /** Bar widths follow the real waits on a log scale, so 30 s and 10 h both stay readable. */
@@ -58,7 +62,7 @@ function backoff(): string {
     const width = (Math.log(wait) / longest).toFixed(3);
     return `<li data-w="${width}"><span class="mono">${t('land.how.step', { n: i + 1 })}</span><span class="rung"><i></i></span><strong class="mono">${waitText(wait)}</strong></li>`;
   }).join('');
-  return `<section class="enter" id="how"><div class="split"><div><p class="kicker mono">${MAX_ATTEMPTS} × POST</p><h2>${t('land.how.title')}</h2><p>${t('land.how.body')}</p></div>
+  return `<section class="band enter" id="how"><div class="split"><div><p class="kicker mono">${MAX_ATTEMPTS} × POST</p><h2>${t('land.how.title')}</h2><p>${t('land.how.body')}</p></div>
     <div><ol class="ladder">${steps}</ol><p class="small muted">${t('land.how.final')}</p></div></div></section>`;
 }
 
@@ -90,4 +94,4 @@ function pricing(): string {
     <section class="enter" id="faq"><h2>${t('land.faq.title')}</h2><div class="accs">${faq()}</div></section>`;
 }
 
-export const sections = () => story() + proof() + verify() + connectors() + backoff() + pricing();
+export const sections = () => story() + backoff() + connectors() + proof() + verify() + pricing();

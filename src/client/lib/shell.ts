@@ -1,10 +1,11 @@
 /** Top bar, theme, language and the skip link, rendered once per page. */
 import { lang, LANGS, setLang, t, type Key, type Lang } from '../i18n';
-import { api } from './api';
+import { api, ApiError } from './api';
 import { $, esc } from './dom';
 import type { Session } from './model';
 import { icon, type IconName } from './icons';
-import { installPopovers } from './overlay';
+import { loadError } from './load-error';
+import { installPopovers, menu, toastError } from './overlay';
 
 const SIDE_KEY = 'nuncia-side';
 
@@ -29,17 +30,16 @@ const APP_NAV: { group: Key; links: Link[] }[] = [
     links: [
       { href: '/timetable', key: 'nav.timetable', icon: 'activity' },
       { href: '/destinations', key: 'nav.destinations', icon: 'webhook' },
-      { href: '/connectors', key: 'nav.connectors', icon: 'plug-zap' },
+      { href: '/connectors', key: 'nav.connectors', icon: 'plug' },
     ],
   },
   { group: 'nav.g.reference', links: [{ href: '/docs', key: 'nav.docs', icon: 'book-open' }] },
-  { group: 'nav.g.workspace', links: [{ href: '/account', key: 'nav.account', icon: 'settings' }] },
 ];
 const SITE_NAV: Link[] = [
-  { href: '/#proof', key: 'nav.proof', icon: 'badge-check' },
-  { href: '/#connectors', key: 'nav.connectors', icon: 'plug-zap' },
+  { href: '/#proof', key: 'nav.proof', icon: 'badge' },
+  { href: '/#connectors', key: 'nav.connectors', icon: 'plug' },
   { href: '/docs', key: 'nav.docs', icon: 'book-open' },
-  { href: '/#pricing', key: 'nav.pricing', icon: 'credit-card' },
+  { href: '/#pricing', key: 'nav.pricing', icon: 'card' },
 ];
 
 export const brand = (href: string) =>
@@ -61,22 +61,45 @@ export function languagePicker(): string {
 
 const here = () => location.pathname.replace(/\.html$/, '');
 
+/** Workspace and person; opens the menu that holds the account page and sign out. */
+function accountButton(session: Session): string {
+  // Named by its own content: the rail and the phone bar hide the text visually, not from assistive technology.
+  return `<button type="button" class="who" data-account aria-haspopup="menu" aria-expanded="false" data-tip="${t('nav.account')}">${icon('account', 20)}<span class="who-text"><strong>${esc(session.workspace)}</strong> <span>${esc(session.name)} · ${t(`role.${session.role}` as Key)}</span> <span class="sr">${t('nav.accountMenu')}</span></span></button>`;
+}
+
+async function signOut() {
+  try {
+    await api('/api/auth/logout', 'POST', {});
+    location.assign('/');
+  } catch (error) {
+    toastError(error);
+  }
+}
+
+function bindAccount(header: HTMLElement) {
+  const button = header.querySelector<HTMLButtonElement>('[data-account]');
+  button?.addEventListener('click', () =>
+    menu(button, [
+      { label: t('nav.account'), run: () => location.assign('/account') },
+      { label: t('acc.signout'), run: () => void signOut() },
+    ]),
+  );
+}
+
 function appMarkup(session: Session | null): string {
   const link = ({ href, key, icon: name }: Link) =>
     `<a href="${href}" data-tip="${t(key)}"${href === here() ? ' aria-current="page"' : ''}>${icon(name, 18)}<span>${t(key)}</span></a>`;
   const nav = APP_NAV.map(({ group, links }) => `<p class="nav-group">${t(group)}</p>${links.map(link).join('')}`).join(
     '',
   );
-  const who = session
-    ? `<p class="who"><strong>${esc(session.workspace)}</strong>${esc(session.name)} · ${t(`role.${session.role}` as Key)}</p>`
-    : '';
+  const who = session ? accountButton(session) : '';
   const demo = session?.demo
     ? `<button class="demo-tag" data-pop="demo" aria-expanded="false">${icon('info', 14)}<span>${t('demo.tag')}</span></button>`
     : '';
   return `${brand('/timetable')}
     <button class="menu-toggle icon-btn" aria-expanded="false" aria-controls="nav" aria-label="${t('menu')}">${icon('menu', 20)}</button>
     <nav id="nav" aria-label="${t('nav.main')}">${nav}</nav>
-    <div class="end">${who}${demo}${languagePicker()}<button class="side-toggle" type="button" data-side-toggle data-tip="${t('nav.collapse')}" aria-label="${t('nav.collapse')}">${icon('panel-left-close', 18)}<span class="label full-only">${t('nav.collapse')}</span></button></div>`;
+    <div class="end">${who}${demo}${languagePicker()}<button class="side-toggle" type="button" data-side-toggle data-tip="${t('nav.collapse')}" aria-label="${t('nav.collapse')}">${icon('panel-close', 18)}<span class="label full-only">${t('nav.collapse')}</span></button></div>`;
 }
 
 function siteMarkup(): string {
@@ -129,7 +152,7 @@ function bindSidebar(header: HTMLElement) {
     toggle.setAttribute('aria-label', label);
     toggle.dataset.tip = label;
     toggle.querySelector('.label')!.textContent = label;
-    toggle.querySelector('.ic')!.outerHTML = icon(rail ? 'panel-left-open' : 'panel-left-close', 18);
+    toggle.querySelector('.ic')!.outerHTML = icon(rail ? 'panel-open' : 'panel-close', 18);
     try {
       localStorage.setItem(SIDE_KEY, rail ? 'rail' : 'open');
     } catch {
@@ -137,7 +160,7 @@ function bindSidebar(header: HTMLElement) {
     }
   });
   if (document.documentElement.dataset.side === 'rail' && toggle) {
-    toggle.querySelector('.ic')!.outerHTML = icon('panel-left-open', 18);
+    toggle.querySelector('.ic')!.outerHTML = icon('panel-open', 18);
     toggle.setAttribute('aria-label', t('nav.expand'));
     toggle.dataset.tip = t('nav.expand');
     toggle.querySelector('.label')!.textContent = t('nav.expand');
@@ -153,7 +176,11 @@ export function mountHeader(kind: 'app' | 'site', session: Session | null = null
     menuButton.setAttribute('aria-expanded', String(header.classList.toggle('open'))),
   );
   bindControls(header);
-  if (kind === 'app') bindSidebar(header);
+  if (kind === 'app') {
+    bindSidebar(header);
+    bindAccount(header);
+    document.body.classList.add('app-page');
+  }
 }
 
 function localiseShell() {
@@ -161,14 +188,28 @@ function localiseShell() {
   if (skip) skip.textContent = t('skip');
 }
 
+/** A dropped connection is not a sign out: the page waits for the person to try again. */
+async function loadSession(): Promise<Session> {
+  for (;;) {
+    try {
+      return await api<Session>('/api/auth/session');
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'signed_out') throw error;
+      const main = $('#main');
+      main.innerHTML = loadError();
+      await new Promise((resolve) => $('#again', main).addEventListener('click', resolve, { once: true }));
+      main.replaceChildren();
+    }
+  }
+}
+
 /** Pages of the app: loads the session (or goes to sign in) and draws the header. */
 export async function appShell(): Promise<Session> {
   applyTheme();
   localiseShell();
   installPopovers();
-  const session = await api<Session>('/api/auth/session');
+  const session = await loadSession();
   mountHeader('app', session);
-  document.body.classList.add('app-page');
   return session;
 }
 

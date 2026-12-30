@@ -5,6 +5,7 @@ import { check, field, rules, values } from '../lib/form';
 import { showFieldErrors, toastError } from '../lib/overlay';
 import { brand, mountHeader, publicShell } from '../lib/shell';
 import { mountConsole } from '../views/console';
+import { signEvent } from '../views/console-run';
 import { sections } from '../views/landing-sections';
 
 publicShell();
@@ -15,7 +16,16 @@ $('.foot').innerHTML = `${brand('/')}<p class="small">${t('land.foot')} ${t('lan
 
 for (const step of $$('[data-w]')) step.style.setProperty('--w', step.dataset.w ?? '1');
 mountConsole($('#console'));
+void fillSignedCard();
 bindAccordions();
+
+/** The header card shows a signature computed here by the product's own rule, over the sample secret. */
+async function fillSignedCard() {
+  const { id, timestamp, header } = await signEvent('invoice.paid');
+  for (const [name, value] of Object.entries({ id, timestamp, signature: header })) {
+    $(`[data-signed="${name}"]`).textContent = String(value);
+  }
+}
 
 /** FAQ disclosure: buttons with aria-expanded, no native details element. */
 function bindAccordions() {

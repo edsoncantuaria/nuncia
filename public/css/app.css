@@ -8,11 +8,11 @@
   fill: var(--surface);
 }
 .board .rail {
-  stroke: var(--grid);
+  stroke: var(--line);
   stroke-width: 1;
 }
 .board .hour {
-  stroke: var(--grid);
+  stroke: var(--line);
   stroke-width: 1;
 }
 .board .now {
@@ -30,11 +30,11 @@
   font-weight: 600;
 }
 .board .rail-name.failed {
-  fill: var(--fail);
+  fill: var(--danger);
   font-weight: 600;
 }
 .board .rail-name.retrying {
-  fill: var(--retry);
+  fill: var(--warn);
   font-weight: 600;
 }
 .board .now-name {
@@ -46,7 +46,7 @@
   font-weight: 600;
 }
 .board .next-name {
-  fill: var(--retry);
+  fill: var(--warn);
   font-weight: 600;
 }
 .trip {
@@ -63,19 +63,19 @@
   fill: var(--ink);
 }
 .trip .cross {
-  stroke: var(--fail);
+  stroke: var(--danger);
   stroke-width: 2.5;
 }
 .trip .leg.no,
 .trip .back {
-  stroke: var(--fail);
+  stroke: var(--danger);
 }
 .trip .wait {
-  stroke: var(--retry);
+  stroke: var(--warn);
   stroke-dasharray: 6 4;
 }
 .trip .planned {
-  stroke: var(--retry);
+  stroke: var(--warn);
   stroke-dasharray: 3 4;
 }
 .board .count,
@@ -87,7 +87,7 @@
   stroke-width: 18;
 }
 .trip .halo line {
-  stroke: var(--accent);
+  stroke: var(--signal);
   stroke-width: 14;
   stroke-opacity: 0.28;
   stroke-linecap: round;
@@ -106,18 +106,18 @@
   stroke-width: 14;
 }
 .trip:focus-visible .hit {
-  stroke: var(--accent);
+  stroke: var(--signal);
   stroke-opacity: 0.25;
 }
 .grow-x {
   transform-origin: left;
   transform-box: fill-box;
-  animation: grow-x 0.6s var(--ease);
+  animation: grow-x var(--t-slow) var(--ease);
 }
 .grow-y {
   transform-origin: top;
   transform-box: fill-box;
-  animation: grow-y 0.6s var(--ease);
+  animation: grow-y var(--t-slow) var(--ease);
 }
 @keyframes grow-x {
   from {
@@ -145,7 +145,7 @@
   padding: var(--s4) var(--s5) var(--s3);
   background: var(--surface);
   color: var(--ink);
-  border-bottom: 1px solid var(--grid);
+  border-bottom: 1px solid var(--line);
 }
 .page-head h1 {
   font-size: var(--t-h2);
@@ -167,10 +167,10 @@
   color: var(--ink);
 }
 .page-head .link-btn::before {
-  background: var(--accent);
+  background: var(--signal);
 }
 .page-head .link-btn:hover {
-  color: var(--accent);
+  color: var(--signal);
 }
 .windows {
   display: flex;
@@ -185,16 +185,16 @@
   min-height: 44px;
   background: none;
   border: 0;
-  border-bottom: 2px solid var(--grid);
+  border-bottom: 2px solid var(--line);
   font: inherit;
   color: var(--ink-2);
   opacity: 1;
   cursor: pointer;
 }
 .view-toggle button[aria-pressed='true'] {
-  background: var(--action);
-  color: var(--action-ink);
-  border-bottom: 4px solid var(--action-deep);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-bottom: 4px solid var(--accent-strong);
   border-radius: 0 0 0 0;
   font-weight: 600;
   opacity: 1;
@@ -209,7 +209,7 @@
   align-items: center;
   gap: var(--s2) var(--s4);
   padding: 0 var(--s5) var(--s2);
-  background: var(--bg-deep);
+  background: var(--console-bg);
   color: var(--surface);
 }
 
@@ -254,7 +254,7 @@
   gap: var(--s3);
   padding: var(--s4) var(--s5) var(--s3);
   background: var(--surface);
-  border-bottom: 2px solid var(--grid);
+  border-bottom: 2px solid var(--line);
 }
 .search {
   flex: 1 1 280px;
@@ -291,11 +291,11 @@
   margin-left: 4px;
 }
 .filters [data-f='retrying'] .n {
-  color: var(--retry);
+  color: var(--warn);
   font-weight: 600;
 }
 .filters [data-f='failed'] .n {
-  color: var(--fail);
+  color: var(--danger);
   font-weight: 600;
 }
 .sort {
@@ -329,7 +329,7 @@ th {
 td {
   padding: 0 var(--s3);
   height: 52px;
-  border-bottom: 1px solid var(--grid);
+  border-bottom: 1px solid var(--line);
 }
 th:first-child,
 td:first-child {
@@ -353,16 +353,16 @@ td:last-child {
   cursor: pointer;
 }
 .row-btn:hover {
-  color: var(--accent);
+  color: var(--signal);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 tbody tr:hover {
-  background: var(--band);
+  background: var(--surface-subtle);
 }
 tbody tr.selected {
-  background: var(--band);
-  box-shadow: inset 6px 0 0 var(--action);
+  background: var(--surface-subtle);
+  box-shadow: inset 6px 0 0 var(--accent);
 }
 .empty-row {
   padding: var(--s5);
@@ -394,22 +394,7 @@ tbody tr.selected {
   background: var(--surface);
   border-top: 4px solid var(--bg);
   box-shadow: 0 -12px 28px rgba(25, 20, 28, 0.14);
-  animation: rise 0.28s var(--ease);
-}
-@media (max-width: 700px) {
-  .drawer {
-    border-top-width: 6px;
-  }
-  .drawer-head {
-    background: var(--bg);
-    color: var(--surface);
-    margin: calc(-1 * var(--s3)) calc(-1 * var(--s5)) var(--s2);
-    padding: var(--s3) var(--s5) var(--s2);
-    border-radius: 0 0 0 0;
-  }
-  .drawer-head h2 {
-    color: var(--surface);
-  }
+  animation: rise var(--t-slow) var(--ease);
 }
 @keyframes rise {
   from {
@@ -459,7 +444,7 @@ body.with-drawer {
   list-style: none;
 }
 .tries li {
-  border-bottom: 1px solid var(--grid);
+  border-bottom: 1px solid var(--line);
 }
 .tries button {
   display: grid;
@@ -478,10 +463,10 @@ body.with-drawer {
   cursor: pointer;
 }
 .tries button:hover {
-  background: var(--band);
+  background: var(--surface-subtle);
 }
 .tries button[aria-pressed='true'] {
-  background: var(--band);
+  background: var(--surface-subtle);
   box-shadow: inset 4px 0 0 var(--ink);
 }
 .col-head {
@@ -505,15 +490,15 @@ body.with-drawer {
   min-width: 52px;
 }
 .tries .bad {
-  color: var(--fail);
+  color: var(--danger);
   font-weight: 600;
 }
 .tries .due {
-  color: var(--retry);
+  color: var(--warn);
   font-weight: 600;
 }
 pre {
-  background: var(--band);
+  background: var(--surface-subtle);
   padding: var(--s3);
   font-size: var(--t-micro);
   line-height: 1.6;
@@ -533,7 +518,7 @@ pre {
   justify-items: start;
 }
 .state.bad {
-  border-left-color: var(--fail);
+  border-left-color: var(--danger);
 }
 .skeleton {
   display: grid;
@@ -543,9 +528,9 @@ pre {
 .skeleton i {
   display: block;
   height: 56px;
-  border-top: 1px solid var(--grid);
-  border-bottom: 1px solid var(--grid);
-  background: linear-gradient(105deg, transparent 12%, var(--band) 12% 46%, transparent 46%);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(105deg, transparent 12%, var(--surface-subtle) 12% 46%, transparent 46%);
 }
 .offline-bar {
   background: var(--bg);
@@ -565,7 +550,7 @@ pre {
   gap: var(--s4);
   align-items: center;
   padding: var(--s4) 0;
-  border-bottom: 1px solid var(--grid);
+  border-bottom: 1px solid var(--line);
 }
 .rows > li:first-child {
   border-top: 2px solid var(--ink);
@@ -648,7 +633,7 @@ pre {
     grid-template-columns: 1fr auto;
     gap: 0 var(--s3);
     padding: var(--s2) var(--s3);
-    border-bottom: 1px solid var(--grid);
+    border-bottom: 1px solid var(--line);
   }
   td,
   td:first-child,
@@ -766,7 +751,7 @@ pre {
 .legend-row {
   background: var(--surface);
   color: var(--ink);
-  border-bottom: 1px solid var(--grid);
+  border-bottom: 1px solid var(--line);
   padding-top: var(--s2);
 }
 .view-toggle button:hover {
@@ -774,4 +759,24 @@ pre {
 }
 .page-head .link-btn:hover {
   color: var(--ink);
+}
+
+/* gaveta aberta: a página trava; lista e gaveta rolam cada uma na sua área */
+body.with-drawer {
+  overflow: hidden;
+}
+.board-wrap,
+.drawer-body,
+pre {
+  overscroll-behavior: contain;
+}
+.drawer-body {
+  min-height: 0;
+}
+@media (min-width: 901px) {
+  body.app-page.with-drawer main {
+    height: 100vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }

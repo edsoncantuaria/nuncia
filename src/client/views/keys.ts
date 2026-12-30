@@ -64,7 +64,7 @@ export async function keysSection(changed: () => Promise<void>) {
         .map(
           (k) =>
             `<li><div><strong>${esc(k.name)}</strong><p class="small muted mono">mk_••••${esc(k.tail)} · ${esc(scopeLabel(k.scope))} · ${day(k.createdAt)}</p></div><span></span>
-            <button class="icon-btn" data-id="${k.id}" aria-label="${t('acc.revoke')} ${esc(k.name)}">${icon('x', 16)}</button></li>`,
+            <button class="icon-btn" data-id="${k.id}" aria-label="${t('acc.revoke')} ${esc(k.name)}">${icon('close', 16)}</button></li>`,
         )
         .join('') || `<li><div><p class="muted">${t('acc.noKeys')}</p></div></li>`;
   };

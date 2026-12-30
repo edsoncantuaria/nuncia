@@ -1,9 +1,10 @@
 import { t } from '../i18n';
-import { api } from '../lib/api';
+import { api, isAbort, latest } from '../lib/api';
 import { $, esc } from '../lib/dom';
 import { clock, codeText } from '../lib/format';
 import type { Destination, Status } from '../lib/model';
 import { menu, toast, toastError } from '../lib/overlay';
+import { loadError } from '../lib/load-error';
 import { appShell } from '../lib/shell';
 import { editDestination, showSecret } from '../views/destination-form';
 import { confirmRemoval } from '../views/confirm';
@@ -63,11 +64,27 @@ function render() {
   $('#list').innerHTML = found.map(item).join('') || empty;
 }
 
+const request = latest();
+
 async function load() {
-  const data = await api<{ now: number; destinations: Row[] }>('/api/destinations');
-  rows = data.destinations;
-  now = data.now;
-  render();
+  try {
+    const data = await api<{ now: number; destinations: Row[] }>('/api/destinations', 'GET', undefined, request());
+    rows = data.destinations;
+    now = data.now;
+    render();
+  } catch (error) {
+    if (!isAbort(error)) throw error;
+  }
+}
+
+/** First load of the screen: a failure keeps the page and offers another try. */
+async function start() {
+  try {
+    await load();
+  } catch {
+    $('#list').innerHTML = `<li>${loadError()}</li>`;
+    $('#again').addEventListener('click', () => void start());
+  }
 }
 
 async function act(path: string, method: string, done: string) {
@@ -158,4 +175,4 @@ $('#q').addEventListener('input', (e) => {
   query = (e.target as HTMLInputElement).value;
   render();
 });
-await load().catch(toastError);
+await start();

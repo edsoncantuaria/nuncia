@@ -2,14 +2,15 @@
 import { t } from '../i18n';
 import { reveal, drawChart } from '../chart/render';
 import { windowRange } from '../chart/layout';
-import { api } from '../lib/api';
+import { api, isAbort, latest } from '../lib/api';
 import { $, $$, esc, reducedMotion } from '../lib/dom';
 import { codeText, day } from '../lib/format';
 import { toast, toastError } from '../lib/overlay';
 import { appShell } from '../lib/shell';
 import { closeDrawer, fetchDetail, openDrawer, type Detail } from '../views/inspector';
 import { openFilterMenu, renderBulk, renderGlobal, renderRows } from '../views/list';
-import { board, loadError, pageHead, skeleton } from '../views/markup';
+import { loadError } from '../lib/load-error';
+import { board, pageHead, skeleton } from '../views/markup';
 import { redeliverAll, sendTest } from '../views/send';
 import { shareProof } from '../views/share';
 import { initialView, lanesFor, listed, unfinished, weight, type Data } from '../views/state';
@@ -25,6 +26,8 @@ const narrow = () => innerWidth < 700;
 let data: Data = { now: Date.now(), destinations: [], messages: [] };
 let offline = !navigator.onLine;
 let fingerprint = '';
+const boardRequest = latest();
+const detailRequest = latest();
 
 function draw() {
   const range = windowRange(data.now, view.span * 1000);
@@ -48,8 +51,15 @@ function render() {
   if (send) send.disabled = offline;
 }
 
+/** Returns whether the board changed. A request overtaken by a newer one changes nothing. */
 async function load() {
-  const next = await api<Data>('/api/timetable');
+  let next: Data;
+  try {
+    next = await api<Data>('/api/timetable', 'GET', undefined, boardRequest());
+  } catch (error) {
+    if (isAbort(error)) return false;
+    throw error;
+  }
   const print = JSON.stringify([next.destinations, next.messages]);
   const changed = print !== fingerprint;
   data = next;
@@ -76,6 +86,7 @@ async function select(id: string | null, scroll = true) {
   const previous = view.selected;
   view.selected = id;
   view.attempt = null;
+  const signal = detailRequest();
   if (!id) {
     closeDrawer(drawer);
     render();
@@ -83,15 +94,21 @@ async function select(id: string | null, scroll = true) {
     return;
   }
   try {
-    const detail = await fetchDetail(id);
+    const detail = await fetchDetail(id, signal);
     view.attempt = Math.max(0, detail.attempts.length - 1);
     showDrawer(detail);
     render();
   } catch (error) {
+    if (isAbort(error)) return;
     view.selected = null;
     return toastError(error);
   }
-  if (scroll) scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  if (scroll) {
+    const behavior = reducedMotion() ? 'auto' : 'smooth';
+    // While the drawer is open the page is locked and the list column scrolls on its own.
+    scrollTo({ top: 0, behavior });
+    main.scrollTo({ top: 0, behavior });
+  }
   reveal($('#board'), id);
   $('h2', drawer).focus({ preventScroll: true });
 }
@@ -195,6 +212,10 @@ function watch() {
     width = innerWidth;
     render();
   });
+  // Collapsing the sidebar or opening the drawer changes the room for the chart without resizing the window.
+  new ResizeObserver(() => {
+    if (document.querySelector('#board')) draw();
+  }).observe(main);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && view.selected && !document.querySelector('dialog, .menu, .pop')) void select(null);
   });
@@ -213,7 +234,7 @@ async function start() {
   try {
     await load();
   } catch {
-    $('#view').innerHTML = loadError();
+    $('#view').innerHTML = loadError(t('tt.error'), t('tt.errorBody'));
     $('#again').addEventListener('click', () => void start());
     return;
   }

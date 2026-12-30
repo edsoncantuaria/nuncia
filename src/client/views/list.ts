@@ -43,7 +43,7 @@ function emptyRow(data: Data, view: View, canSend: boolean): string {
 
 function chip(kind: string, label: string, count?: number): string {
   const n = count !== undefined ? ` <span class="mono chip-n">${count}</span>` : '';
-  return `<span class="chip" data-chip="${kind}"><span>${esc(label)}${n}</span><button type="button" class="chip-x" data-rm="${kind}" aria-label="${esc(t('tt.removeFilter', { name: label }))}">${icon('x', 12)}</button></span>`;
+  return `<span class="chip" data-chip="${kind}"><span>${esc(label)}${n}</span><button type="button" class="chip-x" data-rm="${kind}" aria-label="${esc(t('tt.removeFilter', { name: label }))}">${icon('close', 12)}</button></span>`;
 }
 
 export function renderChips(data: Data, view: View) {

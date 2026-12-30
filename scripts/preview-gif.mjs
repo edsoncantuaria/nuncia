@@ -110,7 +110,9 @@ try {
   await shoot();
 
   await browser.close();
-  run(`ffmpeg -y -framerate ${FPS} -i ${FRAMES}/frame-%02d.png -vf "scale=1100:-1:flags=lanczos" -loop 0 ${OUT}`);
+  run(
+    `ffmpeg -y -framerate ${FPS} -i ${FRAMES}/frame-%02d.png -vf "scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=none" -loop 0 ${OUT}`,
+  );
   rmSync(FRAMES, { recursive: true, force: true });
   process.stdout.write(`preview written to ${OUT}\n`);
 } finally {

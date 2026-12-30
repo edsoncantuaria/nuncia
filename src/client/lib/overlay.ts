@@ -18,7 +18,8 @@ function openFloating(button: HTMLElement, node: HTMLElement) {
   const same = floating?.button === button;
   closeFloating();
   if (same) return;
-  const host = button.closest('dialog') ?? document.body;
+  // Stays inside the landmark or dialog of its button.
+  const host = button.closest<HTMLElement>('dialog, [data-header]') ?? document.body;
   host.append(node);
   const r = button.getBoundingClientRect();
   const base = host === document.body ? { left: -scrollX, top: -scrollY } : host.getBoundingClientRect();
@@ -63,6 +64,14 @@ export function menu(button: HTMLElement, items: MenuItem[]) {
     });
     node.append(entry);
   }
+  node.addEventListener('keydown', (event) => {
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const entries = [...node.querySelectorAll('button')];
+    const at = entries.indexOf(document.activeElement as HTMLButtonElement);
+    entries[(at + step + entries.length) % entries.length]?.focus();
+  });
   openFloating(button, node);
   node.querySelector('button')?.focus();
 }

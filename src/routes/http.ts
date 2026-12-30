@@ -40,7 +40,16 @@ export const inboundRequest = async (c: Ctx) => ({
   query: (name: string) => c.req.query(name) ?? '',
 });
 
-export const clientIp = (c: Ctx): string => c.req.header('cf-connecting-ip') ?? 'local';
+/** Cloudflare's header first; then the right-most forwarded hop, the one our own proxy appended. */
+export const clientIp = (c: Ctx): string =>
+  c.req.header('cf-connecting-ip') ||
+  c.req
+    .header('x-forwarded-for')
+    ?.split(',')
+    .map((hop) => hop.trim())
+    .filter(Boolean)
+    .at(-1) ||
+  'local';
 
 export const sessionToken = (c: Ctx): string => getCookie(c, SESSION_COOKIE) ?? '';
 

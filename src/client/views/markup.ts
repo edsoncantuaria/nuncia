@@ -64,6 +64,3 @@ export function board(canSend: boolean): string {
 
 export const skeleton = () =>
   `<div class="skeleton" role="status" aria-label="${t('tt.loading')}"><i></i><i></i><i></i><i></i><span class="muted">${t('tt.loading')}</span></div>`;
-
-export const loadError = () =>
-  `<div class="state bad" role="alert"><h2>${t('tt.error')}</h2><p>${t('tt.errorBody')}</p><button class="btn" id="again">${t('retry')}</button></div>`;

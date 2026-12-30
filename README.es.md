@@ -199,7 +199,7 @@ npm run screenshots  # graba capturas/ levantando su propio servidor local
 | `e2e/`             | Especificaciones Playwright + servidor doble                      | Flujos completos por HTTP real, incluso el barrido del cron vía `__scheduled`        |
 | `test/`            | Vitest: unidad + integración sobre D1 (Miniflare)                 | Más rápido y afilado que e2e para backoff y alquiler de cola                         |
 
-Por qué una cola de reenvío en D1 en vez de Queues/Durable Objects: el registro necesita intentos y agenda como **filas consultables** para dibujar y auditar; el barrido del cron alquila las vencidas en una sola sentencia. Por qué Standard Webhooks: una especificación que el receptor verifica con el SDK incluido. Por qué Geist y Geist Mono: dos fuentes variables locales (OFL) cubren la interfaz y las cabeceras firmadas, sin CDN. Los iconos vienen del paquete Lucide, incrustados en el build.
+Por qué una cola de reenvío en D1 en vez de Queues/Durable Objects: el registro necesita intentos y agenda como **filas consultables** para dibujar y auditar; el barrido del cron alquila las vencidas en una sola sentencia. Por qué Standard Webhooks: una especificación que el receptor verifica con el SDK incluido. Por qué Geist y Geist Mono: dos fuentes variables locales (OFL) cubren la interfaz y las cabeceras firmadas, sin CDN. Los iconos son de Remix Icon (Apache-2.0, `public/licenses/`), incrustados en el build.
 
 ## Idiomas
 

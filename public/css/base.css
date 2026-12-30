@@ -38,38 +38,36 @@
 }
 
 :root {
-  /* campo coral-sinal sobre tinta e papel frio; a cor só marca ação e estado ativo */
-  --field: #ff6b4f;
-  --field-deep: #e8472b;
-  --bg: #f3f5f7;
-  --bg-deep: #11161d;
+  /* papel-gelo e tinta-aço; o laranja-sinal só marca assinatura, foco e item ativo */
+  --bg: #f5f7fa;
   --surface: #ffffff;
-  --surface-2: #f3f5f7;
+  --surface-subtle: #edf1f6;
+  --sidebar-bg: #f1f4f8;
+  --line: rgb(17 22 29 / 0.1);
+  --line-strong: rgb(17 22 29 / 0.18);
   --ink: #11161d;
-  --ink-2: #4a5461;
-  --grid: #d8dde3;
-  --accent: #b83a22;
-  --action: #ff6b4f;
-  --action-ink: #11161d;
-  --action-deep: #f0553a;
-  --primary: #11161d;
-  --primary-ink: #ffffff;
-  --delivered: #0e7a4b;
-  --retrying: #8a5a00;
-  --failed: #b3261e;
-  --fail: #b3261e;
-  --retry: #8a5a00;
-  /* trio sobre tinta (sidebar, painéis escuros): sempre com ícone e rótulo */
-  --delivered-hi: #4ade80;
-  --retrying-hi: #fbbf24;
-  --failed-hi: #ff8f86;
-  --band: #e8ebef;
-  --scrim: rgba(17, 22, 29, 0.6);
-  --side-bg: #11161d;
-  --side-line: #232b36;
-  --side-ink: #aeb7c2;
-  --side-hover: #1b222b;
-  --side: 232px;
+  --ink-2: #4a5565;
+  --ink-3: #647082;
+  --accent: #1c2430;
+  --accent-strong: #11161d;
+  --on-accent: #ffffff;
+  --signal: #b93815;
+  --signal-soft: #fdf0ec;
+  --console-bg: #11161d;
+  --ok: #0e7a4b;
+  --warn: #8a5a00;
+  --danger: #b3261e;
+  /* sobre a placa escura: o sinal e o trio clareados para passar em AA, sempre com ícone ou rótulo */
+  --signal-hi: #f4805c;
+  --ok-hi: #4ade80;
+  --warn-hi: #fbbf24;
+  --danger-hi: #ff8f86;
+  --console-line: #232b36;
+  --console-hover: #1b222b;
+  --console-ink: #dfe4ea;
+  --console-muted: #8b96a5;
+  --scrim: rgb(17 22 29 / 0.6);
+  --side: 228px;
   --s1: 4px;
   --s2: 8px;
   --s3: 16px;
@@ -83,9 +81,12 @@
   --t-h3: 0.875rem;
   --t-h2: 1rem;
   --t-h1: 1.25rem;
-  --t-display: clamp(2rem, 4.2vw, 3.5rem);
-  --r: 3px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-display: clamp(2rem, 4.2vw, 3.25rem);
+  --radius: 3px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-med: 200ms;
+  --t-slow: 280ms;
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
 html[data-side='rail'] {
@@ -112,8 +113,8 @@ body {
   background: var(--surface);
 }
 ::selection {
-  background: var(--action);
-  color: var(--action-ink);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 h1,
 h2,
@@ -144,7 +145,7 @@ a {
   text-decoration-thickness: 1px;
 }
 a:hover {
-  color: var(--accent);
+  color: var(--signal);
 }
 .mono,
 code,
@@ -181,9 +182,8 @@ pre {
   color: #fff;
 }
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--action);
 }
 [hidden] {
   display: none !important;
@@ -200,22 +200,20 @@ pre {
   gap: var(--s2);
   min-height: 40px;
   padding: 0 18px;
-  border: 1px solid var(--ink);
-  border-radius: var(--r);
-  background: var(--action);
-  color: var(--action-ink);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    transform 0.14s var(--ease),
-    background-color 0.14s var(--ease);
+  transition: transform var(--t-fast) var(--ease);
 }
 .btn:hover {
-  background: var(--action-deep);
-  color: var(--action-ink);
+  background: var(--accent-strong);
+  color: var(--on-accent);
 }
 .btn:active {
   transform: translateY(1px);
@@ -223,32 +221,31 @@ pre {
 .btn:disabled,
 .btn[aria-disabled='true'] {
   cursor: not-allowed;
-  background: var(--band);
-  border-color: var(--grid);
+  background: var(--surface-subtle);
+  border-color: var(--line);
   color: var(--ink-2);
 }
 .btn[aria-busy='true'] {
-  background: linear-gradient(90deg, var(--action-deep), var(--action) 50%, var(--action-deep)) 0 0 / 200% 100%;
-  animation: busy 1s linear infinite;
+  animation: busy 1s var(--ease) infinite alternate;
   cursor: progress;
 }
 @keyframes busy {
   to {
-    background-position: -200% 0;
+    opacity: 0.65;
   }
 }
 .btn.ghost {
   background: transparent;
-  border-color: var(--grid);
+  border-color: var(--line-strong);
   color: var(--ink);
 }
 .btn.ghost:hover {
   border-color: var(--ink);
-  background: var(--band);
+  background: var(--surface-subtle);
 }
 .btn.danger {
-  background: var(--fail);
-  border-color: var(--fail);
+  background: var(--danger);
+  border-color: var(--danger);
   color: #fff;
 }
 .btn.danger:hover {
@@ -263,7 +260,7 @@ pre {
   padding: 0 var(--s2);
   background: none;
   border: 0;
-  border-radius: var(--r);
+  border-radius: var(--radius);
   font: inherit;
   font-weight: 600;
   color: var(--ink);
@@ -272,8 +269,8 @@ pre {
   white-space: nowrap;
 }
 .link-btn:hover {
-  color: var(--accent);
-  background: var(--band);
+  color: var(--signal);
+  background: var(--surface-subtle);
 }
 .link-btn:disabled {
   color: var(--ink-2);
@@ -287,17 +284,17 @@ pre {
   min-height: 36px;
   background: none;
   border: 0;
-  border-radius: var(--r);
+  border-radius: var(--radius);
   color: inherit;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 .icon-btn:hover {
-  background: var(--band);
+  background: var(--surface-subtle);
 }
 
-/* casca do app: barra lateral de tinta, recolhível para trilho de ícones */
+/* casca do app: barra lateral de papel-gelo, recolhível para trilho de ícones */
 .top {
   display: flex;
   background: var(--surface);
@@ -315,7 +312,6 @@ pre {
 .brand img {
   width: 26px;
   height: 26px;
-  border-radius: var(--r);
 }
 .top-app {
   position: fixed;
@@ -325,23 +321,20 @@ pre {
   flex-direction: column;
   gap: var(--s3);
   padding: var(--s3) var(--s2);
-  background: var(--side-bg);
-  color: var(--side-ink);
-  border-right: 1px solid var(--side-line);
-  transition: width 0.2s var(--ease);
+  background: var(--sidebar-bg);
+  color: var(--ink-2);
+  border-right: 1px solid var(--line);
 }
 .top-app .brand {
-  color: #fff;
+  color: var(--ink);
   padding: 0 var(--s2);
-}
-.top-app a:hover {
-  color: #fff;
 }
 .top-app nav {
   display: flex;
   flex-direction: column;
   gap: 2px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .nav-group {
   margin: var(--s3) var(--s2) var(--s1);
@@ -349,7 +342,7 @@ pre {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7c8794;
+  color: var(--ink-3);
 }
 .nav-group:first-child {
   margin-top: 0;
@@ -361,27 +354,24 @@ pre {
   gap: 12px;
   min-height: 38px;
   padding: 0 var(--s2) 0 10px;
-  border-radius: var(--r);
-  color: var(--side-ink);
+  border-radius: var(--radius);
+  color: var(--ink-2);
   font-weight: 500;
   text-decoration: none;
 }
-.top-app nav a:hover {
-  background: var(--side-hover);
-  color: #fff;
-}
+.top-app nav a:hover,
 .top-app nav a[aria-current='page'] {
-  background: var(--side-hover);
-  color: #fff;
+  background: var(--surface);
+  color: var(--ink);
 }
 .top-app nav a[aria-current='page']::before {
   content: '';
   position: absolute;
-  left: -8px;
+  left: 0;
   top: 8px;
   bottom: 8px;
-  width: 3px;
-  background: var(--action);
+  width: 2px;
+  background: var(--signal);
 }
 .top-app .end {
   margin-top: auto;
@@ -397,16 +387,16 @@ pre {
   min-height: 38px;
   padding: 0 10px;
   border: 0;
-  border-radius: var(--r);
+  border-radius: var(--radius);
   background: none;
-  color: var(--side-ink);
+  color: var(--ink-2);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
 }
 .side-toggle:hover {
-  background: var(--side-hover);
-  color: #fff;
+  background: var(--surface);
+  color: var(--ink);
 }
 .side-toggle .rail-only {
   display: none;
@@ -418,33 +408,49 @@ html[data-side='rail'] .side-toggle .rail-only {
   display: inline;
 }
 .who {
-  padding: 0 var(--s2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font: inherit;
   font-size: var(--t-micro);
-  color: #7c8794;
+  text-align: left;
+  cursor: pointer;
+}
+.who:hover,
+.who[aria-expanded='true'] {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.who-text {
+  display: grid;
+  min-width: 0;
+}
+.who-text > * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.who strong {
-  display: block;
-  color: #dfe4ea;
-  font-weight: 500;
+.who-text strong {
+  color: var(--ink);
+  font-weight: 600;
   font-size: var(--t-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-html[data-side='rail'] .top-app .brand span,
-html[data-side='rail'] .top-app nav a span,
 html[data-side='rail'] .nav-group,
 html[data-side='rail'] .side-toggle .label,
-html[data-side='rail'] .who,
 html[data-side='rail'] .top-app .lang-btn span,
-html[data-side='rail'] .top-app .lang-caret,
-html[data-side='rail'] .top-app .demo-tag span {
+html[data-side='rail'] .top-app .lang-caret {
   display: none;
 }
 html[data-side='rail'] .top-app nav a,
-html[data-side='rail'] .side-toggle {
+html[data-side='rail'] .side-toggle,
+html[data-side='rail'] .who {
   justify-content: center;
   padding: 0;
 }
@@ -452,10 +458,20 @@ html[data-side='rail'] .top-app .brand {
   justify-content: center;
   padding: 0;
 }
+/* trilho: o texto sai da vista, mas continua sendo o nome do link ou botão */
+html[data-side='rail'] .top-app .brand span,
+html[data-side='rail'] .top-app nav a span,
+html[data-side='rail'] .top-app .demo-tag span,
+html[data-side='rail'] .who-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .app-page main,
 .app-page .offline-bar {
   margin-left: var(--side);
-  transition: margin-left 0.2s var(--ease);
 }
 .menu-toggle {
   display: none;
@@ -466,16 +482,16 @@ html[data-side='rail'] .top-app .brand {
   gap: 8px;
   min-height: 34px;
   padding: 0 10px;
-  border: 1px solid var(--side-line);
-  border-radius: var(--r);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: none;
-  color: #dfe4ea;
+  color: var(--ink);
   font: inherit;
   font-size: var(--t-micro);
   cursor: pointer;
 }
 .demo-tag:hover {
-  background: var(--side-hover);
+  background: var(--surface);
 }
 
 /* barra superior do site, da prova pública e do acesso */
@@ -487,7 +503,7 @@ html[data-side='rail'] .top-app .brand {
   min-height: 60px;
   padding: 0 var(--s5);
   background: var(--bg);
-  border-bottom: 1px solid var(--grid);
+  border-bottom: 1px solid var(--line);
 }
 .top-site nav {
   display: flex;
@@ -500,7 +516,7 @@ html[data-side='rail'] .top-app .brand {
   gap: 8px;
   min-height: 36px;
   padding: 0 12px;
-  border-radius: var(--r);
+  border-radius: var(--radius);
   text-decoration: none;
   color: var(--ink-2);
   font-weight: 500;
@@ -510,7 +526,7 @@ html[data-side='rail'] .top-app .brand {
 }
 .top-site nav a:hover {
   color: var(--ink);
-  background: var(--band);
+  background: var(--surface-subtle);
 }
 .top-site .end,
 .proof-top .end,
@@ -535,7 +551,7 @@ html[data-side='rail'] .top-app .brand {
   width: max-content;
   max-width: 240px;
   padding: 5px 9px;
-  border-radius: var(--r);
+  border-radius: var(--radius);
   background: var(--ink);
   color: #fff;
   font-size: var(--t-micro);
@@ -546,8 +562,8 @@ html[data-side='rail'] .top-app .brand {
   pointer-events: none;
   opacity: 0;
   transition:
-    opacity 0.14s var(--ease),
-    transform 0.14s var(--ease);
+    opacity var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
 }
 [data-tip]:hover::after,
 [data-tip]:focus-visible::after {
@@ -574,7 +590,7 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   max-width: min(320px, calc(100vw - 32px));
   background: var(--ink);
   color: #fff;
-  border-radius: var(--r);
+  border-radius: var(--radius);
   padding: var(--s3);
   font-size: var(--t-micro);
   line-height: 1.5;
@@ -616,7 +632,7 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
 }
 .info:hover {
   color: var(--ink);
-  background: var(--band);
+  background: var(--surface-subtle);
 }
 .menu {
   position: absolute;
@@ -625,8 +641,8 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   padding: 4px;
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--grid);
-  border-radius: var(--r);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   box-shadow: 0 8px 24px rgba(17, 22, 29, 0.14);
 }
 .menu button {
@@ -637,7 +653,7 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   min-height: 36px;
   padding: 6px 10px;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: none;
   color: inherit;
   font: inherit;
@@ -646,16 +662,16 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
 }
 .menu button:hover,
 .menu button:focus-visible {
-  background: var(--band);
+  background: var(--surface-subtle);
   outline: none;
   box-shadow: none;
 }
 .menu button.active {
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--action);
+  box-shadow: inset 2px 0 0 var(--signal);
 }
 .menu button.danger {
-  color: var(--fail);
+  color: var(--danger);
 }
 .menu-head {
   padding: 8px 10px 4px;
@@ -682,29 +698,22 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   font-weight: 500;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--grid);
-  border-radius: var(--r);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   cursor: pointer;
 }
 .lang-btn:hover {
   border-color: var(--ink);
 }
 .top-app .lang-btn {
-  background: none;
-  color: #dfe4ea;
-  border-color: var(--side-line);
   width: 100%;
-}
-.top-app .lang-btn:hover {
-  background: var(--side-hover);
-  border-color: var(--side-line);
 }
 .lang-flag {
   width: 20px;
   height: 15px;
   flex: none;
   object-fit: cover;
-  border-radius: 2px;
+  border-radius: var(--radius);
   box-shadow: 0 0 0 1px rgba(17, 22, 29, 0.2);
 }
 .lang-caret {
@@ -725,8 +734,8 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   padding: 4px;
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--grid);
-  border-radius: var(--r);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   box-shadow: 0 8px 24px rgba(17, 22, 29, 0.14);
 }
 .top-app .lang-menu {
@@ -742,7 +751,7 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   min-height: 36px;
   padding: 6px 10px;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: none;
   color: inherit;
   font: inherit;
@@ -750,7 +759,7 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   cursor: pointer;
 }
 .lang-menu button:hover {
-  background: var(--band);
+  background: var(--surface-subtle);
 }
 .lang-menu button[aria-selected='true'] {
   font-weight: 600;
@@ -776,13 +785,12 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   width: 100%;
   min-height: 40px;
   padding: 8px 12px;
-  border: 1px solid var(--grid);
-  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   appearance: none;
-  transition: border-color 0.14s var(--ease);
 }
 .field textarea {
   min-height: 104px;
@@ -798,20 +806,20 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
 .search input:focus {
   border-color: var(--ink);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 107, 79, 0.45);
+  box-shadow: 0 0 0 3px rgb(185 56 21 / 0.3);
 }
 .field input:disabled,
 .field textarea:disabled {
-  background: var(--band);
+  background: var(--surface-subtle);
   color: var(--ink-2);
   cursor: not-allowed;
 }
 .field [aria-invalid='true'] {
-  border-color: var(--fail);
+  border-color: var(--danger);
   box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.14);
 }
 .field .err {
-  color: var(--fail);
+  color: var(--danger);
   font-size: var(--t-micro);
   font-weight: 500;
   min-height: 1.45em;
@@ -851,9 +859,6 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   border-radius: 3px;
   background: var(--surface);
   cursor: pointer;
-  transition:
-    background-color 0.14s var(--ease),
-    border-color 0.14s var(--ease);
 }
 .radio input {
   border-radius: 50%;
@@ -863,15 +868,15 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   border-color: var(--ink);
 }
 .check input:checked {
-  background: var(--action);
+  background: var(--accent);
   border-color: var(--ink);
 }
 .check input:checked::after {
   content: '';
   width: 10px;
   height: 5px;
-  border-left: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
+  border-left: 2px solid var(--on-accent);
+  border-bottom: 2px solid var(--on-accent);
   transform: rotate(-45deg) translate(1px, -1px);
 }
 .radio input:checked {
@@ -882,13 +887,13 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--action);
+  background: var(--accent);
   box-shadow: 0 0 0 1px var(--ink);
 }
 .check input:disabled,
 .radio input:disabled {
-  background: var(--band);
-  border-color: var(--grid);
+  background: var(--surface-subtle);
+  border-color: var(--line);
   cursor: not-allowed;
 }
 .switch input {
@@ -901,7 +906,6 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   border-radius: 10px;
   background: var(--surface);
   cursor: pointer;
-  transition: background-color 0.14s var(--ease);
 }
 .switch input::after {
   content: '';
@@ -912,13 +916,14 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   height: 13px;
   border-radius: 50%;
   background: var(--ink);
-  transition: transform 0.16s var(--ease);
+  transition: transform var(--t-med) var(--ease);
 }
 .switch input:checked {
-  background: var(--action);
+  background: var(--accent);
   border-color: var(--ink);
 }
 .switch input:checked::after {
+  background: var(--on-accent);
   transform: translateX(16px);
 }
 .pw {
@@ -954,28 +959,27 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   font: inherit;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--grid);
-  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.14s var(--ease);
 }
 .ui-select-btn:hover {
   border-color: var(--ink-2);
 }
 .ui-select-btn[aria-expanded='true'] {
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(255, 107, 79, 0.45);
+  box-shadow: 0 0 0 3px rgb(185 56 21 / 0.3);
 }
 .ui-select-btn:disabled {
-  background: var(--band);
+  background: var(--surface-subtle);
   color: var(--ink-2);
   cursor: not-allowed;
 }
 .ui-select-caret {
   display: grid;
   place-items: center;
-  transition: transform 0.16s var(--ease);
+  transition: transform var(--t-med) var(--ease);
 }
 .ui-select-btn[aria-expanded='true'] .ui-select-caret {
   transform: rotate(180deg);
@@ -993,25 +997,25 @@ html:not([data-side='rail']) .top-app [data-tip]::after {
   list-style: none;
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--grid);
-  border-radius: var(--r);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   box-shadow: 0 8px 24px rgba(17, 22, 29, 0.14);
 }
 .ui-select-list [role='option'] {
   padding: 8px 10px;
-  border-radius: 2px;
+  border-radius: var(--radius);
   cursor: pointer;
   white-space: nowrap;
 }
 .ui-select-list [role='option']:hover,
 .ui-select-list [role='option']:focus {
-  background: var(--band);
+  background: var(--surface-subtle);
   outline: none;
   box-shadow: none;
 }
 .ui-select-list [role='option'].selected {
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--action);
+  box-shadow: inset 2px 0 0 var(--signal);
 }
 
 /* modal e aviso */
@@ -1023,19 +1027,19 @@ dialog {
   padding: var(--s4);
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--ink);
-  border-top: 4px solid var(--action);
-  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius);
   box-shadow: 0 16px 48px rgba(17, 22, 29, 0.3);
 }
 dialog.danger-dialog {
-  border-top-color: var(--fail);
+  border-top-color: var(--danger);
 }
 dialog::backdrop {
   background: var(--scrim);
 }
 dialog[open] {
-  animation: dialog-in 0.2s var(--ease);
+  animation: dialog-in var(--t-med) var(--ease);
 }
 @keyframes dialog-in {
   from {
@@ -1072,17 +1076,29 @@ dialog form {
   max-width: calc(100vw - 32px);
   background: var(--ink);
   color: #fff;
-  border-left: 3px solid var(--action);
-  border-radius: var(--r);
+  border-left: 2px solid var(--signal-hi);
+  border-radius: var(--radius);
   padding: 10px var(--s3);
   font-weight: 500;
-  animation: toast-in 0.2s var(--ease);
+  animation: toast-in var(--t-med) var(--ease);
 }
 @keyframes toast-in {
   from {
     opacity: 0;
     transform: translate(-50%, 8px);
   }
+}
+
+/* uma rolagem por área: o fundo trava atrás de modal; painéis não vazam a rolagem */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog,
+.menu,
+.ui-select-list,
+.bulk-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* estados de entrega: sempre ícone + texto */
@@ -1103,10 +1119,10 @@ dialog form {
   border-radius: 50%;
 }
 .st.delivered {
-  color: var(--delivered);
+  color: var(--ok);
 }
 .st.retrying {
-  color: var(--retrying);
+  color: var(--warn);
 }
 .st.retrying::before {
   background: none;
@@ -1115,10 +1131,10 @@ dialog form {
   height: 10px;
 }
 .st.failed {
-  color: var(--failed);
+  color: var(--danger);
 }
 .st.failed::before {
-  border-radius: 0;
+  border-radius: var(--radius);
   clip-path: polygon(
     20% 0,
     50% 30%,
@@ -1142,7 +1158,7 @@ dialog form {
 .st.paused::before {
   width: 8px;
   height: 10px;
-  border-radius: 0;
+  border-radius: var(--radius);
   background: none;
   border-left: 3px solid;
   border-right: 3px solid;
@@ -1158,16 +1174,27 @@ dialog form {
     padding: 0 var(--s3);
     min-height: 52px;
     border-right: 0;
-    border-bottom: 1px solid var(--side-line);
+    border-bottom: 1px solid var(--line);
   }
   .top-app .end {
     margin: 0 0 0 auto;
     flex-direction: row;
     align-items: center;
   }
-  .top-app .end .who,
   .top-app .side-toggle {
     display: none;
+  }
+  .top-app .who-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .top-app .who {
+    justify-content: center;
+    min-width: 44px;
+    padding: 0;
   }
   .top-app .lang-btn {
     width: auto;
@@ -1189,10 +1216,17 @@ dialog form {
     margin-top: 52px;
   }
   html[data-side='rail'] {
-    --side: 232px;
+    --side: 228px;
   }
   html[data-side='rail'] .top-app nav a span,
   html[data-side='rail'] .top-app .brand span,
+  html[data-side='rail'] .top-app .demo-tag span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
   html[data-side='rail'] .top-app .lang-btn span {
     display: revert;
   }
@@ -1239,7 +1273,6 @@ dialog form {
   *::before,
   *::after {
     animation: none !important;
-    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

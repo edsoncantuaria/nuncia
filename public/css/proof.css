@@ -102,7 +102,7 @@
   padding-right: 0;
 }
 .proof-page .bad {
-  color: var(--fail);
+  color: var(--danger);
   font-weight: 600;
 }
 .proof-page .good {

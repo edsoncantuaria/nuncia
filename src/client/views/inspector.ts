@@ -29,7 +29,8 @@ export interface Handlers {
   refresh: (id: string) => Promise<void>;
 }
 
-export const fetchDetail = (id: string) => api<Detail>(`/api/deliveries/${id}`);
+export const fetchDetail = (id: string, signal?: AbortSignal) =>
+  api<Detail>(`/api/deliveries/${id}`, 'GET', undefined, signal);
 
 function headersOf(detail: Detail, a: SignedAttempt): string {
   return `webhook-id: ${detail.id}\nwebhook-timestamp: ${Math.floor(a.at / 1000)}\nwebhook-signature: ${a.signature}`;
@@ -74,7 +75,7 @@ function markup(detail: Detail, now: number, canSend: boolean): string {
   return `<div class="drawer-head">
       <h2 class="mono" tabindex="-1">${esc(detail.type)}</h2>${badge(detail)}
       <span class="small muted">${t('in.to', { name: esc(detail.destination.name) })} · <span class="mono">${detail.id}</span></span>
-      <div class="end">${actions}<button class="icon-btn" id="close" aria-label="${t('in.close')}">${icon('x', 18)}</button></div>
+      <div class="end">${actions}<button class="icon-btn" id="close" aria-label="${t('in.close')}">${icon('close', 18)}</button></div>
     </div>
     <div class="drawer-body">
       <section><div class="col-head"><h3>${t('in.attempts')} ${info('backoff', t('in.backoff'))}</h3></div>

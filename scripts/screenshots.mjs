@@ -1,6 +1,6 @@
 /**
  * Records the README captures from the local app with demonstration data:
- * `capturas/<screen>-<width>.png` at 390, 768, 1366 and 1440. Starts and stops its own server.
+ * `capturas/<screen>-<width>.png` at 390, 768, 1366 and 1440, plus `public/og.png`. Starts and stops its own server.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -117,6 +117,17 @@ try {
 
   for (const [screen, widths, override] of SITE) await capture(screen, widths, false, override);
   for (const [screen, widths, override] of APP) await capture(screen, widths, true, override);
+
+  // Social preview: the top of the landing page, at the size link unfurlers expect.
+  const card = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+    reducedMotion: 'reduce',
+    locale: 'en-US',
+  });
+  await card.goto(`${BASE}/index.html`);
+  await card.locator('#con-list .con-final').waitFor();
+  await card.evaluate('document.fonts.ready');
+  await card.screenshot({ path: 'public/og.png', animations: 'disabled' });
 
   await browser.close();
   process.stdout.write(`captures written to ./${OUT}\n`);

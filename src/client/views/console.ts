@@ -34,7 +34,7 @@ export function consoleMarkup(): string {
       <div class="con-col"><h2>${t('con.attempts')}</h2><ol class="con-list" id="con-list" aria-live="polite"></ol></div>
       <div class="con-col"><h2>${t('con.verify')}</h2><p class="con-verify" id="con-verify"></p>
         <label class="switch"><input type="checkbox" id="con-tamper"><span>${t('con.tamper')}</span></label>
-        <a class="link-btn con-proof" href="/proof#sample">${icon('receipt-text', 16)}${t('con.proof')}</a></div>
+        <a class="link-btn con-proof" href="/proof#sample">${icon('receipt', 16)}${t('con.proof')}</a></div>
     </div>
     <form class="con-controls" id="con-form">
       <fieldset class="segs"><legend class="sr">${t('con.event')}</legend>${events}</fieldset>
